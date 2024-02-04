@@ -1,0 +1,206 @@
+import axios from 'axios'
+import moment from 'moment'
+import React from 'react'
+import { cookies } from 'next/headers'
+// const https = require('https');
+import instance from '@/util/axiosInstance'
+import apiToke from '@/util/apiToken'
+
+
+const cookieStore = cookies()
+
+console.log(cookieStore.get('access_token'))
+// // import * from 
+
+// const instance = axios.create({
+//   httpsAgent: new https.Agent({  
+//     rejectUnauthorized: false
+//   })
+// });
+
+
+
+const SessionsPage = async () => {
+
+    
+let data2:any = []
+let data3:any = []
+let data4:any = []
+let data5:any = []
+const finalData:any = []
+
+let keys = [
+     "name","logged_in","authentication_type","status","userid","client_mac","client_ip",'vlan',"qos_class","download_bandwidth","upload_bandwidth"
+]
+
+interface User {
+    name: string,
+    logged_in: string;
+    authentication_type: string;
+    status: string;
+    userid: string;
+    client_mac: string;
+    client_ip: string;
+    vlan: string;
+    qos_class: string;
+    download_bandwidth: string;
+    upload_bandwidth: string;
+    
+}
+
+// op = session_monitor_get_all
+// version = 1.2.0
+// result = ok
+// resultcode = 0
+// count = 1
+// header = logged_in|authentication_type|status|userid|client_mac|client_ip|vlan|qos_class|download_bandwidth|upload_bandwidth
+// record_1 = 2023-10-23 11:34:45|fixed_duration_acs (fixed_duration_acs)|active|590816 1|B2:EB:2E:7C:09:B2|10.128.85.251|100 (Simpra)||10 mbps|10 mbps
+
+// ******************* API CALL TO ASP ANTLABS CHECK *****************
+// try {
+//     const antlabsFetch = await instance.post(`https://212.72.29.76:8443/apis/v2/auth/token?orgId=Omantel&userId=apiadmin&password=Apiadmin123`).then(res => 
+    
+//     {
+//     console.log(res.data.token)
+//         const {token} = res.data
+//         setAuthToken(token)
+//     })
+// } catch (error) {
+//     console.log(error)
+// }
+
+// console.log(`Got it from Sessions Page, ${apiToke}`)
+
+//  const antlabsSessionFetch = instance
+//               .get(
+//                 `https://212.72.29.76:8443/apis/v2/sites/0c42a29e-80e5-4f3e-b723-163032207cb3/sessions`,
+//                 {
+//                   headers: {
+//                     Authorization: token,
+//                     "Content-Type": "application/json;charset=utf-8",
+//                   },
+//                 }
+//               )
+//               .then((res) => {
+//                 console.log(
+//                   `${res.data} ----- This data is fetched from layout`
+//                 );
+//               });
+
+try {
+    const res = await fetch(`https://ezxcess.antlabs.com/api/?op=session_monitor_get_all&api_password=${process.env.API_PASSWORD}`,{ cache: 'no-store' });
+    
+    const result = await res.text()
+    // console.log(result);
+    let data = []
+    
+    let splice_it = result.split('\n').join(',').split('record_*').join(',').split(',')
+
+    const addArray = data.push(splice_it)
+
+// @ts-ignore
+    const mapIt = await data.map(obj => {
+        // console.log(obj[7])
+        obj.map(i => {
+            data2.push(i)
+        })
+        // @ts-ignore
+        data2.map(i => {
+            // console.log( i)
+        data3.push(i)
+        })
+        // @ts-ignore
+        data3.map(i => {
+           const records = i.split('\n').join(',').split('|').join(',').split("=").join(',').split(',')
+           data4.push(records)
+           
+        //    console.log(records)
+        })
+        // @ts-ignore
+        data4.map(obj => {
+
+            data5.push(obj)
+           })
+});
+
+// WORKING CODE .. DONT TOUCH IT 
+// @ts-ignore
+let zipArrays = (keys, data5) => Object.fromEntries(keys.map((value, index) => [value, data5[index]]));
+
+// @ts-ignore
+data5.map(i => {
+    let langKeys = zipArrays(keys, (i) );
+    finalData.push(langKeys)
+   
+    
+})
+// @ts-ignore
+// console.log(finalData[4])
+
+
+
+
+} catch (error) {
+    console.log(error)
+}
+
+
+const users:User[] = finalData
+
+// console.log(users[1])
+  
+   return (
+    <>
+    <h1>Current Sessions!</h1>
+   
+ {users.map((user, index)  => <h2 key={index}>
+    {/* Why we are using this weird index and user.authentication_type as forth index shows count of users. */}
+    {index === 4? "Currently logged in Users:" : ''}
+    {index === 4? user.authentication_type : ''}
+ </h2>
+    
+        
+ )}
+    <div className="overflow-x-auto">
+  <table className="table table-xs table-pin-rows table-pin-cols">
+    <thead>
+      <tr>
+        
+        
+        <th>logged_in</th> 
+        <th>authentication_type</th> 
+        <th>status</th> 
+        <th>Userid</th> 
+        <th>client_mac</th> 
+        <th>client_ip</th> 
+        <th>vlan</th>
+        <th>qos_class</th>
+        <th>download_bandwidth</th>
+        <th>upload_bandwidth</th>
+        
+      </tr>
+    </thead> 
+    <tbody>
+        {users.slice(6).map((user, index)  => <tr key={index}>
+            <th>{user.logged_in}</th>
+            <td>{user.authentication_type}</td>
+            <td>{user.status}</td>
+            <td>{user.userid}</td>
+            <td>{user.client_mac}</td>
+            <td>{user.client_ip}</td>
+            <td>{user.vlan}</td>
+            <td>{user.qos_class}</td>
+            <td>{user.download_bandwidth}</td>
+            <td>{user.upload_bandwidth}</td>
+            
+        </tr>)}
+      
+    </tbody>
+    </table>
+</div>
+    
+    </>
+  )
+}
+
+export default SessionsPage

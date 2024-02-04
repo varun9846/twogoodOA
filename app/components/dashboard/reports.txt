@@ -1,0 +1,17 @@
+eport API will allow getting reports for the following information. 
+• demographics – To get demographic report.
+• sessionusage – To get user session usage.
+• durationusage – To get duration usage report.
+• gender – To get user gender counts.
+• agerange – To get age range.
+• country – To get location country. 
+• affinityagerange – To get demographic of age range for users.
+• affinitygender – To get the demographic of gender for users.
+• usersource – To get user login method.
+• device – To get user’s device type used.
+• browser – To get user’s browser type.
+• os – To get Operating System used by users.
+• topsite – To get top visited sites.
+• sessionsummary – To get session summary reporting.
+• transactionsummary – To get transaction summary reporting.
+• authenticationsummary - To get authentication summary reporting. 

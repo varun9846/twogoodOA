@@ -1,0 +1,121 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// ******************************** PRISMA COMMANDS **********************************
+// npx prisma format
+// npx prisma 
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  password     String
+  role         Role     @default(user)
+  isActive     Boolean  @default(true)
+  vlans        Vlan[]
+  organization String?  @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// Below is for MongoDB
+// model User {
+//   id        String   @id @default(auto()) @map("_id") @db.ObjectId
+//   name      String
+//   email     String   @unique
+//   password  String
+//   role      Role     @default(user)
+//   vlan      Vlan[]   @default([])
+//   createdAt DateTime @default(now())
+//   updatedAt DateTime @updatedAt
+// }
+
+enum Role {
+  user
+  admin
+}
+
+model Vlans {
+  id          Int      @id @default(autoincrement())
+  vlanId      Int      @unique
+  vlanName    String
+  description String?  @default("")
+  createdAt   DateTime @default(now())
+}
+
+model Vlan {
+  id          Int      @id @default(autoincrement())
+  vlan        Int      @unique
+  vlanName    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  User        User?    @relation(fields: [userId], references: [id])
+  userId      Int?
+  description String   @default("")
+}
+
+model Session {
+  id                        Int      @id @default(autoincrement())
+  siteToken                 String?
+  sessionId                 String?
+  localId                   String?
+  mobileNo                  String?
+  source                    String?
+  nasIpAddress              String?
+  vlan                      String?
+  vlanName                  String?
+  duration                  Int?
+  download                  String?
+  upload                    String?
+  macAddress                String?
+  ipAddress                 String?
+  userAgent                 String?
+  device                    String?
+  browser                   String?
+  os                        String?
+  terminateCause            String?
+  sessionUpdatedDatetime    Int?
+  sessionStartDatetime      Int?
+  sessionStartDatetimeLocal String?
+  sessionStopDatetime       Int?
+  createdAt                 DateTime @default(now())
+  // updatedAt DateTime @updatedAt
+}
+
+model Passport {
+  id                 Int       @id @default(autoincrement())
+  passport_number    String
+  nationality        String?
+  english_name       String?
+  sex                String?
+  date_of_birth      DateTime?
+  date_of_expiry     DateTime?
+  issuing_country    String?
+  english_surname    String?
+  english_first_name String?
+  MRZ1               String?
+  nationality_code   String?
+  wifi_code          String?
+  createdAt          DateTime  @default(now())
+}
+
+// ############# Prisma cli comamnds ##########################
+// npx prisma format
+// npx prisma migrate dev
+// npx prisma studio   # this will open a web browser where we can see our database and tables .. awesome tool.
+
+// PRODUCTION COMMANDS .. 
+
+// in production we cant use npx prisma migrate dev or anything else. just use npx prisma db push if you dont have anything then pull it first
+
+// npx prisma db push
+
+// npx prisma db pull

@@ -1,0 +1,33 @@
+// DEVICE
+// https://212.72.29.76:8443/apis/v2/sites/all/reports/device?&startDate=2023-10-15&endDate=2023-12-31
+
+
+{
+    "resultCode": 0,
+    "result": "ok",
+    "data": {
+        "device": {
+            "series": [
+                {
+                    "data": [
+                        {
+                            "y": 44,
+                            "name": "Android",
+                            "color": "#7BB4EC"
+                        },
+                        {
+                            "y": 6,
+                            "name": "PC",
+                            "color": "#DC7CEB"
+                        },
+                        {
+                            "y": 4,
+                            "name": "iPhone",
+                            "color": "#90EC7D"
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}

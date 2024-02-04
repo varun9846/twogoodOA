@@ -1,0 +1,195 @@
+
+'use client'
+import React, { useState } from 'react'
+import moment from 'moment';
+import { Container, ScrollArea, Table } from "@radix-ui/themes";
+import { useQuery } from '@tanstack/react-query';
+import axios from 'axios';
+
+
+
+interface Props {
+    data: [];
+    count: string
+}
+interface Session {
+    siteToken: number,
+    sessionId: number;
+    localId: number;
+    source: string;
+    nasIpAddress: string;
+    vlan: string;
+    duration: number;
+    download: number;
+    upload: number;
+    macAddress: string;
+    ipAddress: string;
+    userAgent: string;
+    device: string;
+    browser: string;
+    os: string;
+    terminateCause: string;
+    sessionUpdatedDatetime:{
+      timestamp: number;  
+    };
+    sessionStartDatetime: {
+      timestamp: number;  
+    };
+    sessionStartDatetimeLocal: {
+      date: string;  
+    } ;
+    sessionStopDatetime: {
+      timestamp: number;  
+    } ;
+    
+}
+
+const SessionComponent =  ({ tokenValue}: { tokenValue:any} ) => {
+  // console.log(`${tokenValue} ... session component token value`)
+
+ const {data: data, error, isLoading} = useQuery({
+    queryKey: ["sessions"],
+    queryFn: () => axios
+      .get(
+        `https://212.72.29.76:8443/apis/v2/sites/0c42a29e-80e5-4f3e-b723-163032207cb3/sessions`,
+        {
+          //   params: {
+          //     page: (query.page - 1) * query.pageSize,
+          //     limit: query.pageSize,
+          //   }, 
+          headers: {
+            Authorization: tokenValue,
+            "Content-Type": "application/json;charset=utf-8",
+            // "Access-Control-Allow-Origin": "*",
+            // 'Access-Control-Allow-Credentials':true,
+            // credentials: 'same-origin',
+          },
+        }
+      )
+      .then((res) => res.data)
+  
+  })
+
+    // const [data, setData] = useState()
+    // const [count, setCount] = useState()
+
+
+//  {
+//                 "siteToken": "0c42a29e-80e5-4f3e-b723-163032207cb3",
+//                 "sessionId": "00005811",
+//                 "localId": "96892393811_643394 1",
+//                 "source": "Others",
+//                 "nasIpAddress": "212.72.29.66",
+//                 "vlan": "105",
+//                 "duration": 96,
+//                 "download": "1266774",
+//                 "upload": "186647",
+//                 "macAddress": "90:78:B2:EA:F2:99",
+//                 "ipAddress": "10.128.84.244",
+//                 "userAgent": "",
+//                 "device": "Android Redmi Note 7S",
+//                 "browser": "Chrome",
+//                 "os": "Android",
+//                 "terminateCause": "User-Request",
+//                 "sessionUpdatedDatetime": {
+//                     "timestamp": 1699272700,
+//                     "timezone": "UTC"
+//                 },
+//                 "sessionStartDatetime": {
+//                     "timestamp": 1699272700,
+//                     "timezone": "UTC"
+//                 },
+//                 "sessionStartDatetimeLocal": {
+//                     "date": "2023-11-06 12:11:40.000000",
+//                     "timezone": "UTC"
+//                 },
+//                 "sessionStopDatetime": {
+//                     "timestamp": 1699272796,
+//                     "timezone": "UTC"
+//                 }
+
+// let keys = [
+//      "siteToken","sessionId","localId","source","nasIpAddress","vlan","duration",'download',"upload","macAddress","ipAddress","userAgent","device","browser","os","terminateCause","sessionUpdatedDatetime","sessionStartDatetime","sessionStartDatetimeLocal","sessionStopDatetime",
+// ]
+
+
+
+const userSessions: Session[] = data?.data?.session
+  
+   return (
+    <>
+    <Container>
+        <h1>Current Users</h1>
+
+        
+          <h2>
+            {data?.count ? "Current Sessions:" : ''}
+            {data?.count ? data.count : ''}
+          </h2>
+        
+        <ScrollArea type="always" scrollbars="both" style={{ height: 900 }}>
+          <Table.Root>
+            <Table.Header>
+              <Table.Row>
+                <Table.ColumnHeaderCell>SiteToken</Table.ColumnHeaderCell>
+                <Table.ColumnHeaderCell>SessionID</Table.ColumnHeaderCell>
+                <Table.ColumnHeaderCell>LocalId</Table.ColumnHeaderCell>
+                <Table.ColumnHeaderCell>Source</Table.ColumnHeaderCell>
+                <Table.ColumnHeaderCell>NasIpAddress</Table.ColumnHeaderCell>
+                <Table.ColumnHeaderCell>Vlan</Table.ColumnHeaderCell>
+                <Table.ColumnHeaderCell>Duration</Table.ColumnHeaderCell>
+                <Table.ColumnHeaderCell>Download</Table.ColumnHeaderCell>
+                <Table.ColumnHeaderCell>Upload</Table.ColumnHeaderCell>
+                <Table.ColumnHeaderCell>MacAddress</Table.ColumnHeaderCell>
+                <Table.ColumnHeaderCell>IpAddress</Table.ColumnHeaderCell>
+                <Table.ColumnHeaderCell>UserAgent</Table.ColumnHeaderCell>
+                <Table.ColumnHeaderCell>Device</Table.ColumnHeaderCell>
+                <Table.ColumnHeaderCell>Browser</Table.ColumnHeaderCell>
+                <Table.ColumnHeaderCell>OS</Table.ColumnHeaderCell>
+                <Table.ColumnHeaderCell>TerminateCause</Table.ColumnHeaderCell>
+                <Table.ColumnHeaderCell>SessionUpdatedDatetime</Table.ColumnHeaderCell>
+                <Table.ColumnHeaderCell>SessionStartDatetime</Table.ColumnHeaderCell>
+                <Table.ColumnHeaderCell>SessionStartDatetimeLocal</Table.ColumnHeaderCell>
+                <Table.ColumnHeaderCell>SessionStopDatetime</Table.ColumnHeaderCell>
+                
+              </Table.Row>
+            </Table.Header>
+            <Table.Body>
+              {userSessions?.map((session, index) => (
+                <Table.Row key={index}>
+            <Table.RowHeaderCell>{session.siteToken}</Table.RowHeaderCell>
+            <Table.RowHeaderCell>{session.sessionId}</Table.RowHeaderCell>
+            <Table.RowHeaderCell>{session.localId}</Table.RowHeaderCell>
+            <Table.RowHeaderCell>{session.source}</Table.RowHeaderCell>
+            <Table.RowHeaderCell>{session.nasIpAddress}</Table.RowHeaderCell>
+            <Table.RowHeaderCell>{session.vlan}</Table.RowHeaderCell>
+            <Table.RowHeaderCell>{session.duration}</Table.RowHeaderCell>
+            <Table.RowHeaderCell>{session.download}</Table.RowHeaderCell>
+            <Table.RowHeaderCell>{session.upload}</Table.RowHeaderCell>
+            <Table.RowHeaderCell>{session.macAddress}</Table.RowHeaderCell>
+            <Table.RowHeaderCell>{session.ipAddress}</Table.RowHeaderCell>
+            <Table.RowHeaderCell>{session.userAgent}</Table.RowHeaderCell>
+            <Table.RowHeaderCell>{session.device}</Table.RowHeaderCell>
+            <Table.RowHeaderCell>{session.browser}</Table.RowHeaderCell>
+            <Table.RowHeaderCell>{session.os}</Table.RowHeaderCell>
+            <Table.RowHeaderCell>{session.terminateCause}</Table.RowHeaderCell>
+            <Table.RowHeaderCell>{moment.unix(session.sessionUpdatedDatetime.timestamp).format("DD/MM/YYYY, h:mm:ss a")}</Table.RowHeaderCell>
+            <Table.RowHeaderCell>{moment.unix(session.sessionStartDatetime.timestamp).format("DD/MM/YYYY, h:mm:ss a")}</Table.RowHeaderCell>
+            <Table.RowHeaderCell>{session.sessionStartDatetimeLocal.date}</Table.RowHeaderCell>
+            <Table.RowHeaderCell>{moment.unix(session.sessionStopDatetime.timestamp).format("DD/MM/YYYY, h:mm:ss a")}</Table.RowHeaderCell>
+                </Table.Row>
+              ))}
+            </Table.Body>
+          </Table.Root>
+        </ScrollArea>
+      </Container>
+
+  
+
+    
+    </>
+  )
+}
+
+export default SessionComponent
+
