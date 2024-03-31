@@ -290,7 +290,7 @@ export async function POST(
     limit: 10000,
   };
 
-  // console.log(params, paramsStop);
+  console.log(params, paramsStop);
 
   let tokenValue: string | undefined;
   let sessionData = [];
@@ -598,6 +598,7 @@ export async function POST(
   } catch (error) {
     console.log(error);
     // ##################### SEND EMAIL ON FAIL ##############################
+
     let maillist = [
       "malikgen2010@gmail.com",
       "malik@simpra.om",

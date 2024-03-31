@@ -73,8 +73,8 @@ export async function GET(request: NextRequest, response: NextResponse) {
     vsgParams = {
       op: "account_add",
       api_password: process.env.ANTLABS_API_CREDS,
-      plan_id: 4,
-      creator: "printer",
+      plan_name: "MuscatAirport",
+      creator: "KIOSK",
       type: "code",
       code_format: "num",
       description: `passport_number: ${passport_number}
@@ -195,7 +195,7 @@ export async function GET(request: NextRequest, response: NextResponse) {
 
     return NextResponse.json(
       {
-        message: "User Account Created Successfully!",
+        message: "User Account Created With Plan Successfully!",
         wifi_code,
       },
       { status: 201 }

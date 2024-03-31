@@ -12,7 +12,7 @@ import {
   Text,
 } from "@radix-ui/themes";
 import DatePicker from "react-datepicker";
-import useTransactions from "@/app/hooks/useTransaction";
+import useTransactions from "../../hooks/useTransaction";
 import { start } from "repl";
 
 interface Props {
@@ -297,14 +297,14 @@ const TransactionComponent = () =>
       transactionDateTimeEnd,
     });
 
-    useEffect(() => {
-      if (data) {
-        return setCount(data?.transactionData?.count);
-      }
-    }, [startDate]);
-    useEffect(() => {
-      console.log(transactionDateTimeStart, transactionDateTimeEnd);
-    }, [transactionDateTimeEnd, transactionDateTimeStart]);
+    // useEffect(() => {
+    //   if (data) {
+    //     return setCount(data?.transactionData?.count);
+    //   }
+    // }, [startDate]);
+    // useEffect(() => {
+    //   console.log(transactionDateTimeStart, transactionDateTimeEnd);
+    // }, [transactionDateTimeEnd, transactionDateTimeStart]);
 
     const handleChangeData = (date) => {
       if (date) {

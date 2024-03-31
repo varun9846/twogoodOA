@@ -18,7 +18,7 @@ const VlanPage = () => {
 
   // Users hook React Query imported below
 
-  const { data, error, isLoading } = useVlans({ page, pageSize });
+  const { data, error, isLoading } = useVlans({ page, pageSize, vlanId: "", vlanName: "" });
 
   // console.log(users);
 
