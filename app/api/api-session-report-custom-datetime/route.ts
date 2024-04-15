@@ -282,14 +282,11 @@ export async function POST(
   // logs file path - development and production
   const localDirNameWindows = path.join(__dirname, finalFileNameWithDate);
   const productionDirNameLinux = path.join(
-    "/data/applogs",
+    "D:/Projects/CSVReports/BankMuscat",
     finalFileNameWithDate
   );
   // console.log(localDirNameWindows);
-  const targetDirectory =
-    process.env.NODE_ENV === "production"
-      ? productionDirNameLinux
-      : localDirNameWindows;
+  const targetDirectory = productionDirNameLinux;
 
   // ####### params with sessionStartDateTimeStart ###############
   params = {
@@ -298,6 +295,7 @@ export async function POST(
     sessionStartDateTimeStart,
     sessionStartDateTimeEnd,
     limit: 10000,
+    vlan: 128
   };
 
   // ####### params with sessionStopDateTimeStart  where we get all the stop sessions as well ###############
@@ -307,6 +305,7 @@ export async function POST(
     sessionStopDateTimeStart,
     sessionStopDateTimeEnd,
     limit: 10000,
+    vlan: 128
   };
 
   paramsLocal = {
@@ -625,15 +624,15 @@ export async function POST(
   } catch (error) {
     console.log(error);
     // ##################### SEND EMAIL ON FAIL ##############################
-    await sendMail(
-      "Log File Creation FAILED!!!",
-      "malikgen2010@gmail.com",
-      `Something went wrong with csv and db push .....
+    // await sendMail(
+    //   "Log File Creation FAILED!!!",
+    //   "malikgen2010@gmail.com",
+    //   `Something went wrong with csv and db push .....
        
-      ${error}
+    //   ${error}
       
-      `
-    );
+    //   `
+    // );
     return NextResponse.json({
       message: "something went wrong",
       ...error,

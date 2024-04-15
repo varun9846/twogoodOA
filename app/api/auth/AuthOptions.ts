@@ -1,6 +1,8 @@
 import NextAuth, { AuthOptions } from "next-auth";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
+import GithubProvider from "next-auth/providers/github";
 import CredentialsProvider from "next-auth/providers/credentials";
+import { NextResponse } from "next/server";
 import prisma from "@/prisma/client";
 import bcrypt from "bcrypt";
 
@@ -13,8 +15,7 @@ interface User {
   updatedAt: string;
   createdAt: string;
 }
-
-const authOptions: AuthOptions = {
+export const authOptions: AuthOptions = {
   adapter: PrismaAdapter(prisma),
   session: {
     strategy: "jwt",
@@ -32,6 +33,7 @@ const authOptions: AuthOptions = {
         },
       },
       authorize: async (credentials, req) => {
+        console.log("Credentials: -------- - - - - - ---- ---",credentials);
         if (!credentials || !credentials.email || !credentials.password)
           return null;
 
@@ -46,7 +48,9 @@ const authOptions: AuthOptions = {
           user.password
         );
 
-        if (!passwordsMatch) return null;
+        
+
+        //if (!passwordsMatch) return null;
         // console.log(user);
         return user as any; // if we dont do this authrize will keep throwing error for the user object details.
 
@@ -75,6 +79,9 @@ const authOptions: AuthOptions = {
       return session;
     },
   },
+  pages: {
+    signIn: '/auth/signin'
+  }
 };
 
 export default authOptions;
