@@ -45,16 +45,16 @@ const SignIn: React.FC = (props: Props) => {
           <div className="hidden w-full xl:block xl:w-1/2">
             <div className="px-26 py-17.5 text-center">
               <Link className="mb-5.5 inline-block" href="/">
-                <Image
+                <img
                   className="hidden dark:block"
-                  src={"/logo.png"}
+                  src={"/images/logo.png"}
                   alt="Logo"
                   width={176}
                   height={32}
                 />
-                <Image
+                <img
                   className="dark:hidden"
-                  src={"/logo.png"}
+                  src={"/images/logo.png"}
                   alt="Logo"
                   width={176}
                   height={32}

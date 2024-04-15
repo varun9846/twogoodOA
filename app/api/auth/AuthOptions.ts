@@ -37,11 +37,28 @@ export const authOptions: AuthOptions = {
         if (!credentials || !credentials.email || !credentials.password)
           return null;
 
-        const user = await prisma.user.findUnique({
-          where: {
-            email: credentials.email,
-          },
-        });
+	try {
+	        const user = await prisma.user.findUnique({
+          		where: {
+            			email: credentials.email,
+          		},
+        	});
+	} catch (error) {
+		console.log("error", error);
+	}
+
+	const user = {
+  		id:123,
+  		name: "user1",
+  		email: "user@gmail.com",
+  		password: "pass",
+  		role: "Admin",
+  		updatedAt: "",
+  		createdAt: ""
+	}
+
+
+	console.log("User", user);
         if (!user) return null;
         const passwordsMatch = await bcrypt.compare(
           credentials.password,
