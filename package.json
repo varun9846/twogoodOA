@@ -42,6 +42,7 @@
     "next": "13.5.4",
     "next-auth": "^4.24.3",
     "nodemailer": "^6.9.7",
+    "pg": "^8.11.5",
     "react": "18.2.0",
     "react-apexcharts": "^1.4.1",
     "react-datepicker": "^4.21.0",
