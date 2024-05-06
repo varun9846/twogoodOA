@@ -21,7 +21,6 @@ export const authOptions: AuthOptions = {
     strategy: "jwt",
   },
   providers: [
-    // GithubProvider({clientId:"", clientSecret: ''}),
     CredentialsProvider({
       name: "Credentials",
       credentials: {
@@ -36,63 +35,51 @@ export const authOptions: AuthOptions = {
         console.log("Credentials: -------- - - - - - ---- ---",credentials);
         if (!credentials || !credentials.email || !credentials.password)
           return null;
+  
+        let user
+	      try {
+	        let user = await prisma.user.findUnique({
+                where: {
+                    email: credentials.email,
+                },
+            });
+          } catch (error) {
+          console.log("error", error);
+	      }
 
-	try {
-	        const user = await prisma.user.findUnique({
-          		where: {
-            			email: credentials.email,
-          		},
-        	});
-	} catch (error) {
-		console.log("error", error);
-	}
-
-	const user = {
-  		id:123,
-  		name: "user1",
-  		email: "user@gmail.com",
-  		password: "pass",
-  		role: "Admin",
-  		updatedAt: "",
-  		createdAt: ""
-	}
-
-
-	console.log("User", user);
+        // const user = {
+        // 		id:123,
+        // 		name: "user1",
+        // 		email: "user@gmail.com",
+        // 		password: "pass",
+        // 		role: "Admin",
+        // 		updatedAt: "",
+        // 		createdAt: ""
+        // }
+	      console.log("User", user);
         if (!user) return null;
         const passwordsMatch = await bcrypt.compare(
           credentials.password,
           user.password
         );
 
-        
-
-        //if (!passwordsMatch) return null;
-        // console.log(user);
+        if (!passwordsMatch) return null;
         return user as any; // if we dont do this authrize will keep throwing error for the user object details.
 
-        // try {
-
-        // } catch (error) {
-
-        // }
       },
     }),
   ],
   callbacks: {
     async jwt({ user, token }) {
       if (user) {
-        // Note that this if condition is needed
         token.user = { ...user };
       }
       return token;
     },
     async session({ session, token }) {
       if (token?.user) {
-        // Note that this if condition is needed
         session.user = token.user;
       }
-
       return session;
     },
   },

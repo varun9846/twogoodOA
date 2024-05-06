@@ -60,6 +60,7 @@ function getVlanNameandId(d, vlans) {
   return { vlanId, vlanName };
 }
 
+// This will give sms summery report for all vlans
 export async function POST(
   request: NextRequest,
   response: NextResponse
