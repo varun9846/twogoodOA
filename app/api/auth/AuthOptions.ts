@@ -36,17 +36,11 @@ export const authOptions: AuthOptions = {
         if (!credentials || !credentials.email || !credentials.password)
           return null;
   
-        let user
-	      try {
-	        let user = await prisma.user.findUnique({
-                where: {
-                    email: credentials.email,
-                },
-            });
-          } catch (error) {
-          console.log("error", error);
-	      }
-
+        let user = await prisma.user.findUnique({
+          where: {
+              email: credentials.email,
+          },
+        });
         // const user = {
         // 		id:123,
         // 		name: "user1",

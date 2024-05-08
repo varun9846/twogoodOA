@@ -1,16 +1,12 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { Metadata } from "next";
 import DefaultLayout from "../components/Layouts/DefaultLayout";
 import Breadcrumb from "../components/Breadcrumbs/Breadcrumb";
 
 import { AgGridReact } from 'ag-grid-react'; // AG Grid Component
-import "ag-grid-community/styles/ag-grid.css"; // Mandatory CSS required by the grid
-import "ag-grid-community/styles/ag-theme-quartz.css"; // Optional Theme applied to the grid
-import { Button, Flex } from "@radix-ui/themes";
+import "./../css/ag-grid-theme-small-light.css";
 
 import { Icon } from '@iconify/react';
-import "./styles.css";
 
 const ActionComp = () => {
   return (
@@ -98,7 +94,7 @@ export default function Plans() {
       <DefaultLayout>
         <Breadcrumb pageName="Plans" />
         <div
-          className="ag-theme-quartz" // applying the grid theme
+          className="ag-theme-custom" // applying the grid theme
           style={{ height: 500 }} // the grid will fill the size of the parent container
         >
           <AgGridReact
