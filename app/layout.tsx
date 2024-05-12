@@ -13,6 +13,15 @@ import ReactQueryClientProvider from "./QueryClientProvider";
 import TokenContext from "./state-management/contexts/TokenStore";
 import UserContext from "./state-management/contexts/UserStore";
 
+import { AppRouterCacheProvider } from '@mui/material-nextjs/v13-appRouter';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
+import useColorMode, {ColorModeContext} from '@/app/hooks/useColorMode';
+
+import '@fontsource/roboto/300.css';
+import '@fontsource/roboto/400.css';
+import '@fontsource/roboto/500.css';
+import '@fontsource/roboto/700.css';
+
 export default function RootLayout({
   children,
 }: {
@@ -26,6 +35,27 @@ export default function RootLayout({
     setTimeout(() => setLoading(false), 1000);
   }, []);
 
+  const [colorModeHistory, setColorMode] = useColorMode();
+  const [mode, setMode] = React.useState<any>(colorModeHistory);
+  const colorMode = React.useMemo(
+    () => ({
+      toggleColorMode: (m) => {
+        setMode(m);
+      },
+    }),
+    [],
+  );
+  
+  const theme = React.useMemo(
+    () =>
+      createTheme({
+        palette: {
+          mode,
+        },
+      }),
+    [mode],
+  );
+
   return (
     <html lang="en">
       <body suppressHydrationWarning={true} >
@@ -35,10 +65,17 @@ export default function RootLayout({
               <AuthProvider>
                 <main>
                   <div className="dark:bg-boxdark-2 dark:text-bodydark">
-                    {loading ? <Loader /> : children}
+                    {loading && <Loader />}
+                    {!loading && (
+                      <ColorModeContext.Provider value={colorMode}>
+                        <ThemeProvider theme={theme}>
+                          <AppRouterCacheProvider>{children}</AppRouterCacheProvider>
+                        </ThemeProvider>
+                      </ColorModeContext.Provider>
+                    )}
                   </div>
                   <ReactQueryDevtools />
-                </main>
+                </main>                
               </AuthProvider>
             </UserContext>
           </TokenContext>

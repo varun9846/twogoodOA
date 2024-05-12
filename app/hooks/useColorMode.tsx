@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import React, { useEffect } from "react";
 import useLocalStorage from "./useLocalStorage";
 
 const useColorMode = () => {
@@ -17,3 +17,5 @@ const useColorMode = () => {
 };
 
 export default useColorMode;
+
+export const ColorModeContext = React.createContext({ toggleColorMode: (m) => {} });

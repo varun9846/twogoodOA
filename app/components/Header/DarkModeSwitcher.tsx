@@ -1,7 +1,11 @@
-import useColorMode from "../../hooks/useColorMode";
+import React from "react";
+import useColorMode, { ColorModeContext } from "../../hooks/useColorMode";
+import { useTheme, ThemeProvider, createTheme } from '@mui/material/styles';
 
 const DarkModeSwitcher = () => {
+  
   const [colorMode, setColorMode] = useColorMode();
+  const colorModeMUI = React.useContext(ColorModeContext);
 
   return (
     <li>
@@ -14,7 +18,9 @@ const DarkModeSwitcher = () => {
           type="checkbox"
           onChange={() => {
             if (typeof setColorMode === "function") {
-              setColorMode(colorMode === "light" ? "dark" : "light");
+              let color = colorMode === "light" ? "dark" : "light";
+              setColorMode(color);
+              colorModeMUI.toggleColorMode(color);
             }
           }}
           className="dur absolute top-0 z-50 m-0 h-full w-full cursor-pointer opacity-0"

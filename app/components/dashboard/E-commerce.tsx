@@ -28,7 +28,7 @@ const ECommerce: React.FC = () => {
   }
 
   return (
-    <>
+    <div className="px-2 py-5" >
       <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
         <CardDataStats isLoading={!summaryData} title="Total Users" total={(summaryData && summaryData.totaluser) || ""}>
           <Icon icon="iconoir:internet" width={30} className="text-green-500 dark:text-white" />
@@ -57,7 +57,7 @@ const ECommerce: React.FC = () => {
         </div>
         <ChatCard />
       </div> */}
-    </>
+    </div>
   );
 };
 
