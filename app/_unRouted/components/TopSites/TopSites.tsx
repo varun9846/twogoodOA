@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import Image from "next/legacy/image";
 import { Icon } from '@iconify/react';
 import { useEffect, useState } from "react";
 import {fetchTopSites} from '../../frontendApi/Apis';

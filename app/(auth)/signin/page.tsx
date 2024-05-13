@@ -4,7 +4,7 @@ import React, { useRef } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
+import Image from "next/legacy/image";
 import Breadcrumb from "../../_unRouted/components/Breadcrumbs/Breadcrumb";
 import { Metadata } from "next";
 import DefaultLayout from "../../_unRouted/components/Layouts/DefaultLayout";

@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
+import Image from "next/legacy/image";
 import SidebarLinkGroup from "./SidebarLinkGroup";
 import { Icon } from '@iconify/react';
 
