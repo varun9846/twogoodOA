@@ -41,7 +41,7 @@ const DropdownUser = () => {
         onClick={() => setDropdownOpen(!dropdownOpen)}
         className="flex items-center gap-4"
         href="#"
-      >
+        legacyBehavior>
         <span className="hidden text-right lg:block">
           <span className="block text-sm font-medium text-black dark:text-white">
             Admin
@@ -93,7 +93,7 @@ const DropdownUser = () => {
             <Link
               href="/profile"
               className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base"
-            >
+              legacyBehavior>
               <svg
                 className="fill-current"
                 width="22"
@@ -118,7 +118,7 @@ const DropdownUser = () => {
             <Link
               href="#"
               className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base"
-            >
+              legacyBehavior>
               <svg
                 className="fill-current"
                 width="22"
@@ -139,7 +139,7 @@ const DropdownUser = () => {
             <Link
               href="/settings"
               className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base"
-            >
+              legacyBehavior>
               <svg
                 className="fill-current"
                 width="22"
