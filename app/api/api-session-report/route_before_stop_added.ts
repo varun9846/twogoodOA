@@ -19,7 +19,7 @@ const path = require("path");
 import instance from "@/util/axiosInstance";
 import { object } from "zod";
 import { sendMail } from "../../../services/mailService";
-import { Vlans } from "../../components/common/vlans";
+import { Vlans } from "../../_unRouted/components/common/vlans";
 
 // headers: {
 //             Authorization: tokenValue,

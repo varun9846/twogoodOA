@@ -1,0 +1,156 @@
+"use client";
+import React from "react";
+import DefaultLayout from "../../_unRouted/components/Layouts/DefaultLayout";
+import Breadcrumb from "../../_unRouted/components/Breadcrumbs/Breadcrumb";
+import { Icon } from '@iconify/react';
+import DataTable from "../../_unRouted/components/Tables/DataTable";
+import { GridColDef } from "@mui/x-data-grid/models/colDef/gridColDef"
+import { UserModel } from "../../_unRouted/models";
+
+const ActionComp = () => {
+  return (
+    <div className="flex flex-1 flex-row justify-center items-center h-full" >
+      <div>
+        <Icon icon="ic:baseline-edit-note" width={20} className="text-graydark hover:text-orange-500 dark:text-white cursor-pointer" />
+      </div>
+      <div>
+        <Icon icon="ic:baseline-delete" width={20} className="text-graydark hover:text-orange-500 cursor-pointer" />
+      </div>
+    </div>
+  )
+}
+
+const rows: UserModel[] = [
+];
+
+const columns: GridColDef[] = [
+  { 
+    field: 'col1', 
+    headerName: 'Column 1', 
+    width: 150
+  },
+  { 
+    field: 'col2', 
+    headerName: 'Column 2', 
+    width: 150 
+  },
+];
+
+export default function Plans() {
+  
+  return (
+    <>
+      <DefaultLayout>
+
+        <div className="px-2" >
+          <Breadcrumb pageName="Users" />
+          <div className="flex flex-row items-center justify-between pb-3" >
+            <div>
+              <h1 className="text-title-lg font-bold" > Users </h1>
+            </div>
+            <div>
+              <button className="bg-blue-600 hover:bg-blue-900 text-sm text-white rounded-md px-3 py-1" > Add New +  </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="px-2" >
+          <DataTable 
+            rows={rows}
+            columns={columns}
+          />
+        </div>
+
+      </DefaultLayout>
+    </>
+  )
+}
+
+// "use client";
+// import React, { useState } from "react";
+// import moment, { MomentInput } from "moment";
+// import {
+//   Box,
+//   Button,
+//   Container,
+//   Flex,
+//   Link,
+//   ScrollArea,
+//   Table,
+// } from "@radix-ui/themes";
+// import useUsers from "../hooks/useUsers";
+// const UsersPage = () => {
+//   const pageSize = 20;
+//   const [page, setPage] = useState(1);
+//   // Users hook React Query imported below
+//   const {
+//     data,
+//     error,
+//     isLoading,
+//   } = useUsers({ page, pageSize });
+//   // console.log(users);
+//   if (error) return <p>{error.message}</p>;
+//   return (
+//     <>
+//       <Container>
+//         {/* <Flex align="center" gap="3" mb="5">
+//   <Button variant="classic"><Link href='/users/new'>Add User</Link></Button>
+// </Flex> */}
+//         <Flex justify="between">
+//           <Box mb="5">
+//             <Button variant="soft" size="2" mr="5">
+//               <Link href="/users/new">Add User</Link>
+//             </Button>
+//             <Button size="2" variant="soft">
+//               <Link href="/users/search">Search User</Link>
+//             </Button>
+//           </Box>
+//         </Flex>
+//         <h1 className="mb-5 font-normal">All Users</h1>
+//         <ScrollArea type="always" scrollbars="both" style={{ height: 900 }}>
+//           <Table.Root>
+//             <Table.Header>
+//               <Table.Row>
+//                 <Table.ColumnHeaderCell>Name</Table.ColumnHeaderCell>
+//                 <Table.ColumnHeaderCell>Email</Table.ColumnHeaderCell>
+//                 <Table.ColumnHeaderCell>Role</Table.ColumnHeaderCell>
+//                 <Table.ColumnHeaderCell>Status</Table.ColumnHeaderCell>
+//                 <Table.ColumnHeaderCell>Organization</Table.ColumnHeaderCell>
+//                 <Table.ColumnHeaderCell>CreatedAt</Table.ColumnHeaderCell>
+//                 <Table.ColumnHeaderCell>UpdatedAt</Table.ColumnHeaderCell>
+//               </Table.Row>
+//             </Table.Header>
+//             <Table.Body>
+//               {data?.map((user, index) => (
+//                 <Table.Row key={index}>
+//                   <Table.RowHeaderCell>{user.name}</Table.RowHeaderCell>
+//                   <Table.RowHeaderCell>{user.email}</Table.RowHeaderCell>
+//                   <Table.RowHeaderCell>{user.role}</Table.RowHeaderCell>
+//                   <Table.RowHeaderCell>
+//                     {user.isActive ? "Active" : "inActive"}
+//                   </Table.RowHeaderCell>
+//                   <Table.RowHeaderCell>{user.organization}</Table.RowHeaderCell>
+//                   <Table.RowHeaderCell>
+//                     {moment(
+//                       user.createdAt,
+//                       moment.HTML5_FMT.DATETIME_LOCAL_MS
+//                     ).format("YYYY-MM-DD HH:mm:ss")}
+//                     {/* {moment(user.createdAt)
+//                       .format()} */}
+//                   </Table.RowHeaderCell>
+//                   <Table.RowHeaderCell>
+//                     {moment(
+//                       user.updatedAt,
+//                       moment.HTML5_FMT.DATETIME_LOCAL_MS
+//                     ).format("YYYY-MM-DD HH:mm:ss")}
+//                   </Table.RowHeaderCell>
+//                 </Table.Row>
+//               ))}
+//             </Table.Body>
+//           </Table.Root>
+//         </ScrollArea>
+//       </Container>
+//     </>
+//   );
+// };
+// export default UsersPage;

@@ -4,18 +4,18 @@ import "flatpickr/dist/flatpickr.min.css";
 import "./css/satoshi.css";
 import "./css/style.css";
 import React, { useEffect, useState } from "react";
-import Loader from "./components/common/Loader";
+import Loader from "./_unRouted/components/common/Loader";
 import "./globals.css";
 
-import AuthProvider from "./auth/provider";
+import AuthProvider from "./(auth)/provider";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import ReactQueryClientProvider from "./QueryClientProvider";
-import TokenContext from "./state-management/contexts/TokenStore";
-import UserContext from "./state-management/contexts/UserStore";
+import TokenContext from "./_unRouted/state-management/contexts/TokenStore";
+import UserContext from "./_unRouted/state-management/contexts/UserStore";
 
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v13-appRouter';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
-import useColorMode, {ColorModeContext} from '@/app/hooks/useColorMode';
+import useColorMode, {ColorModeContext} from '@/app/_unRouted/hooks/useColorMode';
 
 import '@fontsource/roboto/300.css';
 import '@fontsource/roboto/400.css';

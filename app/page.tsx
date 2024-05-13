@@ -1,7 +1,7 @@
 // @ts-nocheck
-import ECommerce from "./components/dashboard/E-commerce";
+import ECommerce from "./_unRouted/components/dashboard/E-commerce";
 import { Metadata } from "next";
-import DefaultLayout from "./components/Layouts/DefaultLayout";
+import DefaultLayout from "./_unRouted/components/Layouts/DefaultLayout";
 
 // ************************** REPORTS API ROUTES ****************************************
 // SESSION USAGE
