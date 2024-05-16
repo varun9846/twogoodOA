@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
-import { connectToDB } from "@/lib/helpers";
+import { connectToDB } from "@/core/lib/helpers";
 import prisma from "@/prisma/client";
 import { cookies } from "next/headers";
 import moment from "moment";
@@ -18,7 +18,7 @@ const fs = require("fs");
 const path = require("path");
 import instance from "@/util/axiosInstance";
 import { object } from "zod";
-import { sendMail } from "../../../services/mailService";
+import { sendMail } from "../../../core/services/mailService";
 // import { Vlans } from "../../components/common/vlans";
 
 // headers: {

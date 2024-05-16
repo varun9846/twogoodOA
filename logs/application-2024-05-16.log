@@ -1,0 +1,5 @@
+[16-05-2024 info ] "APP Started"
+[16-05-2024 error ] "[\n  {\n    \"code\": \"invalid_type\",\n    \"expected\": \"string\",\n    \"received\": \"undefined\",\n    \"path\": [\n      \"password\"\n    ],\n    \"message\": \"Required\"\n  }\n]"
+[16-05-2024 error ] {}
+[16-05-2024 error ] "[\n  {\n    \"code\": \"invalid_type\",\n    \"expected\": \"string\",\n    \"received\": \"undefined\",\n    \"path\": [\n      \"password\"\n    ],\n    \"message\": \"Required\"\n  }\n]"
+[16-05-2024 error ] {}

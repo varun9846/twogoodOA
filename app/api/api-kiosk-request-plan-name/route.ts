@@ -1,9 +1,9 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
-import { connectToDB } from "@/lib/helpers";
+import { connectToDB } from "@/core/lib/helpers";
 import prisma from "@/prisma/client";
 import instance from "@/util/axiosInstance";
-import { sendMail } from "../../../services/mailService";
+import { sendMail } from "../../../core/services/mailService";
 const moment = require("moment");
 
 export async function GET(request: NextRequest, response: NextResponse) {

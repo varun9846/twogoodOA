@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import schema from "./schema";
 import prisma from "@/prisma/client";
-import { connectToDB } from "@/lib/helpers";
+import { connectToDB } from "@/core/lib/helpers";
 import bcrypt from "bcrypt";
 
 interface Body {

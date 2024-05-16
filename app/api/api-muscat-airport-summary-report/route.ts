@@ -1,13 +1,13 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
-import { connectToDB } from "@/lib/helpers";
+import { connectToDB } from "@/core/lib/helpers";
 import prisma from "@/prisma/client";
 import moment from "moment";
-import { sendMail } from "../../../services/mailService";
+import { sendMail } from "@/core/services/mailService";
 const fs = require("fs");
 const path = require("path");
 const jsoncsv = require('json-csv');
-const countryCodesJson = require('@/app/json/countryCodes.json');
+const countryCodesJson = require('@/core/json/countryCodes.json');
 
 import { getSentCount, getFailedCount, getQueueCount, getCountryWiseCountOfOutbox, getCountryWiseCountOfUnsent, getSMSSummaryOutbox, getSMSSummaryUnsent } from "../sendQuick/methods";
 import { forEach } from "lodash";

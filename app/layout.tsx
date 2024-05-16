@@ -1,21 +1,12 @@
 "use client";
-import "jsvectormap/dist/css/jsvectormap.css";
-import "flatpickr/dist/flatpickr.min.css";
-import "./css/satoshi.css";
-import "./css/style.css";
 import React, { useEffect, useState } from "react";
-import Loader from "./_unRouted/components/common/Loader";
+import Loader from "@/core/components/common/Loader";
 import "./globals.css";
-
-import AuthProvider from "./(auth)/provider";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import ReactQueryClientProvider from "./QueryClientProvider";
-import TokenContext from "./_unRouted/state-management/contexts/TokenStore";
-import UserContext from "./_unRouted/state-management/contexts/UserStore";
+import "./style.css";
 
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v13-appRouter';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
-import useColorMode, {ColorModeContext} from '@/app/_unRouted/hooks/useColorMode';
+import useColorMode, {ColorModeContext} from '@/core/hooks/useColorMode';
 
 import '@fontsource/roboto/300.css';
 import '@fontsource/roboto/400.css';
@@ -59,27 +50,18 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body suppressHydrationWarning={true} >
-        <ReactQueryClientProvider>
-          <TokenContext>
-            <UserContext>
-              <AuthProvider>
-                <main>
-                  <div className="dark:bg-boxdark-2 dark:text-bodydark">
-                    {loading && <Loader />}
-                    {!loading && (
-                      <ColorModeContext.Provider value={colorMode}>
-                        <ThemeProvider theme={theme}>
-                          <AppRouterCacheProvider>{children}</AppRouterCacheProvider>
-                        </ThemeProvider>
-                      </ColorModeContext.Provider>
-                    )}
-                  </div>
-                  <ReactQueryDevtools />
-                </main>                
-              </AuthProvider>
-            </UserContext>
-          </TokenContext>
-        </ReactQueryClientProvider>
+        <main>
+          <div className="dark:bg-boxdark-2 dark:text-bodydark">
+            {loading && <Loader />}
+            {!loading && (
+              <ColorModeContext.Provider value={colorMode}>
+                <ThemeProvider theme={theme}>
+                  <AppRouterCacheProvider>{children}</AppRouterCacheProvider>
+                </ThemeProvider>
+              </ColorModeContext.Provider>
+            )}
+          </div>
+        </main>
       </body>
     </html>
   );

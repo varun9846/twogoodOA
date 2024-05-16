@@ -15,6 +15,7 @@
     "@fontsource/roboto": "^5.0.13",
     "@hookform/resolvers": "^3.3.2",
     "@json2csv/plainjs": "^7.0.3",
+    "@mui/lab": "^5.0.0-alpha.170",
     "@mui/material": "^5.15.17",
     "@mui/material-nextjs": "^5.15.11",
     "@mui/x-data-grid": "^7.3.2",
@@ -51,6 +52,8 @@
     "react-icons": "^4.11.0",
     "recharts": "^2.9.2",
     "sharp": "^0.32.6",
+    "winston": "^3.13.0",
+    "winston-daily-rotate-file": "^5.0.0",
     "zod": "^3.22.4"
   },
   "devDependencies": {
