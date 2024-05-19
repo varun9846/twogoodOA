@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
-import { connectToDB } from "@/core/lib/helpers";
+import connectToDB from "@/app/db/prisma/mysql/connect";
 const path = require("path");
 import { PrismaClient } from "@prisma/client";
 

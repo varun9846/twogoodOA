@@ -1,5 +1,5 @@
 import { HttpStatusCode } from "axios";
-import logger from "@/core/logging/winston";
+import logger from "@/app/core/logging/winston";
 import { NextRequest } from "next/server";
 
 export default class ResponseDTO {
@@ -11,13 +11,24 @@ export default class ResponseDTO {
 
     handleError(error: any, request: NextRequest) {
         this.error = true;
+        
         if (error && error.name && error.name == "ZodError") {
             this.statusCode = HttpStatusCode.BadRequest;
+        } else {
+            this.statusCode = HttpStatusCode.InternalServerError;
         }
-        this.message = error;
+        if (!error) this.message = "System Error";
+        else if (error.issues && error.issues[0] && error.issues[0].message) { 
+            this.message = error.issues[0].message; 
+            console.log({error: this.message});
+        } 
+        else if (error.message) { 
+            this.message = error.message;
+        }
+        else this.message = error;
+
         this.data = null;
-        logger.error(error);
-        logger.error(request);
+        logger.error(this.message);
     }
 
     setData(data: any) {

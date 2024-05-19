@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/legacy/image";
 import { Icon } from '@iconify/react';
 import { useEffect, useState } from "react";
-import {fetchTopSites} from '@/core/apiHelpers/Apis';
+import {fetchTopSites} from '@/app/core/apiHelpers/Apis';
 import LoadingSpinner from "../common/LoadingSpinner";
 
 const TopSites = () => {

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LoginFormType, LoginSchema } from "@/core/models/schemas";
+import { LoginFormType, LoginSchema } from "@/app/core/models/schemas";
 import { Alert, Button, TextField } from "@mui/material";
 import { LoadingButton } from '@mui/lab';
 

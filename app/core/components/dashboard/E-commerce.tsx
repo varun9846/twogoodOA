@@ -6,7 +6,7 @@ import DevicesByOSChart from "../Charts/DevicesByOSChart";
 import TopSites from "../TopSites/TopSites";
 import CardDataStats from "../CardDataStats";
 import { Icon } from '@iconify/react';
-import {fetchSessionSummary} from '@/core/apiHelpers/Apis';
+import {fetchSessionSummary} from '@/app/core/apiHelpers/Apis';
 const moment = require('moment');
 
 const ECommerce: React.FC = () => {

@@ -1,12 +1,12 @@
 "use client";
+import "@/app/core/css/style.css";
 import React, { useEffect, useState } from "react";
-import Loader from "@/core/components/common/Loader";
+import Loader from "@/app/core/components/common/Loader";
 import "./globals.css";
-import "./style.css";
 
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v13-appRouter';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
-import useColorMode, {ColorModeContext} from '@/core/hooks/useColorMode';
+import useColorMode, {ColorModeContext} from '@/app/core/hooks/useColorMode';
 
 import '@fontsource/roboto/300.css';
 import '@fontsource/roboto/400.css';
@@ -50,18 +50,18 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body suppressHydrationWarning={true} >
-        <main>
-          <div className="dark:bg-boxdark-2 dark:text-bodydark">
-            {loading && <Loader />}
-            {!loading && (
-              <ColorModeContext.Provider value={colorMode}>
-                <ThemeProvider theme={theme}>
-                  <AppRouterCacheProvider>{children}</AppRouterCacheProvider>
-                </ThemeProvider>
-              </ColorModeContext.Provider>
-            )}
-          </div>
-        </main>
+          <main>
+            <div className="dark:bg-boxdark-2 dark:text-bodydark">
+              {loading && <Loader />}
+              {!loading && (
+                <ColorModeContext.Provider value={colorMode}>
+                  <ThemeProvider theme={theme}>
+                    <AppRouterCacheProvider>{children}</AppRouterCacheProvider>
+                  </ThemeProvider>
+                </ColorModeContext.Provider>
+              )}
+            </div>
+          </main>
       </body>
     </html>
   );

@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
-import { connectToDB } from "@/core/lib/helpers";
+import { connectToDB } from "@/app/db/prisma/mysql/connect";
 import prisma from "@/prisma/client";
 import instance from "@/util/axiosInstance";
 import { sendMail } from "../../../core/services/mailService";

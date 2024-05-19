@@ -1,0 +1,19 @@
+import { AuthenticationTypes, Role } from "@prisma/client";
+import { z } from "zod";
+
+export const LoginSchema = z.object({
+    email: z.string().email(),
+    password: z.string().min(1, "Enter Password")
+});
+
+export type LoginFormType = z.infer<typeof LoginSchema>;
+
+export const UserCreateSchema = z.object({
+    name: z.string().min(1).max(30),
+    email: z.string().email(),
+    password: z.string().min(6, "Min 6 Digit").max(12, "Max 12 Digit").optional(),
+    authenticationType: z.nativeEnum(AuthenticationTypes).optional(),
+    role: z.nativeEnum(Role).optional()
+});
+
+export type UserCreateType = z.infer<typeof UserCreateSchema>;

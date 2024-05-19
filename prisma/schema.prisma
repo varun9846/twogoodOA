@@ -14,37 +14,64 @@ datasource db {
 }
 
 model User {
-  id           Int      @id @default(autoincrement())
+
+  id           String      @id @default(cuid())
   name         String
   email        String   @unique
-  password     String
+  emailVerified DateTime?
+  image        String?
+  authenticationType     AuthenticationTypes  @default(credentials)
+  password     String?
+  Account       Account?
+
   role         Role     @default(user)
   isActive     Boolean  @default(true)
+
   vlans        Vlan[]
+
   organization String?  @default("")
+
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
-}
 
-// Below is for MongoDB
-// model User {
-//   id        String   @id @default(auto()) @map("_id") @db.ObjectId
-//   name      String
-//   email     String   @unique
-//   password  String
-//   role      Role     @default(user)
-//   vlan      Vlan[]   @default([])
-//   createdAt DateTime @default(now())
-//   updatedAt DateTime @updatedAt
-// }
+}
 
 enum Role {
   user
   admin
 }
 
+enum AuthenticationTypes {
+  credentials
+  email
+  twoFactor
+}
+
+model Account {
+  id                       String  @id @default(cuid())
+  userId                   String  @unique
+  type                     String
+  provider                 String
+  providerAccountId        String
+  refresh_token            String? @db.Text
+  access_token             String? @db.Text
+  expires_at               Int?
+  token_type               String?
+  scope                    String?
+  id_token                 String? @db.Text
+  session_state            String?
+  refresh_token_expires_in Int?
+  user                     User?   @relation(fields: [userId], references: [id])
+ 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+ 
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
 model Vlans {
-  id          Int      @id @default(autoincrement())
+  id          String      @id @default(cuid())
   vlanId      Int      @unique
   vlanName    String
   description String?  @default("")
@@ -52,18 +79,18 @@ model Vlans {
 }
 
 model Vlan {
-  id          Int      @id @default(autoincrement())
-  vlan        Int      @unique
+  id          String      @id @default(cuid())
+  vlan        String      @unique
   vlanName    String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   User        User?    @relation(fields: [userId], references: [id])
-  userId      Int?
+  userId      String?
   description String   @default("")
 }
 
 model Session {
-  id                        Int      @id @default(autoincrement())
+  id                        String      @id @default(cuid())
   siteToken                 String?
   sessionId                 String?
   localId                   String?
@@ -91,7 +118,7 @@ model Session {
 }
 
 model Passport {
-  id                 Int       @id @default(autoincrement())
+  id                 String      @id @default(cuid())
   passport_number    String
   nationality        String?
   english_name       String?
@@ -119,3 +146,4 @@ model Passport {
 // npx prisma db push
 
 // npx prisma db pull
+//npx prisma generate

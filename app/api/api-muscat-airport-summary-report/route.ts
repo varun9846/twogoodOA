@@ -1,13 +1,13 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
-import { connectToDB } from "@/core/lib/helpers";
+import { connectMysql } from "@/app/db/prisma/mysql";
 import prisma from "@/prisma/client";
 import moment from "moment";
-import { sendMail } from "@/core/services/mailService";
+import { sendMail } from "@/app/core/services/mailService";
 const fs = require("fs");
 const path = require("path");
 const jsoncsv = require('json-csv');
-const countryCodesJson = require('@/core/json/countryCodes.json');
+const countryCodesJson = require('@/app/core/json/countryCodes.json');
 
 import { getSentCount, getFailedCount, getQueueCount, getCountryWiseCountOfOutbox, getCountryWiseCountOfUnsent, getSMSSummaryOutbox, getSMSSummaryUnsent } from "../sendQuick/methods";
 import { forEach } from "lodash";
@@ -456,7 +456,7 @@ export async function POST(
 
     // ###################### FETCH VLANS FROM DATABASE ################################
     // Connect to DB to fetch the Vlans Tabls to compare the vlanId and fetch vlanName from the DB for the specific vlan for the csvFile for Omantel.
-    await connectToDB();
+    await connectMysql();
     const MuscatAirportVlanId = 389;
 
     // Adjusting hours 4 as sendquick db time is 4 hours ahead
