@@ -7,6 +7,7 @@ import {
     authRoutes,
     publicRoutes
 } from "@/routes";
+import { HttpStatusCode } from 'axios';
 
 const { auth } = NextAuth(authConfig);
 
@@ -17,15 +18,14 @@ export default auth((req) => {
     console.log({auth:  req.auth});
     const isLoggedIn = !!req.auth;
 
-    // console.log(nextUrl.pathname);
-
+    const isApiRoute = nextUrl.pathname.slice(0,4) == "/api";
     const isApiAuthRoute = nextUrl.pathname.startsWith(apiAuthPrefix);
     const isPublicRoute = publicRoutes.includes(nextUrl.pathname);
     const isAuthRoute = authRoutes.includes(nextUrl.pathname);
 
-    // console.log(`Middleware: `,{ isApiAuthRoute, isPublicRoute, isAuthRoute });
+    console.log(`Middleware: `,{ isApiAuthRoute, isPublicRoute, isAuthRoute, isLoggedIn });
 
-    if (isApiAuthRoute) {
+    if (isApiRoute && isApiAuthRoute) {
         return NextResponse.next();
     }
 
@@ -37,7 +37,19 @@ export default auth((req) => {
     }
 
     if (!isLoggedIn && !isPublicRoute) {
-        return NextResponse.redirect(new URL("/login", nextUrl));
+        
+        if (isApiRoute) {
+            return NextResponse.json(
+                {
+                    statusCode: HttpStatusCode.Unauthorized,
+                    error: false,
+                    message: "Unauthorized access"
+                }, 
+                { status: HttpStatusCode.Unauthorized }
+            );
+        }  else {
+            return NextResponse.redirect(new URL("/login", nextUrl));
+        }
     }
 
     return NextResponse.next();

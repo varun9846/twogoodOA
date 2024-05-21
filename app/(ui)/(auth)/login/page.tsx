@@ -50,7 +50,7 @@ const SignIn: React.FC = () => {
           <div className="hidden w-full xl:block xl:w-1/2">
             <div className="px-26 py-17.5 text-center">
 
-              <Link className="mb-5.5" href="/" legacyBehavior>
+              <Link className="mb-5.5" href="/" >
                 <img
                   src={"/images/logo.png"}
                   alt="Logo"

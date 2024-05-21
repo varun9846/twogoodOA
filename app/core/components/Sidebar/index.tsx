@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import Image from "next/legacy/image";
 import SidebarLinkGroup from "./SidebarLinkGroup";
 import { Icon } from '@iconify/react';
 
@@ -73,7 +72,6 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
             width={150}
             src={"/logo.png"}
             alt="Logo"
-            priority
           />
 
         <button
@@ -118,7 +116,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                     pathname.includes("/") &&
                     "bg-graydark dark:bg-meta-4"
                   }`}
-                  legacyBehavior
+                  
                 >
                   <>
                     <Icon icon="carbon:dashboard" width={15}/>
@@ -135,7 +133,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                   className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
                     pathname.includes("profile") && "bg-graydark dark:bg-meta-4"
                   }`}
-                  legacyBehavior
+                  
                 >
                   <>
                     <svg
@@ -183,7 +181,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                               ? handleClick()
                               : setSidebarExpanded(true);
                           }}
-                          legacyBehavior
+                          
                         >
                           <>
                             <Icon icon="wpf:usershield" width={18}/>
@@ -219,7 +217,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                 className={`group relative flex items-center gap-1.5 rounded-md px-4 font-medium text-bodydark2 duration-300 ease-in-out hover:text-white ${
                                   pathname === "/" && "text-white"
                                 }`}
-                                legacyBehavior
+                                
                               >
                                 <>
                                   <Icon icon="basil:add-solid" />
@@ -233,7 +231,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                 className={`group relative flex items-center gap-1.5 rounded-md px-4 font-medium text-bodydark2 duration-300 ease-in-out hover:text-white ${
                                   pathname === "/" && "text-white"
                                 }`}
-                                legacyBehavior
+                                
                               >
                                 <>
                                   <Icon icon="line-md:list-3-twotone" />
@@ -247,7 +245,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                 className={`group relative flex items-center gap-1.5 rounded-md px-4 font-medium text-bodydark2 duration-300 ease-in-out hover:text-white ${
                                   pathname === "/" && "text-white"
                                 }`}
-                                legacyBehavior
+                                
                               >
                                 <>
                                   <Icon icon="line-md:search-twotone" />
@@ -286,7 +284,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                               ? handleClick()
                               : setSidebarExpanded(true);
                           }}
-                          legacyBehavior
+                          
                         >
                           <>
                             <Icon icon="clarity:network-switch-solid" />
@@ -322,7 +320,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                 className={`group relative flex items-center gap-1.5 rounded-md px-4 font-medium text-bodydark2 duration-300 ease-in-out hover:text-white ${
                                   pathname === "/" && "text-white"
                                 }`}
-                                legacyBehavior
+                                
                               >
                                 <>
                                   <Icon icon="basil:add-solid" />
@@ -336,7 +334,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                 className={`group relative flex items-center gap-1.5 rounded-md px-4 font-medium text-bodydark2 duration-300 ease-in-out hover:text-white ${
                                   pathname === "/" && "text-white"
                                 }`}
-                                legacyBehavior
+                                
                               >
                                 <>
                                   <Icon icon="line-md:list-3-twotone" />
@@ -350,7 +348,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                 className={`group relative flex items-center gap-1.5 rounded-md px-4 font-medium text-bodydark2 duration-300 ease-in-out hover:text-white ${
                                   pathname === "/" && "text-white"
                                 }`}
-                                legacyBehavior
+                                
                               >
                                 <>
                                   <Icon icon="line-md:search-twotone" />
@@ -375,7 +373,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                     pathname.includes("settings") &&
                     "bg-graydark dark:bg-meta-4"
                   }`}
-                  legacyBehavior
+                  
                 >
                   <>
                     <svg
@@ -429,7 +427,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                   className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
                     pathname.includes("Sessions") && "bg-graydark dark:bg-meta-4"
                   }`}
-                  legacyBehavior
+                  
                 >
                   <>
                     <Icon icon="mdi:report-scatter-plot-hexbin" />
@@ -448,7 +446,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                   className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
                     pathname.includes("devices") && "bg-graydark dark:bg-meta-4"
                   }`}
-                  legacyBehavior
+                  
                 >
                   <>
                     <Icon icon="material-symbols:devices-other-outline-rounded" />
@@ -467,7 +465,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                   className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
                     pathname.includes("summery") && "bg-graydark dark:bg-meta-4"
                   }`}
-                  legacyBehavior
+                  
                 >
                   <>
                     <Icon icon="line-md:document-report-twotone" />

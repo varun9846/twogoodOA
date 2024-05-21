@@ -46,7 +46,7 @@ const TopSites = () => {
             href="/"
             className="flex items-center gap-5 px-7 py-1 hover:bg-gray-3 dark:hover:bg-meta-4"
             key={key}
-            legacyBehavior
+            
           >
             <>
               <div className="relative rounded-full">

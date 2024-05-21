@@ -1,5 +1,5 @@
 import React from "react";
-import { styled } from "@mui/material";
+import { styled, Box } from "@mui/material";
 
 const StyledGridOverlay = styled('div')(({ theme }) => ({
     display: 'flex',
