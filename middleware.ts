@@ -14,6 +14,7 @@ const { auth } = NextAuth(authConfig);
 export default auth((req) => {
     
     const { nextUrl } = req;
+    console.log({auth:  req.auth});
     const isLoggedIn = !!req.auth;
 
     // console.log(nextUrl.pathname);

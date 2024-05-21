@@ -1,7 +1,7 @@
 // @ts-nocheck
 import ECommerce from "@/app/core/components/dashboard/E-commerce";
 import { Metadata } from "next";
-// import DefaultLayout from "./_unRouted/components/Layouts/DefaultLayout";
+import DefaultLayout from "@/app/core/components/Layouts/DefaultLayout";
 
 // ************************** REPORTS API ROUTES ****************************************
 // SESSION USAGE
@@ -32,11 +32,13 @@ export const metadata: Metadata = {
 export default async function AuthorizedLayout() {
   return (
     <>
-            <ECommerce />
+            {/* <ECommerce /> */}
 
-      {/* <DefaultLayout>
-        <ECommerce />
-      </DefaultLayout> */}
+      <DefaultLayout>
+        <>
+        </>
+        {/* <ECommerce /> */}
+      </DefaultLayout>
     </>
   )
 }

@@ -12,6 +12,7 @@ import '@fontsource/roboto/300.css';
 import '@fontsource/roboto/400.css';
 import '@fontsource/roboto/500.css';
 import '@fontsource/roboto/700.css';
+import ToastProvider from "./core/components/ToastProvider/ToastProvider";
 
 export default function RootLayout({
   children,
@@ -56,7 +57,11 @@ export default function RootLayout({
               {!loading && (
                 <ColorModeContext.Provider value={colorMode}>
                   <ThemeProvider theme={theme}>
-                    <AppRouterCacheProvider>{children}</AppRouterCacheProvider>
+                    <AppRouterCacheProvider>
+                      <ToastProvider>
+                        {children}
+                      </ToastProvider>
+                    </AppRouterCacheProvider>
                   </ThemeProvider>
                 </ColorModeContext.Provider>
               )}

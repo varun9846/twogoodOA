@@ -1,5 +1,5 @@
 import { HttpStatusCode } from "axios";
-import logger from "@/app/core/logging/winston";
+// import logger from "@/app/core/logging/winston";
 import { NextRequest } from "next/server";
 
 export default class ResponseDTO {
@@ -20,7 +20,7 @@ export default class ResponseDTO {
         if (!error) this.message = "System Error";
         else if (error.issues && error.issues[0] && error.issues[0].message) { 
             this.message = error.issues[0].message; 
-            console.log({error: this.message});
+            // console.log({error: this.message});
         } 
         else if (error.message) { 
             this.message = error.message;
@@ -28,7 +28,7 @@ export default class ResponseDTO {
         else this.message = error;
 
         this.data = null;
-        logger.error(this.message);
+        // logger.error(this.message);
     }
 
     setData(data: any) {

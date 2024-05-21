@@ -1,6 +1,6 @@
 import axios from "axios";  
 
-const request = async ({ url, method, data = {}, token }) => {
+const request = async ({ url, method, data = {}, token = null }) => {
   const axiosInstance = axios.create({
     headers: { 'Authorization': token }
   });

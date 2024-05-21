@@ -1,4 +1,4 @@
-import { fetchDurationUsage } from "@/app/core/apiHelpers/Apis";
+import { fetchDurationUsage } from "@/app/(ui)/_api/Apis";
 import { ApexOptions } from "apexcharts";
 import React, { useState, useEffect } from "react";
 import ReactApexChart from "react-apexcharts";

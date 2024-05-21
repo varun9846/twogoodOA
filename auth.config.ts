@@ -21,6 +21,8 @@ export default {
                     // );
 
                     // if (isPasswordMatched) return user;
+                    console.log(user);
+                    return user;
                 } 
                 return null;
 

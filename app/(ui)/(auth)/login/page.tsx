@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -8,53 +8,40 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { LoginFormType, LoginSchema } from "@/app/core/models/schemas";
 import { Alert, Button, TextField } from "@mui/material";
 import { LoadingButton } from '@mui/lab';
+import { login } from "../../_api/auth";
 
 const SignIn: React.FC = () => {
 
-    const router = useRouter();
+  const router = useRouter();
 
-    // Destructure useForm from react-hook-form
-    const {
-      // register: function to register input elements
-      register,
-      // handleSubmit: function to handle form submission
-      handleSubmit,
-      // watch: function to watch values of form inputs
-      watch,
-      // formState: object containing information about form state
-      formState: { errors, touchedFields }, // Destructure errors and touchedFields from formState
-    } = useForm<LoginFormType>({ // Call useForm hook with generic type FormData
-      // resolver: specify resolver for form validation using Zod
-      resolver: zodResolver(LoginSchema), // Pass Zod schema to resolver
-      // defaultValues: specify default values for form inputs
-      defaultValues: {
-        email: "",
-        password: ""
-      },
-    });
+  // Destructure useForm from react-hook-form
+  const {
+    // register: function to register input elements
+    register,
+    // handleSubmit: function to handle form submission
+    handleSubmit,
+    // watch: function to watch values of form inputs
+    watch,
+    // formState: object containing information about form state
+    formState: { errors, touchedFields }, // Destructure errors and touchedFields from formState
+  } = useForm<LoginFormType>({ // Call useForm hook with generic type FormData
+    // resolver: specify resolver for form validation using Zod
+    resolver: zodResolver(LoginSchema), // Pass Zod schema to resolver
+    // defaultValues: specify default values for form inputs
+    defaultValues: {
+      email: "",
+      password: ""
+    },
+  });
 
-    const onSubmit = (data: LoginFormType) => {
-      console.log(data); // call api with submitted data
-    };
+  const [isSubmitting, setIsSubmmitting] = useState(false);
 
-    
-    // const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    //     e.preventDefault();
-
-    //     const email = userNameInput && userNameInput.current && userNameInput.current["value"];
-    //     const pass = passInput && passInput.current && passInput.current["value"];
-    //     console.log(email, pass);
-
-    //     const res = await signIn("credentials", {
-    //         email: email,
-    //         password: pass,
-    //         redirect: false,
-    //     });
-
-    //     if (!res?.error) {
-    //         router.push("/");
-    //     }
-    // };
+  const onSubmit = async (data: LoginFormType) => {
+    console.log(data); // call api with submitted data
+    setIsSubmmitting(true);
+    await login(data);
+    setIsSubmmitting(false);
+  };
 
   return (
     <div className="flex flex-1 items-center justify-center p-20 h-full" >
@@ -235,16 +222,12 @@ const SignIn: React.FC = () => {
                 <div className="mb-5">
                   <LoadingButton
                     type="submit"
-                    // loading={true}
+                    loading={isSubmitting}
                     fullWidth
                     variant="contained"
                   >
                     Login
                   </LoadingButton>
-                </div>
-
-                <div>
-                  <Alert severity="error">This is an error Alert.</Alert>
                 </div>
 
                 <div className="mt-6 text-center">
