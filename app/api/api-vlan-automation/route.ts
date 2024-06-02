@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
-import connectToDB from "@/app/db/prisma/mysql/connect";
 const path = require("path");
 import { PrismaClient } from "@prisma/client";
+import { connectMysql } from "@/app/db/prisma/mysql";
 
 interface InterfaceVlan {
   key: number;
@@ -48,20 +48,20 @@ export async function POST(request: NextRequest) {
     // console.log(vlans);
     // Insert data into the database
     const prisma = new PrismaClient();
-    await connectToDB();
+    await connectMysql();
 
     // we cant use map function easily below, but the for loop is quiet straight forward with awai ... it works well.
     for (let data of jsonData) {
       await prisma.vlan.upsert({
         where: {
-          vlan: data.key,
+          vlan: ""+data.key,
         },
         update: {
-          vlanName: data.value,
+          vlanName: ""+data.value,
         },
         create: {
-          vlan: data.key,
-          vlanName: data.value,
+          vlan: ""+data.key,
+          vlanName: ""+data.value,
         },
       });
     }

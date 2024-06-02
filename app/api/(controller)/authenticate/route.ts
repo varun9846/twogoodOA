@@ -4,6 +4,7 @@ import { LoginSchema } from "@/app/core/models/schemas";
 import { signIn } from "@/auth";
 import logIncomingRequests from "../../_dto/api/logIncomingRequests";
 import { AuthError } from "next-auth";
+import { auth } from "@/auth";
 
 export async function POST( request: NextRequest, nextResponse: NextResponse) {
     // logIncomingRequests(request);
@@ -16,11 +17,14 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
 
         const user = await signIn("credentials", {
                 email,
-                password
+                password,
+                redirect: false
             }
-        )
-        console.log("From APi", user);
-        response.setData(user);
+        );
+
+        const session = await auth();
+
+        response.setData(session);
 
     } catch (error) {
         console.error(error);
