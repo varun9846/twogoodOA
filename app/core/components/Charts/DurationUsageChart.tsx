@@ -57,7 +57,6 @@ const ChartOne: React.FC = () => {
 
   const LoadData = async () => {
     const res = await fetchDurationUsage();
-    console.log(res);
     if (res && res.durationusage && res.durationusage.series && res.durationusage.series.length > 0) {
     
       const colors = [];

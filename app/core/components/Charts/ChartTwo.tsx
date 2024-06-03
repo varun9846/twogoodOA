@@ -62,7 +62,6 @@ const options: ApexOptions = {
   },
 };
 
-console.log("Strigy 11", options);
 
 interface ChartTwoState {
   series: {

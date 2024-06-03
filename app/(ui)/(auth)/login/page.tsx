@@ -37,7 +37,6 @@ const SignIn: React.FC = () => {
   const [isSubmitting, setIsSubmmitting] = useState(false);
 
   const onSubmit = async (data: LoginFormType) => {
-    console.log(data); // call api with submitted data
     setIsSubmmitting(true);
     await login(data);
     setIsSubmmitting(false);

@@ -14,6 +14,8 @@ import '@fontsource/roboto/500.css';
 import '@fontsource/roboto/700.css';
 import ToastProvider from "./core/components/ToastProvider/ToastProvider";
 
+import { SessionProvider } from "next-auth/react";
+
 export default function RootLayout({
   children,
 }: {
@@ -58,9 +60,11 @@ export default function RootLayout({
                 <ColorModeContext.Provider value={colorMode}>
                   <ThemeProvider theme={theme}>
                     <AppRouterCacheProvider>
-                      <ToastProvider>
-                        {children}
-                      </ToastProvider>
+                      <SessionProvider>
+                        <ToastProvider>
+                          {children}
+                        </ToastProvider>
+                      </SessionProvider>
                     </AppRouterCacheProvider>
                   </ThemeProvider>
                 </ColorModeContext.Provider>

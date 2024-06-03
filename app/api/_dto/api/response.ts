@@ -7,7 +7,12 @@ export default class ResponseDTO {
     statusCode: HttpStatusCode;
     message: String = "";
     error: Boolean = false;
-    data: any;
+    data: any | {
+        total: Number,
+        page: Number,
+        pageSize: Number,
+        list: any
+    };
 
     handleError(error: any, request: NextRequest) {
         this.error = true;

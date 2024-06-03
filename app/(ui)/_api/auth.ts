@@ -7,10 +7,10 @@ export const login = async (reqBody: any) => {
     const res = await request({
         url: `api/authenticate`,
         method: "POST",
-        data: reqBody
+        data: reqBody,
+        noAlerts: true
     });
 
-    console.log("This is body", res);
     try {
 
         if (!res || res == undefined || res == null || res == "") {

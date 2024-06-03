@@ -19,7 +19,6 @@ export const connectToAntlabs = async () => {
         jwt = res.data.token;
       });
 
-    console.log(jwt);
     return jwt;
   } catch (error) {
     console.log(error);

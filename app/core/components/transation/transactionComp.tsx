@@ -316,11 +316,6 @@ const TransactionComponent = () =>
             "-" +
             startDate.getFullYear()
         );
-        console.log(
-          transactionDateTimeStart,
-          transactionDateTimeEnd,
-          startDate
-        );
       }
       // return setStartDate(new Date);
     };

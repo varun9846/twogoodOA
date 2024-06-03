@@ -17,3 +17,12 @@ export const UserCreateSchema = z.object({
 });
 
 export type UserCreateType = z.infer<typeof UserCreateSchema>;
+
+export const SearchSchema = z.object({
+    page: z.number().min(0).optional().default(1),
+    pageSize: z.number().min(1).optional().default(10),
+    keyword: z.string().min(0).optional().default(""),
+    id: z.string().optional()
+});
+
+export type SearchSchemaType = z.infer<typeof SearchSchema>;

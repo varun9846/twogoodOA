@@ -25,8 +25,6 @@ export const fetchTopSites = async () => {
         method: "post"
     });
 
-    console.log("Response from Top Sites", res);
-
   if (res && res.data) {
     const data = res.data;
     return data;
@@ -41,7 +39,6 @@ export const fetchDevicesByOS = async () => {
         method: "post"
     });
 
-    console.log("Response from Devices by os", res);
     if (res && res.data) {
         const data = res.data;
         return data;
@@ -56,7 +53,7 @@ export const fetchDurationUsage = async () => {
         url: 'api/api-duration-usage',
         method: "post"
     });
-    console.log("Response from duratoin usage", res);
+
     if (res && res.data) {
         const data = res.data;
         return data;
@@ -71,7 +68,6 @@ export const fetchSessionSummary = async () => {
         url: 'api/api-session-summary',
         method: "post"
     });
-    console.log("Response from session summary", res);
     if (res && res.data) {
         const data = res.data;
         return data;

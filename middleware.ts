@@ -15,15 +15,12 @@ const { auth } = NextAuth(authConfig);
 export default auth((req) => {
     
     const { nextUrl } = req;
-    console.log({auth:  req.auth});
     const isLoggedIn = !!req.auth;
 
     const isApiRoute = nextUrl.pathname.slice(0,4) == "/api";
     const isApiAuthRoute = nextUrl.pathname.startsWith(apiAuthPrefix);
     const isPublicRoute = publicRoutes.includes(nextUrl.pathname);
     const isAuthRoute = authRoutes.includes(nextUrl.pathname);
-
-    console.log(`Middleware: `,{ isApiAuthRoute, isPublicRoute, isAuthRoute, isLoggedIn });
 
     if (isApiRoute && isApiAuthRoute) {
         return NextResponse.next();
