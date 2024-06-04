@@ -8,6 +8,8 @@ import { GridColDef } from "@mui/x-data-grid/models/colDef/gridColDef"
 import { UserModel } from "@/app/core/models";
 import { useSession } from "next-auth/react";
 import { userQueryAll } from "@/app/(ui)/_api/users";
+import { Drawer } from "@mui/material";
+import Form from "./form/form";
 
 const ActionComp = () => {
   return (
@@ -48,19 +50,27 @@ const columns: GridColDef[] = [
 export default function page() {
   
   const session = useSession();
+  
   const [pageState, setPageState] = useState({
     isLoading: false,
     data: [],
     total: 100,
     page: 0,
     pageSize: 10,
-    keyword: ""
-  })
+    keyword: "",
+    isForm: false
+  });
+
+  const setIsForm = (f) => {
+    setPageState(old => ({ 
+      ...old, 
+      isForm: f
+    }));
+  };
 
   useEffect(() => {
     loadData();
   }, [pageState.page, pageState.pageSize, pageState.keyword]);
-
   const loadData = async (req = pageState) => {
     setPageState(old => ({ 
       ...old, 
@@ -85,7 +95,6 @@ export default function page() {
   return (
     <>
       <DefaultLayout>
-
         <div className="px-2" >
           <Breadcrumb pageName="Users" />
           <div className="flex flex-row items-center justify-between pb-3" >
@@ -93,7 +102,10 @@ export default function page() {
               <h1 className="text-title-lg font-bold" > Users </h1>
             </div>
             <div>
-              <button className="bg-blue-600 hover:bg-blue-900 text-sm text-white rounded-md px-3 py-1" > Add New +  </button>
+              <button 
+                className="bg-blue-600 hover:bg-blue-900 text-sm text-white rounded-md px-3 py-1" 
+                onClick={() => { setIsForm(true); }}
+              > Add New +  </button>
             </div>
           </div>
         </div>
@@ -110,6 +122,14 @@ export default function page() {
             }}
           />
         </div>
+
+        <Drawer 
+          anchor="right" 
+          open={pageState.isForm} 
+          onClose={() => setIsForm(false)}
+        >
+          <Form />
+        </Drawer>
 
       </DefaultLayout>
     </>

@@ -8,13 +8,16 @@ import logIncomingRequests from "@/app/api/_dto/api/logIncomingRequests";
 
 
 export async function POST( request: NextRequest, nextResponse: NextResponse) {
-    logIncomingRequests(request);
+    // logIncomingRequests(request);
     const response = new ResponseDTO();
     try {
         await connectMysql();
 
         const requestBody = UserCreateSchema.parse(await request.json());
-        const { name, email, password, role, authenticationType } = requestBody;
+        const { 
+            name, email, password, role,
+            organization, vlans
+        } = requestBody;
 
         const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -23,11 +26,32 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
             throw Error("User Exists");
         }
 
+        // Check if any of the VLANs are already associated with a user
+        const existingVlanAssociations = await db.vlan.findMany({
+            where: {
+                id: {
+                    in: vlans
+                },
+                userId: {
+                    not: null
+                }
+            }
+        });
+
+        if (existingVlanAssociations.length > 0) {
+            throw new Error("One or more VLANs are already associated with another user");
+        }
+
         const dbUser = await db.user.create({
             data: {
                 name,
                 email,
-                password: hashedPassword
+                password: hashedPassword,
+                role: role,
+                vlans: {
+                    connect: vlans.map(id => ({ id }))
+                },
+                organization: organization || ''
             }
         });
 

@@ -22,12 +22,11 @@ model User {
   image        String?
   authenticationType     AuthenticationTypes  @default(credentials)
   password     String?
-  Account       Account?
 
   role         Role     @default(user)
   isActive     Boolean  @default(true)
 
-  vlans        Vlan[]
+  vlans        Vlan[] @relation("userVlans")
 
   organization String?  @default("")
 
@@ -47,46 +46,15 @@ enum AuthenticationTypes {
   twoFactor
 }
 
-model Account {
-  id                       String  @id @default(cuid())
-  userId                   String  @unique
-  type                     String
-  provider                 String
-  providerAccountId        String
-  refresh_token            String? @db.Text
-  access_token             String? @db.Text
-  expires_at               Int?
-  token_type               String?
-  scope                    String?
-  id_token                 String? @db.Text
-  session_state            String?
-  refresh_token_expires_in Int?
-  user                     User?   @relation(fields: [userId], references: [id])
- 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
- 
-  @@unique([provider, providerAccountId])
-  @@index([userId])
-}
-
-model Vlans {
-  id          String      @id @default(cuid())
-  vlanId      Int      @unique
-  vlanName    String
-  description String?  @default("")
-  createdAt   DateTime @default(now())
-}
-
 model Vlan {
   id          String      @id @default(cuid())
   vlan        String      @unique
   vlanName    String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-  User        User?    @relation(fields: [userId], references: [id])
-  userId      String?
   description String   @default("")
+  User        User?    @relation("userVlans",fields: [userId], references: [id])
+  userId      String?
 }
 
 model Session {

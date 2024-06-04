@@ -9,11 +9,15 @@ export const LoginSchema = z.object({
 export type LoginFormType = z.infer<typeof LoginSchema>;
 
 export const UserCreateSchema = z.object({
+    id: z.string().min(1).optional(),
     name: z.string().min(1).max(30),
     email: z.string().email(),
     password: z.string().min(6, "Min 6 Digit").max(12, "Max 12 Digit").optional(),
-    authenticationType: z.nativeEnum(AuthenticationTypes).optional(),
-    role: z.nativeEnum(Role).optional()
+    authenticationType: z.nativeEnum(AuthenticationTypes).optional().default(AuthenticationTypes.credentials),
+    role: z.nativeEnum(Role).optional().default(Role.user),
+    organization: z.string().min(1, "Organization name is must to identify"),
+    vlans: z.array(z.string()).optional(),
+    image: z.string().optional()
 });
 
 export type UserCreateType = z.infer<typeof UserCreateSchema>;

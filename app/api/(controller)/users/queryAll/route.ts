@@ -5,7 +5,7 @@ import { SearchSchema, UserCreateSchema, UserCreateType } from "@/app/core/model
 import bcrypt from "bcrypt";
 import {connectMysql, db} from "@/app/db/prisma/mysql";
 import logIncomingRequests from "@/app/api/_dto/api/logIncomingRequests";
-import { excludeFieldsFromArray } from "@/app/core/utils/utils";
+import { excludeFields, excludeFieldsFromArray } from "@/app/core/utils/utils";
 
 
 export async function POST( request: NextRequest, nextResponse: NextResponse) {
@@ -19,19 +19,21 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
 
         const skip = page * pageSize;
         const take = pageSize;
-
         const list = await db.user.findMany({
             where: {
                 OR: [
-                    { name: { contains: keyword,  } },
-                    { email: { contains: keyword } },
+                    { name: { contains: keyword  } },
+                    { email: { contains: keyword } }
                 ],
             },
             skip: skip,
-            take: take
+            take: take,
+            include: {
+                vlans: true
+            }
         });
 
-        const sanitizedList = excludeFieldsFromArray(list, ["password"])
+        const sanitizedList = excludeFields(list, ["password"])
 
         const total = await db.user.count({
             where: {

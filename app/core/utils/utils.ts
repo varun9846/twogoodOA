@@ -1,3 +1,4 @@
+import { array } from "zod";
 
 // Function to generate a random color in hexadecimal format
 export function getRandomColor() {
@@ -15,14 +16,26 @@ export function getRandomColor() {
 
 // Function to exclude fields from an object
 export function excludeFields(obj, fields) {
-  const newObj = { ...obj };
-  fields.forEach(field => {
-      delete newObj[field];
-  });
-  return newObj;
+  if (!Array.isArray(obj)) {
+    const newObj = { ...obj };
+    fields.forEach(field => {
+        delete newObj[field];
+    });
+    Object.keys(newObj).forEach(key => {
+      if (typeof newObj[key] === 'object' && newObj[key] !== null) {
+        newObj[key] = excludeFields(newObj[key], fields);
+      }
+    });
+    return newObj;  
+  } else {
+    excludeFieldsFromArray(obj, fields);
+  }
 }
 
 // Function to exclude fields from an array of objects
 export function excludeFieldsFromArray(arr, fields) {
-  return arr.map(obj => excludeFields(obj, fields));
+  return arr.map(obj => {
+    const newObj = excludeFields(obj, fields); // Exclude fields from the current object
+    return newObj;
+  });
 }
