@@ -17,11 +17,6 @@ import { confirmAlert } from 'react-confirm-alert';
 import { vlansQueryAll } from '@/app/(ui)/_api/vlans';
 import { formatToOptions } from "@/app/core/utils/utils";
 
-const options = [
-    { id: '101', value: '101', vlanName: "Khola Hospital", label: '101 Khola Hospital' },
-    { id: '623', value: '623', vlanName: "Mall of Muscat", label: '623 Mall of Muscat' }
-];
-
 export default ({ onCancel, onSubmit }) => {
 
   const [selectedVlanList, setSelectedVlanList] = useState([]);
