@@ -13,6 +13,7 @@ import '@fontsource/roboto/400.css';
 import '@fontsource/roboto/500.css';
 import '@fontsource/roboto/700.css';
 import ToastProvider from "./core/components/ToastProvider/ToastProvider";
+import 'react-confirm-alert/src/react-confirm-alert.css'; // Import css
 
 import { SessionProvider } from "next-auth/react";
 

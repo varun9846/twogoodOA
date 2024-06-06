@@ -30,8 +30,8 @@ export default function CustomNoRowsOverlay() {
       <StyledGridOverlay>
         <svg
           style={{ flexShrink: 0 }}
-          width="240"
-          height="200"
+          width="200"
+          height="150"
           viewBox="0 0 184 152"
           aria-hidden
           focusable="false"
@@ -68,7 +68,7 @@ export default function CustomNoRowsOverlay() {
             </g>
           </g>
         </svg>
-        <Box sx={{ mt: 1 }}>No Rows</Box>
+        <Box sx={{ mt: 1, fontSize: 12 }}>No Rows</Box>
       </StyledGridOverlay>
     );
   }

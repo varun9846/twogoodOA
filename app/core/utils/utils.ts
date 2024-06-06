@@ -1,3 +1,4 @@
+import { HttpStatusCode } from "axios";
 import { array } from "zod";
 
 // Function to generate a random color in hexadecimal format
@@ -28,7 +29,7 @@ export function excludeFields(obj, fields) {
     });
     return newObj;  
   } else {
-    excludeFieldsFromArray(obj, fields);
+    return excludeFieldsFromArray(obj, fields);
   }
 }
 
@@ -38,4 +39,11 @@ export function excludeFieldsFromArray(arr, fields) {
     const newObj = excludeFields(obj, fields); // Exclude fields from the current object
     return newObj;
   });
+}
+
+export class StopError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'StopError';
+  }
 }

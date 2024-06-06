@@ -26,9 +26,11 @@ const request = async ({ url, method, data = {}, token = null, noAlerts }) => {
   } catch(e) {
     if (!noAlerts) {
       console.log({error: e});
-      if (e && e.response && e.response.data && e.response.data.errorCode == "403") {
+      if (e && e.response && e.response.data && e.response.data.statusCode == "403") {
         ShowToast("error", "You are not authorized to access this screen.");
-      } else if (e) {
+      } else if (e && e.response && e.response.data && e.response.data.statusCode == "400" && e.response.data.message) {
+        ShowToast("warning", e.response.data.message);
+      } else {
         ShowToast("error", "Sorry, something went wrong. We're fixing it. Please try again later.");
       }
     }

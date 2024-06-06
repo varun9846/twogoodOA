@@ -25,30 +25,44 @@ interface propsTypes extends Omit<DataGridProps, 'columns'> {
     onChange?: (model: GridPaginationModel, details: GridCallbackDetails) => void
 }
 
-export default (props: propsTypes = { isPagination: false, isLoading: false, page: 0, pageSize: 10 }) => {
+export default (props: propsTypes = { isPagination: false, isLoading: false, page: 0, pageSize: 10, slots: {} }) => {
+
+    const {
+        isPagination,
+        total,
+        isLoading,
+        page, pageSize,
+        onChange, onPaginationModelChange,
+        elevation,
+        rows, data,
+        columns,
+        slots,
+        ...otherProps
+    } = props;
 
     // Define pagination-related props conditionally
-    const paginationProps = (props.isPagination &&
+    const paginationProps = (isPagination &&
         {
-            rowCount: props.total || 0,
-            loading: props.isLoading || false,
-            paginationModel: { page: (props.page || 0), pageSize: (props.pageSize || 10) },
-            onPaginationModelChange: (props.onChange || props.onPaginationModelChange),
+            rowCount: total || 0,
+            loading: isLoading || false,
+            paginationModel: { page: (page || 0), pageSize: (pageSize || 10) },
+            onPaginationModelChange: (onChange || onPaginationModelChange),
             pageSizeOptions: [10, 30, 50, 70, 100],
             paginationMode: 'server' as GridFeatureMode
         })
         || {};
 
     return (        
-        <Paper elevation={props.elevation || 0}>
+        <Paper elevation={elevation || 0}>
             <DataGrid
                 autoHeight
                 slots={{ 
                     noRowsOverlay: NoRowsOverlay,
-                    toolbar: GridToolbar
+                    toolbar: GridToolbar,
+                    ...slots
                 }}
-                rows={(props.rows || props.data)}
-                columns={props.columns} 
+                rows={(rows || data)}
+                columns={columns} 
                 autosizeOptions={{ includeOutliers: true }}
                 getRowHeight={() => 'auto'}
                 sx={{
@@ -60,6 +74,7 @@ export default (props: propsTypes = { isPagination: false, isLoading: false, pag
                 density={"compact"}
 
                 {...paginationProps}
+                {...otherProps}
 
             />
         </Paper>

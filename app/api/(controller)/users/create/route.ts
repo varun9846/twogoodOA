@@ -5,6 +5,8 @@ import { UserCreateSchema, UserCreateType } from "@/app/core/models/schemas";
 import bcrypt from "bcrypt";
 import {connectMysql, db} from "@/app/db/prisma/mysql";
 import logIncomingRequests from "@/app/api/_dto/api/logIncomingRequests";
+import { HttpStatusCode } from "axios";
+import { StopError } from "@/app/core/utils/utils";
 
 
 export async function POST( request: NextRequest, nextResponse: NextResponse) {
@@ -23,23 +25,34 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
 
         const isExists = await db.user.findUnique({ where: { email } });
         if (isExists) {
-            throw Error("User Exists");
+            throw new StopError("User Already Exists.");
         }
 
-        // Check if any of the VLANs are already associated with a user
-        const existingVlanAssociations = await db.vlan.findMany({
-            where: {
-                id: {
-                    in: vlans
-                },
-                userId: {
-                    not: null
+        if (vlans && vlans.length > 0) {
+            // Check if any of the VLANs are already associated with a user
+            const existingVlanAssociations = await db.vlan.findMany({
+                where: {
+                    id: {
+                        in: vlans
+                    },
+                    userId: {
+                        not: null
+                    }
                 }
-            }
-        });
+            });
 
-        if (existingVlanAssociations.length > 0) {
-            throw new Error("One or more VLANs are already associated with another user");
+            if (existingVlanAssociations.length > 0) {
+                throw new Error("One or more VLANs are already associated with another user");
+            }
+        }
+
+        let vlansConnect = {};
+
+        if (vlans && vlans.length > 0) {
+            vlansConnect = {
+                vlans: {
+                connect: vlans.map(id => ({ id }))
+            }}
         }
 
         const dbUser = await db.user.create({
@@ -48,10 +61,8 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
                 email,
                 password: hashedPassword,
                 role: role,
-                vlans: {
-                    connect: vlans.map(id => ({ id }))
-                },
-                organization: organization || ''
+                organization: organization || '',
+                ...vlansConnect
             }
         });
 

@@ -16,8 +16,8 @@ export default class ResponseDTO {
 
     handleError(error: any, request: NextRequest) {
         this.error = true;
-        
-        if (error && error.name && error.name == "ZodError") {
+
+        if (error && error.name && (error.name == "ZodError" || error.name == "StopError" )) {
             this.statusCode = HttpStatusCode.BadRequest;
         } else {
             this.statusCode = HttpStatusCode.InternalServerError;
@@ -25,7 +25,6 @@ export default class ResponseDTO {
         if (!error) this.message = "System Error";
         else if (error.issues && error.issues[0] && error.issues[0].message) { 
             this.message = error.issues[0].message; 
-            // console.log({error: this.message});
         } 
         else if (error.message) { 
             this.message = error.message;

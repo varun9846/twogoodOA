@@ -7,9 +7,11 @@ import DataTable from "@/app/core/components/Tables/DataTable";
 import { GridColDef } from "@mui/x-data-grid/models/colDef/gridColDef"
 import { UserModel } from "@/app/core/models";
 import { useSession } from "next-auth/react";
-import { userQueryAll } from "@/app/(ui)/_api/users";
+import { createUser, userQueryAll } from "@/app/(ui)/_api/users";
 import { Drawer } from "@mui/material";
 import Form from "./form/form";
+import { GridRenderCellParams } from "@mui/x-data-grid";
+import Readmore from "@/app/core/components/Readmore";
 
 const ActionComp = () => {
   return (
@@ -44,6 +46,30 @@ const columns: GridColDef[] = [
     field: 'organization', 
     headerName: 'Organization', 
     width: 150 
+  },
+  { 
+    field: 'valnsCount', 
+    headerName: 'Vlans', 
+    width: 50,
+    renderCell: (params: GridRenderCellParams) => {
+      let noOfVlans = 0;
+      if (params && params.row && params.row.vlans && params.row.vlans.length > 0) {
+        noOfVlans = params.row.vlans.length;
+      }
+      return <b> {noOfVlans || 0} </b>
+    },
+  },
+  { 
+    field: 'valns', 
+    headerName: 'Vlans', 
+    width: 300,
+    renderCell: (params: GridRenderCellParams) => {
+      let vlans = "";
+      if (params && params.row && params.row.vlans && params.row.vlans.length > 0) {
+        vlans = params.row.vlans.map(v => (v.vlan +" "+(v.vlanName || ""))).join(", ");
+      }
+      return <Readmore id="vlan" text={vlans || ""} amountOfWords={5} />
+    },
   }
 ];
 
@@ -71,6 +97,7 @@ export default function page() {
   useEffect(() => {
     loadData();
   }, [pageState.page, pageState.pageSize, pageState.keyword]);
+
   const loadData = async (req = pageState) => {
     setPageState(old => ({ 
       ...old, 
@@ -84,6 +111,34 @@ export default function page() {
         data: data.list,
         total: data.total
       }));
+    } else {
+      setPageState(old => ({ 
+        ...old, 
+        isLoading: false
+      }));
+    }
+  }
+
+  const saveData = async (formData) => {
+    console.log({formData});
+    setPageState(old => ({ 
+      ...old, 
+      isLoading: true 
+    }))
+    let data = await createUser(formData);
+    console.log({data});
+    if (data && data.id) {
+      let newState = { 
+        ...pageState,
+        page: 0,
+        keyword: "",
+        isLoading: false,
+        isForm: false
+      }
+      setPageState(newState);
+      if (pageState.page == 0 || pageState.keyword == "") {
+        loadData(newState);
+      }
     } else {
       setPageState(old => ({ 
         ...old, 
@@ -125,102 +180,17 @@ export default function page() {
 
         <Drawer 
           anchor="right" 
-          open={pageState.isForm} 
-          onClose={() => setIsForm(false)}
+          open={pageState.isForm}
         >
-          <Form />
+          <Form
+            onCancel={() => {
+              setIsForm(false);
+            }}
+            onSubmit={saveData}
+          />
         </Drawer>
 
       </DefaultLayout>
     </>
   )
 }
-
-// "use client";
-// import React, { useState } from "react";
-// import moment, { MomentInput } from "moment";
-// import {
-//   Box,
-//   Button,
-//   Container,
-//   Flex,
-//   Link,
-//   ScrollArea,
-//   Table,
-// } from "@radix-ui/themes";
-// import useUsers from "../hooks/useUsers";
-// const UsersPage = () => {
-//   const pageSize = 20;
-//   const [page, setPage] = useState(1);
-//   // Users hook React Query imported below
-//   const {
-//     data,
-//     error,
-//     isLoading,
-//   } = useUsers({ page, pageSize });
-//   // console.log(users);
-//   if (error) return <p>{error.message}</p>;
-//   return (
-//     <>
-//       <Container>
-//         {/* <Flex align="center" gap="3" mb="5">
-//   <Button variant="classic"><Link href='/users/new'>Add User</Link></Button>
-// </Flex> */}
-//         <Flex justify="between">
-//           <Box mb="5">
-//             <Button variant="soft" size="2" mr="5">
-//               <Link href="/users/new">Add User</Link>
-//             </Button>
-//             <Button size="2" variant="soft">
-//               <Link href="/users/search">Search User</Link>
-//             </Button>
-//           </Box>
-//         </Flex>
-//         <h1 className="mb-5 font-normal">All Users</h1>
-//         <ScrollArea type="always" scrollbars="both" style={{ height: 900 }}>
-//           <Table.Root>
-//             <Table.Header>
-//               <Table.Row>
-//                 <Table.ColumnHeaderCell>Name</Table.ColumnHeaderCell>
-//                 <Table.ColumnHeaderCell>Email</Table.ColumnHeaderCell>
-//                 <Table.ColumnHeaderCell>Role</Table.ColumnHeaderCell>
-//                 <Table.ColumnHeaderCell>Status</Table.ColumnHeaderCell>
-//                 <Table.ColumnHeaderCell>Organization</Table.ColumnHeaderCell>
-//                 <Table.ColumnHeaderCell>CreatedAt</Table.ColumnHeaderCell>
-//                 <Table.ColumnHeaderCell>UpdatedAt</Table.ColumnHeaderCell>
-//               </Table.Row>
-//             </Table.Header>
-//             <Table.Body>
-//               {data?.map((user, index) => (
-//                 <Table.Row key={index}>
-//                   <Table.RowHeaderCell>{user.name}</Table.RowHeaderCell>
-//                   <Table.RowHeaderCell>{user.email}</Table.RowHeaderCell>
-//                   <Table.RowHeaderCell>{user.role}</Table.RowHeaderCell>
-//                   <Table.RowHeaderCell>
-//                     {user.isActive ? "Active" : "inActive"}
-//                   </Table.RowHeaderCell>
-//                   <Table.RowHeaderCell>{user.organization}</Table.RowHeaderCell>
-//                   <Table.RowHeaderCell>
-//                     {moment(
-//                       user.createdAt,
-//                       moment.HTML5_FMT.DATETIME_LOCAL_MS
-//                     ).format("YYYY-MM-DD HH:mm:ss")}
-//                     {/* {moment(user.createdAt)
-//                       .format()} */}
-//                   </Table.RowHeaderCell>
-//                   <Table.RowHeaderCell>
-//                     {moment(
-//                       user.updatedAt,
-//                       moment.HTML5_FMT.DATETIME_LOCAL_MS
-//                     ).format("YYYY-MM-DD HH:mm:ss")}
-//                   </Table.RowHeaderCell>
-//                 </Table.Row>
-//               ))}
-//             </Table.Body>
-//           </Table.Root>
-//         </ScrollArea>
-//       </Container>
-//     </>
-//   );
-// };
-// export default UsersPage;
