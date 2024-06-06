@@ -1,14 +1,10 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
-import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { UserCreateType, UserCreateSchema } from "@/app/core/models/schemas";
-import { Alert, Autocomplete, Button, FormControl, FormControlLabel, FormLabel, Paper, Radio, RadioGroup, TextField, Typography } from "@mui/material";
+import { FormControl, FormControlLabel, FormLabel, Paper, Radio, RadioGroup, TextField, Typography } from "@mui/material";
 import { LoadingButton } from '@mui/lab';
-import { login } from "../../_api/auth";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import Select from '@/app/core/components/Select';
 import DataTable from "@/app/core/components/Tables/DataTable";
@@ -90,7 +86,7 @@ export default ({ onCancel, onSubmit }) => {
             ]
         });
     } else {
-        let vlans = null;
+        let vlans = [];
         if (data.role == "user") {
             vlans = selectedVlanList.map((v) => v.id);
         }
@@ -144,17 +140,16 @@ export default ({ onCancel, onSubmit }) => {
             headerName: '',
             flex: 0.15,
             cellClassName: 'actions',
-            getActions: ({ id }) => {
-        
-            return [
-                <GridActionsCellItem
-                    icon={<GridDeleteIcon />}
-                    label="Delete"
-                    onClick={(e) => handleVlanRemoveClick(id)}
-                    color="inherit"
-                />,
-            ];
-            },
+            getActions: ({ id }) => {        
+                return [
+                    <GridActionsCellItem
+                        icon={<GridDeleteIcon />}
+                        label="Delete"
+                        onClick={(e) => handleVlanRemoveClick(id)}
+                        color="inherit"
+                    />
+                ];
+            }
         }
     ];
 

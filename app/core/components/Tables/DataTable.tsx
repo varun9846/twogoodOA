@@ -47,7 +47,7 @@ export default (props: propsTypes = { isPagination: false, isLoading: false, pag
             loading: isLoading || false,
             paginationModel: { page: (page || 0), pageSize: (pageSize || 10) },
             onPaginationModelChange: (onChange || onPaginationModelChange),
-            pageSizeOptions: [10, 30, 50, 70, 100],
+            pageSizeOptions: [10, 20, 30, 50, 70, 100],
             paginationMode: 'server' as GridFeatureMode
         })
         || {};

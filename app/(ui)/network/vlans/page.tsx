@@ -7,11 +7,11 @@ import DataTable from "@/app/core/components/Tables/DataTable";
 import { GridColDef } from "@mui/x-data-grid/models/colDef/gridColDef"
 import { UserModel } from "@/app/core/models";
 import { useSession } from "next-auth/react";
-import { createUser, userQueryAll } from "@/app/(ui)/_api/users";
 import { Drawer } from "@mui/material";
 import Form from "./form/form";
-import { GridRenderCellParams } from "@mui/x-data-grid";
+import { GridActionsCellItem, GridDeleteIcon, GridRenderCellParams, GridAlignment  } from "@mui/x-data-grid";
 import Readmore from "@/app/core/components/Readmore";
+import { createVlan, vlansQueryAll } from "../../_api/vlans";
 
 const ActionComp = () => {
   return (
@@ -26,53 +26,6 @@ const ActionComp = () => {
   )
 }
 
-const columns: GridColDef[] = [
-  { 
-    field: 'Sr', 
-    headerName: '#', 
-    width: 150
-  },
-  { 
-    field: 'ownerName', 
-    headerName: 'Owner Name', 
-    width: 150 
-  },
-  { 
-    field: 'user', 
-    headerName: 'Vlan User', 
-    width: 150
-  },
-  { 
-    field: 'vlan', 
-    headerName: 'Vlan', 
-    width: 150 
-  },
-  { 
-    field: 'vlanName', 
-    headerName: 'Location Name', 
-    width: 150 
-  },
-  { 
-    field: 'description', 
-    headerName: 'Location Desc', 
-    width: 150
-  },
-  { 
-    field: 'GPSCoordinates', 
-    headerName: 'GPS Coordinates', 
-    width: 150 
-  },
-  { 
-    field: 'city',
-    headerName: 'City',
-    width: 150
-  },
-  { 
-    field: 'locationType',
-    headerName: 'Location Type',
-    width: 150
-  }
-];
 
 export default function page() {
   
@@ -83,9 +36,10 @@ export default function page() {
     data: [],
     total: 100,
     page: 0,
-    pageSize: 10,
+    pageSize: 20,
     keyword: "",
-    isForm: false
+    isForm: false,
+    editRow: null
   });
 
   const setIsForm = (f) => {
@@ -104,7 +58,7 @@ export default function page() {
       ...old, 
       isLoading: true 
     }))
-    let data = await userQueryAll(req);
+    let data = await vlansQueryAll(req);
     if (data && data.list && data.total) {
       setPageState(old => ({ 
         ...old, 
@@ -126,7 +80,7 @@ export default function page() {
       ...old, 
       isLoading: true 
     }))
-    let data = await createUser(formData);
+    let data = await createVlan(formData);
     console.log({data});
     if (data && data.id) {
       let newState = { 
@@ -148,14 +102,106 @@ export default function page() {
     }
   }
 
+  const columns: GridColDef[] = [
+    {
+        field: 'actions',
+        type: 'actions',
+        width: 100,
+        align: "right",
+        getActions: (params) => {        
+            return [
+                <GridActionsCellItem
+                    icon={<Icon icon="ic:baseline-delete" width={20} />}
+                    label="Delete"
+                    onClick={(e) => {}}
+                    showInMenu
+                />,
+                <GridActionsCellItem
+                    icon={<Icon icon="ic:baseline-edit-note" width={20} />}
+                    label="Edit"
+                    onClick={(e) => { 
+                      setPageState((old) => ({
+                        ...old,
+                        isForm: true,
+                        editRow: params.row
+                      }));
+                    }}
+                    showInMenu
+                />
+            ];
+        }
+    },
+    { 
+      field: 'Sr', 
+      headerName: '#', 
+      width: 40,
+      renderCell: (params: GridRenderCellParams) => {
+        return ((params.api.getAllRowIds().indexOf(params.id)+1) + (params.api.state.pagination.paginationModel.page*params.api.state.pagination.paginationModel.pageSize))
+      }
+    },
+    { 
+      field: 'ownerName', 
+      headerName: 'Owner Name', 
+      width: 150,
+      renderCell: (params: GridRenderCellParams) => {
+        return <Readmore id="desc" text={params.row.ownerName || ""} amountOfWords={2} />
+      }
+    },
+    { 
+      field: 'user', 
+      headerName: 'Vlan User', 
+      width: 150,
+      renderCell: (params: GridRenderCellParams) => {
+        return <Readmore id="desc" text={params.row.user || ""} amountOfWords={2} />
+      }
+    },
+    { 
+      field: 'vlan', 
+      headerName: 'Vlan', 
+      width: 100
+    },
+    { 
+      field: 'vlanName', 
+      headerName: 'Location Name', 
+      width: 250,
+      renderCell: (params: GridRenderCellParams) => {
+        return <Readmore id="desc" text={params.row.vlanName || ""} amountOfWords={4} />
+      }
+    },
+    { 
+      field: 'description', 
+      headerName: 'Location Desc', 
+      width: 200,
+      renderCell: (params: GridRenderCellParams) => {
+        return <Readmore id="desc" text={params.row.description || ""} amountOfWords={3} />
+      }
+    },
+    { 
+      field: 'GPSCoordinates', 
+      headerName: 'GPS Coordinates', 
+      width: 150 
+    },
+    { 
+      field: 'city',
+      headerName: 'City',
+      width: 150
+    },
+    { 
+      field: 'locationType',
+      headerName: 'Location Type',
+      width: 150
+    }
+  ];
+  
+
   return (
     <>
       <DefaultLayout>
         <div className="px-2" >
-          <Breadcrumb pageName="Users" />
+          <Breadcrumb />
           <div className="flex flex-row items-center justify-between pb-3" >
             <div>
-              <h1 className="text-title-lg font-bold" > Users </h1>
+              <h1 className="text-title-lg font-bold" > Vlan Management </h1>
             </div>
             <div>
               <button 
@@ -187,6 +233,7 @@ export default function page() {
             onCancel={() => {
               setIsForm(false);
             }}
+            editRow={pageState.editRow}
             onSubmit={saveData}
           />
         </Drawer>

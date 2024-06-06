@@ -7,7 +7,6 @@ import {connectMysql, db} from "@/app/db/prisma/mysql";
 import logIncomingRequests from "@/app/api/_dto/api/logIncomingRequests";
 import { excludeFieldsFromArray } from "@/app/core/utils/utils";
 
-
 export async function POST( request: NextRequest, nextResponse: NextResponse) {
     const response = new ResponseDTO();
     try {
@@ -33,12 +32,17 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
         if (!noUserVlan) {
             userIdWhere = {};
         }
-
+        
         const list = await db.vlan.findMany({
             where: {
                 OR: [
                     { vlan: { contains: keyword  } },
-                    { vlanName: { contains: keyword } }
+                    { vlanName: { contains: keyword } },
+                    { ownerName: { contains: keyword } },
+                    { locationType: { contains: keyword } },
+                    { description: { contains: keyword } },
+                    { GPSCoordinates: { contains: keyword } },
+                    { city: { contains: keyword } }
                 ],
                 ...userIdWhere
             },
@@ -54,7 +58,12 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
             where: {
                 OR: [
                     { vlan: { contains: keyword  } },
-                    { vlanName: { contains: keyword } }
+                    { vlanName: { contains: keyword } },
+                    { ownerName: { contains: keyword } },
+                    { locationType: { contains: keyword } },
+                    { description: { contains: keyword } },
+                    { GPSCoordinates: { contains: keyword } },
+                    { city: { contains: keyword } }
                 ],
                 ...userIdWhere
             }

@@ -6,7 +6,7 @@ import ShowToast from '@/app/core/components/ToastProvider/ShowToast';
 export const vlansQueryAll = async (reqData) => {
 
     let res = await request({
-        url: 'api/vlan/queryAll',
+        url: '/api/vlan/queryAll',
         method: "post",
         data: { 
             ...reqData,
@@ -24,7 +24,7 @@ export const vlansQueryAll = async (reqData) => {
 export const createVlan = async (reqData) => {
 
     let res = await request({
-        url: 'api/vlan/create',
+        url: '/api/vlan/create',
         method: "post",
         data: { 
             ...reqData

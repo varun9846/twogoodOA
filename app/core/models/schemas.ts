@@ -16,7 +16,7 @@ export const UserCreateSchema = z.object({
     authenticationType: z.nativeEnum(AuthenticationTypes).optional().default(AuthenticationTypes.credentials),
     role: z.nativeEnum(Role).optional().default(Role.user),
     organization: z.string().min(1, "Organization name is must to identify"),
-    vlans: z.array(z.string()).optional(),
+    vlans: z.array(z.string()).optional().default([]),
     image: z.string().optional()
 });
 
@@ -32,3 +32,17 @@ export const SearchSchema = z.object({
 });
 
 export type SearchSchemaType = z.infer<typeof SearchSchema>;
+
+
+export const VlanCreateSchema = z.object({
+    id: z.string().min(1).optional(),
+    ownerName: z.string().min(1).max(30),
+    vlan: z.string().min(1).max(30),
+    vlanName: z.string().min(1).max(30),
+    description: z.string().min(1).max(30),
+    GPSCoordinates: z.string().min(1).max(30),
+    city: z.string().min(1).max(30),
+    locationType: z.string().min(1).max(30)
+});
+
+export type VlanCreateType = z.infer<typeof VlanCreateSchema>;

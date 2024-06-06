@@ -6,7 +6,7 @@ import ShowToast from '@/app/core/components/ToastProvider/ShowToast';
 export const userQueryAll = async (reqData) => {
 
     let res = await request({
-        url: 'api/users/queryAll',
+        url: '/api/users/queryAll',
         method: "post",
         data: { 
             ...reqData,
@@ -24,7 +24,7 @@ export const userQueryAll = async (reqData) => {
 export const createUser = async (reqData) => {
 
     let res = await request({
-        url: 'api/users/create',
+        url: '/api/users/create',
         method: "post",
         data: { 
             ...reqData
