@@ -26,7 +26,9 @@ export const SearchSchema = z.object({
     page: z.number().min(0).optional().default(1),
     pageSize: z.number().min(1).optional().default(10),
     keyword: z.string().min(0).optional().default(""),
-    id: z.string().optional()
+    id: z.string().optional(),
+    noUserVlan: z.boolean().optional().default(true),
+    noPagination: z.boolean().optional().default(false)
 });
 
 export type SearchSchemaType = z.infer<typeof SearchSchema>;

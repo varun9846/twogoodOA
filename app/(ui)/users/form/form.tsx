@@ -14,6 +14,8 @@ import Select from '@/app/core/components/Select';
 import DataTable from "@/app/core/components/Tables/DataTable";
 import { GridActionsCellItem, GridColDef, GridDeleteIcon } from "@mui/x-data-grid";
 import { confirmAlert } from 'react-confirm-alert';
+import { vlansQueryAll } from '@/app/(ui)/_api/vlans';
+import { formatToOptions } from "@/app/core/utils/utils";
 
 const options = [
     { id: '101', value: '101', vlanName: "Khola Hospital", label: '101 Khola Hospital' },
@@ -23,6 +25,11 @@ const options = [
 export default ({ onCancel, onSubmit }) => {
 
   const [selectedVlanList, setSelectedVlanList] = useState([]);
+  const [isSubmitting, setIsSubmmitting] = useState(false);
+  const [selectState, setSelectState] = useState({
+    options: [],
+    isLoading: true
+  });
 
   const {
     register,
@@ -41,7 +48,29 @@ export default ({ onCancel, onSubmit }) => {
     },
   });
 
-  const [isSubmitting, setIsSubmmitting] = useState(false);
+  useEffect(() => {
+    loadVlans();
+  }, []);
+
+  const loadVlans = async () => {
+    const req = {
+        "noPagination": true,
+        "noUserVlan": true
+    }
+    let res = await vlansQueryAll(req);
+    if (res) {
+        const options = formatToOptions(res.list, { valueColumn: "vlan", nameColumn: "vlanName", isIdWithNameLabel: true });
+        setSelectState({
+            options,
+            isLoading: false
+        });
+    } else {
+        setSelectState({
+            options: [],
+            isLoading: false
+        });
+    }
+  }
 
   const submitData = async (d) => {
     setIsSubmmitting(true);
@@ -217,7 +246,9 @@ export default ({ onCancel, onSubmit }) => {
                             <Select
                                 value={""}
                                 onChange={handleVlanSelectChange}
-                                options={options}
+                                options={selectState.options}
+                                isLoading={selectState.isLoading}
+                                closeMenuOnSelect={false}
                             />
                         </div>
                         <div>

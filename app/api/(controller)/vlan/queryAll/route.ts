@@ -15,40 +15,56 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
         await connectMysql();
 
         const requestBody = SearchSchema.parse(await request.json());
-        const { page, pageSize, keyword } = requestBody;
+        const { page, pageSize, keyword, noUserVlan, noPagination } = requestBody;
 
-        const skip = page * pageSize;
-        const take = pageSize;
+        let pagination = {};
+        if (!noPagination) {
+            const skip = page * pageSize;
+            const take = pageSize;
+            pagination = {
+                skip: skip,
+                take: take
+            };
+        }
+
+        let userIdWhere: any = {
+            userId: { equals: null }
+        };
+        if (!noUserVlan) {
+            userIdWhere = {};
+        }
+
         const list = await db.vlan.findMany({
             where: {
                 OR: [
                     { vlan: { contains: keyword  } },
                     { vlanName: { contains: keyword } }
                 ],
+                ...userIdWhere
             },
-            skip: skip,
-            take: take,
+            ...pagination,
             include: {
                 User: true
             }
         });
 
-        const sanitizedList = excludeFieldsFromArray(list, ["password"])
+        const sanitizedList = excludeFieldsFromArray(list, ["password"]);
 
-        const total = await db.user.count({
+        const total = await db.vlan.count({
             where: {
                 OR: [
-                    { name: { contains: keyword } },
-                    { email: { contains: keyword } },
+                    { vlan: { contains: keyword  } },
+                    { vlanName: { contains: keyword } }
                 ],
-            },
+                ...userIdWhere
+            }
         });
-
+        
         response.setData({
             list: sanitizedList,
             total,
-            page,
-            pageSize
+            ...pagination,
+            noPagination
         });
 
     } catch (error) {

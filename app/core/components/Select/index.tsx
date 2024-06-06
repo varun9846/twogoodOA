@@ -2,13 +2,15 @@ import React from 'react'
 import Select from "react-select"; 
 import useColorMode from '../../hooks/useColorMode';
 
-export default ({
-    onChange,
-    options,
-    value,
-    closeMenuOnSelect = true
-}) => { 
+export default (props) => { 
   
+    const {
+        onChange,
+        options,
+        value,
+        closeMenuOnSelect = true,
+        ...otherProps
+    } = props;
     const [colorMode, setColorMode] = useColorMode();
   
   return (
@@ -45,6 +47,7 @@ export default ({
                     }
                 }
             }
+            {...otherProps}
         />
     </div>
   )

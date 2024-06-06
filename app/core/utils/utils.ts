@@ -47,3 +47,17 @@ export class StopError extends Error {
     this.name = 'StopError';
   }
 }
+
+export function formatToOptions(array, config = { valueColumn: "id", nameColumn: "name", isIdWithNameLabel: false} ) {
+  if (array && Array.isArray(array) && array.length > 0) {
+    return array.map(item => ({
+        value: item[config.valueColumn],
+        label: (
+          config.isIdWithNameLabel ? 
+            `${item[config.valueColumn]} ${item[config.nameColumn]}` : item[config.nameColumn]
+        ),
+        ...item
+    }));
+  }
+  return [];
+}
