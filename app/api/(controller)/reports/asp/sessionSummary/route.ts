@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
-import { getDurationUsage, getSessionSummary } from "../../ASP/Apis";
+import { getDurationUsage, getSessionSummary } from "@/app/api/ASPHelper/Apis";
 const moment = require('moment');
 
 export async function POST(

@@ -5,7 +5,7 @@ import moment from "moment";
 const fs = require("fs");
 const path = require("path");
 const jsoncsv = require('json-csv');
-import { getReportByOS } from "../../../ASP/Apis";
+import { getReportByOS } from "@/app/api/ASPHelper/Apis";
 
 async function writeCsv(data, options) {
   try {

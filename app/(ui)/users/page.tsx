@@ -151,7 +151,7 @@ export default function page() {
     <>
       <DefaultLayout>
         <div className="px-2" >
-          <Breadcrumb pageName="Users" />
+          <Breadcrumb />
           <div className="flex flex-row items-center justify-between pb-3" >
             <div>
               <h1 className="text-title-lg font-bold" > Users </h1>

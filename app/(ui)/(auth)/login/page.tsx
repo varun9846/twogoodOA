@@ -9,6 +9,7 @@ import { LoginFormType, LoginSchema } from "@/app/core/models/schemas";
 import { Alert, Button, TextField } from "@mui/material";
 import { LoadingButton } from '@mui/lab';
 import { login } from "../../_api/auth";
+import Image from "next/image";
 
 const SignIn: React.FC = () => {
 
@@ -50,7 +51,7 @@ const SignIn: React.FC = () => {
             <div className="px-26 py-17.5 text-center">
 
               <Link className="mb-5.5" href="/" >
-                <img
+                <Image
                   src={"/images/logo.png"}
                   alt="Logo"
                   width={176}

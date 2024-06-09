@@ -3,7 +3,7 @@
 import { ApexOptions } from "apexcharts";
 import React, { useEffect, useState } from "react";
 import ReactApexChart from "react-apexcharts";
-import { fetchDevicesByOS } from "@/app/(ui)/_api/Apis";
+import { fetchDevicesByOS } from "@/app/(ui)/_api/dashboard";
 
 interface ChartThreeState {
   series: number[];

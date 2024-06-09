@@ -12,6 +12,6 @@ export default async (req) => {
     } catch(e) {
         throw Error('Invalid JSON In Body');
     }
-    logger.info(`HTTP ${req.method} ${req.url} body: ${body}`);
+    // logger.info(`HTTP ${req.method} ${req.url} body: ${body}`);
 
 };

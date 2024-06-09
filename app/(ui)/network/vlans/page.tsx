@@ -27,9 +27,9 @@ const ActionComp = () => {
 }
 
 
-export default function page() {
+export default function Page() {
   
-  const session = useSession();
+  //const session = useSession();
   
   const [pageState, setPageState] = useState({
     isLoading: false,

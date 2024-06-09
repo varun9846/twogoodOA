@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
-import {getTopSites} from "../../../ASP/Apis";
+import {getTopSites} from "@/app/api/ASPHelper/Apis";
 const moment = require('moment');
 
 export async function POST(

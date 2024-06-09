@@ -1,9 +1,8 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
-import connectToDB from "@/app/db/prisma/mysql/connect";
-import prisma from "@/prisma/client";
+import {connectMysql, db} from "@/app/db/prisma/mysql";
+import { sendMail } from "@/app/core/services/mailService";
 import instance from "@/util/axiosInstance";
-import { sendMail } from "../../../core/services/mailService";
 const moment = require("moment");
 
 export async function GET(request: NextRequest, response: NextResponse) {
@@ -186,7 +185,7 @@ export async function GET(request: NextRequest, response: NextResponse) {
     //  wifi_code: wifi_code,
     // };
 
-    //await connectToDB();
+    //await connectMysql();
     //const passport = await prisma.passport.create({
     //  data: dbParams,
     //});

@@ -1,6 +1,5 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
-import connectToDB from "@/app/db/prisma/mysql/connect";
 import prisma from "@/prisma/client";
 import { cookies } from "next/headers";
 import moment from "moment";
@@ -18,7 +17,9 @@ const fs = require("fs");
 const path = require("path");
 import instance from "@/util/axiosInstance";
 import { object } from "zod";
-import { sendMail } from "../../../core/services/mailService";
+import {connectMysql, db} from "@/app/db/prisma/mysql";
+import { sendMail } from "@/app/core/services/mailService";
+
 // import { Vlans } from "../../components/common/vlans";
 
 // headers: {
@@ -396,7 +397,7 @@ export async function POST(
 
     // ###################### FETCH VLANS FROM DATABASE ################################
     // Connect to DB to fetch the Vlans Tabls to compare the vlanId and fetch vlanName from the DB for the specific vlan for the csvFile for Omantel.
-    await connectToDB();
+    await connectMysql();
 
     const Vlans = await prisma.vlan.findMany();
 

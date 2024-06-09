@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
-import connectToDB from "@/app/db/prisma/mysql/connect";
+import {connectMysql, db} from "@/app/db/prisma/mysql";
 import prisma from "@/prisma/client";
 import moment from "moment";
 import { sendMail } from "../../../core/services/mailService";
@@ -86,7 +86,7 @@ export async function POST(
 
     // ###################### FETCH VLANS FROM DATABASE ################################
     // Connect to DB to fetch the Vlans Tabls to compare the vlanId and fetch vlanName from the DB for the specific vlan for the csvFile for Omantel.
-    await connectToDB();
+    await connectMysql();
     const vlans = await prisma.vlan.findMany();
 
     // Adjusting hours 4 as sendquick db time is 4 hours ahead

@@ -465,8 +465,16 @@ export async function POST(
     const vlanName = await getVlanById(requestData.vlanId);
 
     // Adjusting hours 4 as sendquick db time is 4 hours ahead
-    const startTime = moment().subtract(1, 'day').add(4, 'hours');
-    const endTime = moment(startTime).add(24, 'hours');
+    let startTime = moment().subtract(1, 'day').add(4, 'hours');
+    let endTime = moment(startTime).add(24, 'hours');
+
+    if ( requestData.startDateTime && requestData.endDateTime) {
+        startTime = moment(requestData.startDateTime, 'YYYY-MM-DD HH:mm:ss').add(4, 'hours');
+        endTime = moment(requestData.endDateTime, 'YYYY-MM-DD HH:mm:ss').add(4, 'hours');        
+    }
+    
+    console.log({startTime, endTime});
+
     // Format start and end time as required for your query
     const formattedStartTime = startTime.format('YYYY-MM-DD HH:mm:ss');
     const formattedEndTime = endTime.format('YYYY-MM-DD HH:mm:ss');

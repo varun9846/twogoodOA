@@ -7,7 +7,7 @@ import { Paper, TextField, Typography } from "@mui/material";
 import { LoadingButton } from '@mui/lab';
 import { Icon } from "@iconify/react/dist/iconify.js";
 
-export default ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
+const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
 
   const [isSubmitting, setIsSubmmitting] = useState(false);
 
@@ -170,3 +170,5 @@ export default ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
         </form>
   );
 };
+
+export default Form;

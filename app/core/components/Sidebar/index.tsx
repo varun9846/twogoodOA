@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import SidebarLinkGroup from "./SidebarLinkGroup";
 import { Icon } from '@iconify/react';
+import Image from "next/image";
 
 interface SidebarProps {
   sidebarOpen: boolean;
@@ -67,7 +68,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
     >
       {/* <!-- SIDEBAR HEADER --> */}
       <div className="flex items-center justify-between gap-2 px-6 py-5.5 lg:py-6.5">
-          <img
+          <Image
             height={80}
             width={150}
             src={"/logo.png"}
@@ -405,15 +406,15 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                           <ul className="mb-3 mt-2 flex flex-col gap-1.5 pl-6">
                             <li>
                               <Link
-                                href="/network"
+                                href="/wifi/accounts"
                                 className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                  pathname == "/network/vlans" && "bg-graydark dark:bg-meta-4"
+                                  pathname == "/wifi/accounts" && "bg-graydark dark:bg-meta-4"
                                 }`}
                                 
                               >
                                 <>
-                                <Icon icon="mdi:router-network-wireless" width={15} />
-                                  Vlans Management
+                                <Icon icon="arcticons:wifiman" width={15} />
+                                  Accounts Management
                                 </>
                               </Link>
                             </li>
@@ -426,7 +427,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
               {/* <!-- Menu Item Users --> */}
 
               {/* <!-- Menu Item Settings --> */}
-              <li>
+              {/* <li>
                 <Link
                   href="/settings"
                   className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
@@ -468,19 +469,18 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                     Settings
                   </>
                 </Link>
-              </li>
+              </li> */}
               {/* <!-- Menu Item Settings --> */}
             </ul>
           </div>
 
           {/* <!-- Others Group --> */}
-          <div>
+          {/* <div>
             <h3 className="mb-4 ml-4 text-xs font-semibold text-bodydark2">
               Reports
             </h3>
 
             <ul className="flex flex-col gap-1.5">
-              {/* <!-- Menu Item Chart --> */}
               <li>
                 <Link
                   href="/Sessions"
@@ -495,11 +495,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                   </>
                 </Link>
               </li>
-              {/* <!-- Menu Item Chart --> */}
             </ul>
 
             <ul className="flex flex-col gap-1.5">
-              {/* <!-- Menu Item Chart --> */}
               <li>
                 <Link
                   href="/devices"
@@ -514,11 +512,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                   </>
                 </Link>
               </li>
-              {/* <!-- Menu Item Chart --> */}
             </ul>
 
             <ul className="flex flex-col gap-1.5">
-              {/* <!-- Menu Item Chart --> */}
               <li>
                 <Link
                   href="/summery"
@@ -533,12 +529,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                   </>
                 </Link>
               </li>
-              {/* <!-- Menu Item Chart --> */}
             </ul>
 
-          </div>
+          </div> */}
         </nav>
-        {/* <!-- Sidebar Menu --> */}
       </div>
     </aside>
   );
