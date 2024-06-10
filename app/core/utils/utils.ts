@@ -61,3 +61,12 @@ export function formatToOptions(array, config = { valueColumn: "id", nameColumn:
   }
   return [];
 }
+
+export function keyValueToUrlParams(params) {
+  if (params && (typeof params) == "object") {
+    return Object.keys(params)
+    .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`)
+    .join('&');
+  }
+  return null;
+}

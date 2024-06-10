@@ -1,53 +1,37 @@
 import { NextRequest, NextResponse } from "next/server";
 import ResponseDTO from "@/app/api/_dto/api/response";
-import { SearchSchema, UserCreateSchema, UserCreateType } from "@/app/core/models/schemas";
-import {connectMysql, db} from "@/app/db/prisma/mysql";
-import logIncomingRequests from "@/app/api/_dto/api/logIncomingRequests";
-import { excludeFields, excludeFieldsFromArray } from "@/app/core/utils/utils";
-
+import { SearchSchema } from "@/app/core/models/schemas";
+import { db } from "@/app/db/prisma/mysql";
+import { callVSG } from "../../VSGHelper";
+import VSGApis from "../../VSGApis";
+import parser from "../../parsers/GetAllParser";
+import GetAllResponse from "../../Types/GetAllResponse";
 
 export async function POST( request: NextRequest, nextResponse: NextResponse) {
     const response = new ResponseDTO();
     try {
 
-        await connectMysql();
-
         const requestBody = SearchSchema.parse(await request.json());
-        const { page, pageSize, keyword } = requestBody;
+        const { planName } = requestBody;
 
-        const skip = page * pageSize;
-        const take = pageSize;
-        const list = await db.user.findMany({
-            where: {
-                OR: [
-                    { name: { contains: keyword  } },
-                    { email: { contains: keyword } }
-                ],
-            },
-            skip: skip,
-            take: take,
-            include: {
-                vlans: true
-            }
-        });
+        const res = await callVSG(
+            VSGApis.account_get_all,
+            { plan_name: planName }
+        );
 
-        const sanitizedList = excludeFields(list, ["password"])
+        if (res) {
+            const parsedRes: GetAllResponse  = parser(res);
 
-        const total = await db.user.count({
-            where: {
-                OR: [
-                    { name: { contains: keyword } },
-                    { email: { contains: keyword } },
-                ],
-            },
-        });
-
-        response.setData({
-            list: sanitizedList,
-            total,
-            page,
-            pageSize
-        });
+            response.setData({
+                list: parsedRes.records,
+                total: parsedRes.count
+            });
+        } else {
+            response.setData({
+                list: [],
+                total: 0
+            });
+        }
 
     } catch (error) {
         response.handleError(error, request);
