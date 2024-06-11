@@ -8,10 +8,11 @@ import { GridColDef } from "@mui/x-data-grid/models/colDef/gridColDef"
 import { UserModel } from "@/app/core/models";
 import { useSession } from "next-auth/react";
 import { Drawer } from "@mui/material";
-import Form from "./form/form";
+import Form from "./add/form";
 import { GridActionsCellItem, GridDeleteIcon, GridRenderCellParams, GridAlignment  } from "@mui/x-data-grid";
 import Readmore from "@/app/core/components/Readmore";
-import { createVlan, vlansQueryAll } from "../../_api/vlans";
+import { createVlan, queryAll } from "../../_api/accounts";
+import Link from "next/link";
 
 const ActionComp = () => {
   return (
@@ -34,66 +35,25 @@ export default function Page() {
   const [pageState, setPageState] = useState({
     isLoading: false,
     data: [],
-    total: 100,
-    page: 0,
-    pageSize: 20,
-    keyword: "",
-    isForm: false,
-    editRow: null
+    planName: "MOH_Unlimited"
   });
-
-  const setIsForm = (f) => {
-    setPageState(old => ({ 
-      ...old, 
-      isForm: f
-    }));
-  };
 
   useEffect(() => {
     loadData();
-  }, [pageState.page, pageState.pageSize, pageState.keyword]);
+  }, []);
 
   const loadData = async (req = pageState) => {
     setPageState(old => ({ 
       ...old, 
       isLoading: true 
     }))
-    let data = await vlansQueryAll(req);
+    let data = await queryAll(req);
     if (data && data.list && data.total) {
       setPageState(old => ({ 
         ...old, 
         isLoading: false,
-        data: data.list,
-        total: data.total
+        data: data.list      
       }));
-    } else {
-      setPageState(old => ({ 
-        ...old, 
-        isLoading: false
-      }));
-    }
-  }
-
-  const saveData = async (formData) => {
-    console.log({formData});
-    setPageState(old => ({ 
-      ...old, 
-      isLoading: true 
-    }))
-    let data = await createVlan(formData);
-    console.log({data});
-    if (data && data.id) {
-      let newState = { 
-        ...pageState,
-        page: 0,
-        keyword: "",
-        isLoading: false,
-        isForm: false
-      }
-      setPageState(newState);
-      if (pageState.page == 0 || pageState.keyword == "") {
-        loadData(newState);
-      }
     } else {
       setPageState(old => ({ 
         ...old, 
@@ -134,38 +94,45 @@ export default function Page() {
     { 
       field: 'Sr', 
       headerName: '#', 
-      width: 40,
+      width: 60,
       renderCell: (params: GridRenderCellParams) => {
         return ((params.api.getAllRowIds().indexOf(params.id)+1) + (params.api.state.pagination.paginationModel.page*params.api.state.pagination.paginationModel.pageSize))
       }
     },
     { 
-      field: 'ownerName', 
-      headerName: 'Owner Name', 
-      width: 150,
+      field: 'type', 
+      headerName: 'Auth Type', 
+      width: 60
+    },
+    { 
+      field: 'creator', 
+      headerName: 'Creator', 
+      width: 70,
       renderCell: (params: GridRenderCellParams) => {
-        return <Readmore id="desc" text={params.row.ownerName || ""} amountOfWords={2} />
+        return <Readmore id="desc" text={params.row.creator || ""} amountOfWords={1} />
       }
     },
     { 
-      field: 'user', 
-      headerName: 'Vlan User', 
+      field: 'userid', 
+      headerName: 'User Id', 
+      width: 80
+    },
+    { 
+      field: 'code', 
+      headerName: 'Code', 
+      width: 60
+    },
+    { 
+      field: 'enable', 
+      headerName: 'Enable', 
+      width: 50
+    },
+    { 
+      field: 'plan_name', 
+      headerName: 'Plan Name', 
       width: 150,
       renderCell: (params: GridRenderCellParams) => {
-        return <Readmore id="desc" text={params.row.user || ""} amountOfWords={2} />
-      }
-    },
-    { 
-      field: 'vlan', 
-      headerName: 'Vlan', 
-      width: 100
-    },
-    { 
-      field: 'vlanName', 
-      headerName: 'Location Name', 
-      width: 250,
-      renderCell: (params: GridRenderCellParams) => {
-        return <Readmore id="desc" text={params.row.vlanName || ""} amountOfWords={4} />
+        return <Readmore id="plan_name" text={params.row.plan_name || ""} amountOfWords={2} />
       }
     },
     { 
@@ -177,19 +144,72 @@ export default function Page() {
       }
     },
     { 
-      field: 'GPSCoordinates', 
-      headerName: 'GPS Coordinates', 
-      width: 150 
+      field: 'sharing_max', 
+      headerName: 'Sharing MAX', 
+      width: 100
     },
     { 
-      field: 'city',
-      headerName: 'City',
-      width: 150
+      field: 'valid_from', 
+      headerName: 'Valid From', 
+      width: 155,
+      renderCell: (params: GridRenderCellParams) => {
+        return <Readmore id="valid_from" text={params.row.valid_from || ""} amountOfWords={2} />
+      }
     },
     { 
-      field: 'locationType',
-      headerName: 'Location Type',
-      width: 150
+      field: 'valid_until', 
+      headerName: 'Valid Until', 
+      width: 155,
+      renderCell: (params: GridRenderCellParams) => {
+        return <Readmore id="valid_until" text={params.row.valid_until || ""} amountOfWords={2} />
+      }
+    },
+    { 
+      field: 'login_limit', 
+      headerName: 'Login Limit', 
+      width: 100
+    },
+    { 
+      field: 'login_max', 
+      headerName: 'Login Max', 
+      width: 100
+    },
+    { 
+      field: 'login_count', 
+      headerName: 'Login Count', 
+      width: 100
+    },
+    { 
+      field: 'create_time', 
+      headerName: 'Create Time', 
+      width: 155,
+      renderCell: (params: GridRenderCellParams) => {
+        return <Readmore id="create_time" text={params.row.create_time || ""} amountOfWords={2} />
+      }
+    },
+    { 
+      field: 'update_time', 
+      headerName: 'Update Time', 
+      width: 155,
+      renderCell: (params: GridRenderCellParams) => {
+        return <Readmore id="update_time" text={params.row.update_time || ""} amountOfWords={2} />
+      }
+    },
+    { 
+      field: 'restrict_mac', 
+      headerName: 'Restrict MAC', 
+      width: 80,
+      renderCell: (params: GridRenderCellParams) => {
+        return <Readmore id="restrict_mac" text={params.row.restrict_mac || ""} amountOfWords={2} />
+      }
+    },
+    { 
+      field: 'dyn_vlan', 
+      headerName: 'Dynamic Vlan', 
+      width: 100,
+      renderCell: (params: GridRenderCellParams) => {
+        return <Readmore id="dyn_vlan" text={params.row.dyn_vlan || ""} amountOfWords={4} />
+      }
     }
   ];
   
@@ -204,40 +224,21 @@ export default function Page() {
               <h1 className="text-title-lg font-bold" > Accounts Management </h1>
             </div>
             <div>
-              <button 
-                className="bg-blue-600 hover:bg-blue-900 text-sm text-white rounded-md px-3 py-1" 
-                onClick={() => { setIsForm(true); }}
-              > Add New +  </button>
+              <Link href={"accounts/add"}>
+                <button 
+                  className="bg-blue-600 hover:bg-blue-900 text-sm text-white rounded-md px-3 py-1" 
+                > Add New +  </button>
+              </Link>
             </div>
           </div>
         </div>
         <div className="px-2" >
           <DataTable
             columns={columns}
-            isPagination={true}
+            getRowId={(r) => r.userid}
             {...pageState}
-            onChange={e => {
-              setPageState(old => ({ 
-                ...old,
-                ...e
-              }))
-            }}
           />
         </div>
-
-        <Drawer 
-          anchor="right" 
-          open={pageState.isForm}
-        >
-          <Form
-            onCancel={() => {
-              setIsForm(false);
-            }}
-            editRow={pageState.editRow}
-            onSubmit={saveData}
-          />
-        </Drawer>
-
       </DefaultLayout>
     </>
   )

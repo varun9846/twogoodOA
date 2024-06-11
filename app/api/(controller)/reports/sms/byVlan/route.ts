@@ -4,15 +4,11 @@ import { connectMysql } from "@/app/db/prisma/mysql";
 import prisma from "@/prisma/client";
 import moment from "moment";
 import { sendMail } from "@/app/core/services/mailService";
-const fs = require("fs");
-const path = require("path");
 const jsoncsv = require('json-csv');
 const countryCodesJson = require('@/app/core/json/countryCodes.json');
 
-import { getSentCount, getFailedCount, getQueueCount, getCountryWiseCountOfOutbox, getCountryWiseCountOfUnsent, getSMSSummaryOutbox, getSMSSummaryUnsent } from "@/app/api/sendQuick/methods";
-import { forEach } from "lodash";
-import { error, table } from "console";
-import { constants } from "buffer";
+import { getCountryWiseCountOfOutbox, getCountryWiseCountOfUnsent, getSMSSummaryOutbox, getSMSSummaryUnsent } from "@/app/api/sendQuick/methods";
+import { StopError } from "@/app/core/utils/utils";
 
 async function writeCsv(data, options) {
   try {
@@ -196,7 +192,7 @@ function generateEmailTables(data, vlanName) {
                   <p class="" style="margin: 0in;">
                       <span class="font" style="font-family:Aptos, sans-serif">
                           <span class="size" style="font-size: 12pt; margin: 0in;">
-                              Last '24' Hour SMS Report,
+                              SMS Report,
                               <b>
                                   Vlan : ${vlanName}
                               </b>
@@ -279,24 +275,6 @@ function generateEmailTables(data, vlanName) {
   const summaryTable = `
   <table class="x_1110731119MsoNormalTable" border="1" cellspacing="0" cellpadding="0" width="100%" style="width: 100%; border-collapse: collapse">
     <tbody>
-        <tr>
-            <td width="50%" colspan="2" valign="top" style="width: 50%; border: 1pt solid rgb(0, 99, 165); background: rgb(0, 99, 165); padding: 6pt;">
-                <p class="" style="margin: 0in;">
-                    <span class="font" style="font-family:Aptos, sans-serif">
-                        <span class="size" style="font-size: 12pt; margin: 0in;">
-                            <b>
-                                <span class="colour" style="color: white;">
-                                    Date : ${date}
-                                </span>
-                            </b>
-                            <span class="colour" style="color: white;">
-                            </span>
-                        </span>
-                    </span>
-                    <br>
-                </p>
-            </td>
-        </tr>
         <tr>
             <td style="border: solid rgb(0, 99, 165) 1pt; border-top: none; padding: 6pt 6pt 6pt 6pt">
                 <p class="" style="margin: 0in;">
@@ -441,7 +419,7 @@ export async function POST(
   let requestData;
   try {
     requestData = await request.json();
-    if (!requestData.vlanId || requestData.vlanId == null || requestData.vlanId <= 0 || requestData.vlanId == "" ) {
+    if ((!requestData.vlanId || requestData.vlanId == null || requestData.vlanId <= 0 || requestData.vlanId == "") && ( !requestData.vlans || requestData.vlans.length == 0)) {
         throw Error("VlanId Required");
     }
   } catch (error) {
@@ -458,74 +436,87 @@ export async function POST(
 
   try {
 
-
-    // ###################### FETCH VLANS FROM DATABASE ################################
-    // Connect to DB to fetch the Vlans Tabls to compare the vlanId and fetch vlanName from the DB for the specific vlan for the csvFile for Omantel.
-
-    const vlanName = await getVlanById(requestData.vlanId);
-
-    // Adjusting hours 4 as sendquick db time is 4 hours ahead
-    let startTime = moment().subtract(1, 'day').add(4, 'hours');
-    let endTime = moment(startTime).add(24, 'hours');
-
-    if ( requestData.startDateTime && requestData.endDateTime) {
-        startTime = moment(requestData.startDateTime, 'YYYY-MM-DD HH:mm:ss').add(4, 'hours');
-        endTime = moment(requestData.endDateTime, 'YYYY-MM-DD HH:mm:ss').add(4, 'hours');        
+    let vlans = [];
+    if (requestData.vlanId && requestData.vlanId > 0) {
+        vlans.push(requestData.vlanId);
+    } else if (requestData.vlans && requestData.vlans.length > 0) {
+        vlans = requestData.vlans;
+    } else {
+        throw new StopError("No Vlans Given");
     }
-    
-    console.log({startTime, endTime});
 
-    // Format start and end time as required for your query
-    const formattedStartTime = startTime.format('YYYY-MM-DD HH:mm:ss');
-    const formattedEndTime = endTime.format('YYYY-MM-DD HH:mm:ss');
+    let ListOfReports = ``;
 
-    // // Fetching Data From Senquick DB
-    const outboxCount = await getCountryWiseCountOfOutbox({formattedStartTime, formattedEndTime, vlanId: requestData.vlanId, countryCodesJson: JSON.stringify(countryCodesJson) });
-    const unsentCount = await getCountryWiseCountOfUnsent({formattedStartTime, formattedEndTime, vlanId: requestData.vlanId, countryCodesJson: JSON.stringify(countryCodesJson) });
+    for (const vlanId of vlans) {
+        // ###################### FETCH VLANS FROM DATABASE ################################
+        // Connect to DB to fetch the Vlans Tabls to compare the vlanId and fetch vlanName from the DB for the specific vlan for the csvFile for Omantel.
+        const vlanName = await getVlanById(vlanId);
 
-    const rawReportJson = [];
+        // Adjusting hours 4 as sendquick db time is 4 hours ahead
+        let startTime = moment().subtract(1, 'day').add(4, 'hours');
+        let endTime = moment(startTime).add(24, 'hours');
 
-    if (outboxCount != null && outboxCount.length > 0) {
-      outboxCount.map((d) => {
-        const countryName = d.country_name != null ? d.country_name : "";
-        const sentCount = d.count_msgs != null ? parseInt(d.count_msgs) : 0;
-        rawReportJson.push({
-          Country_Name: countryName,
-          Total_SMS_Sent: sentCount,
-          Total_SMS_Received: sentCount,
-          ['Total_Percentage_(%)']: 100
+        if ( requestData.startDateTime && requestData.endDateTime) {
+            startTime = moment(requestData.startDateTime, 'YYYY-MM-DD HH:mm:ss').add(4, 'hours');
+            endTime = moment(requestData.endDateTime, 'YYYY-MM-DD HH:mm:ss').add(4, 'hours');        
+        }
+        
+        console.log({startTime, endTime});
+
+        // Format start and end time as required for your query
+        const formattedStartTime = startTime.format('YYYY-MM-DD HH:mm:ss');
+        const formattedEndTime = endTime.format('YYYY-MM-DD HH:mm:ss');
+
+        // // Fetching Data From Senquick DB
+        const outboxCount = await getCountryWiseCountOfOutbox({formattedStartTime, formattedEndTime, vlanId: vlanId, countryCodesJson: JSON.stringify(countryCodesJson) });
+        const unsentCount = await getCountryWiseCountOfUnsent({formattedStartTime, formattedEndTime, vlanId: vlanId, countryCodesJson: JSON.stringify(countryCodesJson) });
+
+        const rawReportJson = [];
+
+        if (outboxCount != null && outboxCount.length > 0) {
+        outboxCount.map((d) => {
+            const countryName = d.country_name != null ? d.country_name : "";
+            const sentCount = d.count_msgs != null ? parseInt(d.count_msgs) : 0;
+            rawReportJson.push({
+            Country_Name: countryName,
+            Total_SMS_Sent: sentCount,
+            Total_SMS_Received: sentCount,
+            ['Total_Percentage_(%)']: 100
+            });
         });
-      });
+        }
+
+        if (unsentCount != null && unsentCount.length > 0) {
+        unsentCount.map((d) => {
+            const countryName = d.country_name != null ? d.country_name : "";
+            const failedCount = d.count_msgs != null ? parseInt(d.count_msgs) : 0;
+            findByCountryAndUpdate(rawReportJson, countryName, failedCount);
+        });
+        }
+        
+        // let maillist = [
+        //   "salman@simpra.om",
+        // ];
+
+        // await sendMail(
+        //   "24Hr SMS Report",
+        //   maillist,
+        //   generateCountryWiseSMSTable(rawReportJson)
+        // );
+        const rawHtml = generateEmailTables(rawReportJson, vlanName);
+        ListOfReports += `
+            <br>
+            <p> From ${requestData.startDateTime} To ${requestData.endDateTime} </p>
+            ${rawHtml.summaryTable}
+            ${rawHtml.countryWiseTable}
+            <br>
+            <br>
+        `;
     }
 
-    if (unsentCount != null && unsentCount.length > 0) {
-      unsentCount.map((d) => {
-        const countryName = d.country_name != null ? d.country_name : "";
-        const failedCount = d.count_msgs != null ? parseInt(d.count_msgs) : 0;
-        findByCountryAndUpdate(rawReportJson, countryName, failedCount);
-      });
-    }
-    
-    // let maillist = [
-    //   "salman@simpra.om",
-    // ];
-
-    // await sendMail(
-    //   "24Hr SMS Report",
-    //   maillist,
-    //   generateCountryWiseSMSTable(rawReportJson)
-    // );
-   const rawHtml = generateEmailTables(rawReportJson, vlanName);
     return new NextResponse(
-      `
-        ${rawHtml.summaryTable}
-        <br>
-        <br>
-        ${rawHtml.countryWiseTable}
-      `,
-      { status: 201, headers: { 'content-type': 'text/html' } },
-
-    );
+        ListOfReports,
+        { status: 201, headers: { 'content-type': 'text/html' } });
 
   } catch (error) {
 

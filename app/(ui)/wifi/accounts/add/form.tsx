@@ -7,11 +7,9 @@ import { Paper, TextField, Typography } from "@mui/material";
 import { LoadingButton } from '@mui/lab';
 import { Icon } from "@iconify/react/dist/iconify.js";
 
-const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
+const Form = ({ onCancel, onSubmit }) => {
 
   const [isSubmitting, setIsSubmmitting] = useState(false);
-
-
 
   const {
     register,
@@ -21,13 +19,6 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
   } = useForm<VlanCreateType>({
     resolver: zodResolver(VlanCreateSchema),
     defaultValues: {
-        ownerName: (editRow.id && editRow.ownerName) || "",
-        vlan: (editRow.id && editRow.vlan) || "",
-        vlanName: (editRow.id && editRow.vlanName) || "",
-        description: (editRow.id && editRow.description) || "",
-        GPSCoordinates: (editRow.id && editRow.GPSCoordinates) || "",
-        city: (editRow.id && editRow.city) || "",
-        locationType: (editRow.id && editRow.locationType) || ""
     }
   });
 
@@ -43,18 +34,6 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
 
   return (
         <form className="flex flex-1 flex-col justify-center" onSubmit={handleSubmit(proccess)}>
-            <Paper className="p-2" >
-                {
-                    editRow.id && (
-                        <Typography>
-                            Vlan Form
-                        </Typography>
-                    )
-                }
-                <Typography>
-                    Vlan Form
-                </Typography>
-            </Paper>
             <div className="flex flex-1 flex-col p-2" >
                 <div className="grid grid-cols-3 gap-3" >
                     
@@ -143,29 +122,20 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
                     />
                 </div>
             </div>
-            <Paper elevation={10} className="flex flex-row justify-between p-2" >
-                <LoadingButton
-                    color="warning"
-                    type="button"
-                    loading={isSubmitting}
-                    variant="text"
-                    size="small"
-                    onClick={onCancel}
-                    disabled={isSubmitting}
-                    startIcon={<Icon icon="line-md:menu-to-close-alt-transition" width={15} height={15}  />}
-                >
-                    Cancel
-                </LoadingButton>
-                <LoadingButton
-                    type="submit"
-                    loading={isSubmitting}
-                    disabled={isSubmitting}
-                    variant="contained"
-                    size="small"
-                    startIcon={<Icon icon="line-md:upload-loop" />}
-                >
-                    Submit
-                </LoadingButton>
+            <Paper className="flex flex-row justify-end p-2" >
+                <div className="w-40 mr-5" >
+                    <LoadingButton
+                        type="submit"
+                        loading={isSubmitting}
+                        disabled={isSubmitting}
+                        variant="contained"
+                        size="small"
+                        startIcon={<Icon icon="line-md:upload-loop" />}
+                        fullWidth
+                    >
+                        Submit
+                    </LoadingButton>
+                </div>
             </Paper>
         </form>
   );

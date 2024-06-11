@@ -37,6 +37,7 @@ export default (props: propsTypes = { isPagination: false, isLoading: false, pag
         rows, data,
         columns,
         slots,
+
         ...otherProps
     } = props;
 
@@ -44,7 +45,6 @@ export default (props: propsTypes = { isPagination: false, isLoading: false, pag
     const paginationProps = (isPagination &&
         {
             rowCount: total || 0,
-            loading: isLoading || false,
             paginationModel: { page: (page || 0), pageSize: (pageSize || 10) },
             onPaginationModelChange: (onChange || onPaginationModelChange),
             pageSizeOptions: [10, 20, 30, 50, 70, 100],
@@ -72,6 +72,7 @@ export default (props: propsTypes = { isPagination: false, isLoading: false, pag
                     '--DataGrid-overlayHeight': '300px' 
                 }}
                 density={"compact"}
+                loading={isLoading || false}
 
                 {...paginationProps}
                 {...otherProps}
