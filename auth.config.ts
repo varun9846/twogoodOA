@@ -2,7 +2,7 @@ import type { NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { LoginSchema } from "@/app/core/models/schemas";
 import { db } from "@/app/db/prisma/mysql";
-// import bcrypt from "bcrypt";
+var bcrypt = require('bcryptjs');
 
 export default { 
     providers: [
@@ -15,13 +15,13 @@ export default {
                     const {email, password} = fields.data;
                     const user = await db.user.findUnique({ where: { email } });
                     if (!user || !user.password) return null;
-                    // const isPasswordMatched = await bcrypt.compare(
-                    //     password,
-                    //     user.password
-                    // );
+                    const isPasswordMatched = await bcrypt.compareSync(
+                        password,
+                        user.password
+                    );
 
-                    // if (isPasswordMatched) return user;
-                    return user;
+                    if (isPasswordMatched) return user;
+                    
                 } 
                 return null;
 

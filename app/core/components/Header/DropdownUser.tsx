@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useSession } from "next-auth/react";
 
 const DropdownUser = () => {
+  
+  const session = useSession();
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const trigger = useRef<any>(null);
@@ -10,6 +13,7 @@ const DropdownUser = () => {
 
   // close on click outside
   useEffect(() => {
+    console.log(session);
     const clickHandler = ({ target }: MouseEvent) => {
       if (!dropdown.current) return;
       if (
@@ -48,16 +52,18 @@ const DropdownUser = () => {
     >
       <span className="hidden text-right lg:block">
         <span className="block text-sm font-medium text-black dark:text-white">
-          Thomas Anree
+          { session && session.data && session.data.user.name }
         </span>
-        <span className="block text-xs">UX Designer</span>
+        <span className="block text-xs"> 
+          { session && session.data && session.data.user.role } 
+        </span>
       </span>
 
       <span className="h-12 w-12 rounded-full">
         <Image
           width={112}
           height={112}
-          src={"/images/user/user-01.png"}
+          src={"/images/user.png"}
           alt="User"
         />
       </span>
@@ -88,17 +94,18 @@ const DropdownUser = () => {
         dropdownOpen === true ? "block" : "hidden"
       }`}
     >
-      <ul className="flex flex-col gap-5 border-b border-stroke px-6 py-7.5 dark:border-strokedark">
+      <ul className="flex flex-col gap-3 border-b border-stroke px-4 py-6 dark:border-strokedark">
         <li>
           <Link
             href="/profile"
-            className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base"
+            className="flex items-center gap-4 font-medium duration-300 ease-in-out hover:text-primary text-sm"
           >
             <svg
               className="fill-current"
-              width="22"
-              height="22"
+              width="15"
+              height="15"
               viewBox="0 0 22 22"
+    
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
             >
@@ -117,13 +124,14 @@ const DropdownUser = () => {
         <li>
           <Link
             href="#"
-            className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base"
+            className="flex items-center gap-4 font-medium duration-300 ease-in-out hover:text-primary text-sm"
           >
             <svg
               className="fill-current"
-              width="22"
-              height="22"
+              width="15"
+              height="15"
               viewBox="0 0 22 22"
+    
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
             >
@@ -138,13 +146,14 @@ const DropdownUser = () => {
         <li>
           <Link
             href="/settings"
-            className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base"
+            className="flex items-center gap-4 text-sm font-medium duration-300 ease-in-out hover:text-primary"
           >
             <svg
               className="fill-current"
-              width="22"
-              height="22"
+              width="15"
+              height="15"
               viewBox="0 0 22 22"
+    
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
             >
@@ -161,11 +170,14 @@ const DropdownUser = () => {
           </Link>
         </li>
       </ul>
-      <button className="flex items-center gap-3.5 px-6 py-4 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base">
+      <Link
+            href="/api/logout"
+            className="flex items-center gap-4 px-4 py-6 text-sm font-medium duration-300 ease-in-out hover:text-primary"
+          >
         <svg
           className="fill-current"
-          width="22"
-          height="22"
+          width="15"
+          height="15"
           viewBox="0 0 22 22"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
@@ -180,7 +192,7 @@ const DropdownUser = () => {
           />
         </svg>
         Log Out
-      </button>
+      </Link>
     </div>
     {/* <!-- Dropdown End --> */}
   </div>

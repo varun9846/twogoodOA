@@ -2,12 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import ResponseDTO from "@/app/api/_dto/api/response";
 import { UserCreateSchema, UserCreateType } from "@/app/core/models/schemas";
 // import logger from "@/app/core/logging/winston";
-import bcrypt from "bcrypt";
 import {connectMysql, db} from "@/app/db/prisma/mysql";
 import logIncomingRequests from "@/app/api/_dto/api/logIncomingRequests";
 import { HttpStatusCode } from "axios";
 import { StopError } from "@/app/core/utils/utils";
-
+var bcrypt = require('bcryptjs');
 
 export async function POST( request: NextRequest, nextResponse: NextResponse) {
     // logIncomingRequests(request);
@@ -21,7 +20,9 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
             organization, vlans
         } = requestBody;
 
-        const hashedPassword = await bcrypt.hash(password, 10);
+            // create password hash
+        const salt = bcrypt.genSaltSync(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
 
         const isExists = await db.user.findUnique({ where: { email } });
         if (isExists) {
