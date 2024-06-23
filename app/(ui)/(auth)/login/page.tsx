@@ -230,14 +230,14 @@ const SignIn: React.FC = () => {
                   </LoadingButton>
                 </div>
 
-                <div className="mt-6 text-center">
+                {/* <div className="mt-6 text-center">
                   <p>
                     Forget password?{" "}
                     <Link href="/#" className="text-primary">
                       click here
                     </Link>
                   </p>
-                </div>
+                </div> */}
               </form>
             </div>
           </div>

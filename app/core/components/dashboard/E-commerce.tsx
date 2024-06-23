@@ -7,7 +7,6 @@ import TopSites from "../TopSites/TopSites";
 import CardDataStats from "../CardDataStats";
 import { Icon } from '@iconify/react';
 import {fetchSessionSummary} from '@/app/(ui)/_api/dashboard';
-const moment = require('moment');
 
 const ECommerce: React.FC = () => {
 

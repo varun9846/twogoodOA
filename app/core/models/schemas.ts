@@ -48,3 +48,8 @@ export const VlanCreateSchema = z.object({
 });
 
 export type VlanCreateType = z.infer<typeof VlanCreateSchema>;
+
+
+export const InitilizeAPISchema = z.object({
+    pass: z.number()
+});

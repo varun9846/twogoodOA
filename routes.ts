@@ -4,7 +4,8 @@
  * @type {string[]}
  */
 export const publicRoutes = [
-    "/plans"
+    "/plans",
+    "/api/initialize"
 ];
 
 /**
@@ -26,4 +27,8 @@ export const authRoutes = [
 
 export const apiAuthPrefix = "/api/auth";
 
-export const DEFAULT_LOGIN_REDIRECT = "/";
+// For Production
+export const DEFAULT_LOGIN_REDIRECT = "https://212.72.29.67:85/login";
+
+// For Dev
+// export const DEFAULT_LOGIN_REDIRECT = "https://212.72.29.67:85/login";

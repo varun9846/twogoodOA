@@ -45,7 +45,7 @@ export default auth((req) => {
                 { status: HttpStatusCode.Unauthorized }
             );
         }  else {
-            return NextResponse.redirect(new URL("/login", nextUrl));
+            return NextResponse.redirect(new URL(DEFAULT_LOGIN_REDIRECT, nextUrl));
         }
     }
 

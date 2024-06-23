@@ -26,8 +26,8 @@ export async function POST(
 
     // ####### params with sessionStartDateTimeStart ###############
     let params = {
-      startDate: "2024-03-01",
-      endDate: "2024-03-05"
+      startDate: "2024-06-01",
+      endDate: "2024-06-12"
     };
 
     let report = await getReportByOS(params);
