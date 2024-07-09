@@ -5,6 +5,7 @@
 
 .react-select__menu {
     background-color: "lightBlack" !important;
+    z-index: 9999 !important;
 }
 
 .react-confirm-alert-overlay {

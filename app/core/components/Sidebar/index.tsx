@@ -289,8 +289,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                         <Link
                           href="#"
                           className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                            (pathname === "/wifi" ||
-                              pathname.includes("/wifi")) &&
+                            (pathname === "/network" ||
+                              pathname.includes("/network")) &&
                             "bg-graydark dark:bg-meta-4"
                           }`}
                           onClick={(e) => {
@@ -404,6 +404,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                           }`}
                         >
                           <ul className="mb-3 mt-2 flex flex-col gap-1.5 pl-6">
+
                             <li>
                               <Link
                                 href="/wifi/accounts"
@@ -418,6 +419,22 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                 </>
                               </Link>
                             </li>
+
+                            <li>
+                              <Link
+                                href="/wifi/sessions"
+                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                                  pathname == "/wifi/sessions" && "bg-graydark dark:bg-meta-4"
+                                }`}
+                                
+                              >
+                                <>
+                                  <Icon icon="simple-icons:stagetimer" width={15} />
+                                  Sessions Management
+                                </>
+                              </Link>
+                            </li>
+
                           </ul>
                         </div>
                       </React.Fragment>

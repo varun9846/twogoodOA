@@ -66,7 +66,7 @@ function getVlanNameandId(d, vlans) {
   return { vlanId, vlanName };
 }
 
-function generateEmailTables(data, vlanName) {
+function generateEmailTables(data, vlanName, vlanId) {
 
   const date = moment().format("ddd MMM DD HH:mm:ss [GST] YYYY");
 
@@ -362,7 +362,7 @@ function generateEmailTables(data, vlanName) {
                                 <p class="" style="margin: 0in;">
                                     <span class="font" style="font-family:Aptos, sans-serif">
                                         <span class="size" style="font-size: 12pt; margin: 0in;">
-                                            ${vlanName}
+                                            ${vlanId} ${vlanName} 
                                         </span>
                                     </span>
                                     <br>
@@ -503,7 +503,7 @@ export async function POST(
         //   maillist,
         //   generateCountryWiseSMSTable(rawReportJson)
         // );
-        const rawHtml = generateEmailTables(rawReportJson, vlanName);
+        const rawHtml = generateEmailTables(rawReportJson, vlanName, vlanId);
         ListOfReports += `
             <br>
             <p> From ${requestData.startDateTime} To ${requestData.endDateTime} </p>

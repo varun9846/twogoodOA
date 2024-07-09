@@ -137,3 +137,30 @@ export async function getSessionSummary(params: any) {
   }
 
 }
+
+export async function getSessions(params: any, siteToken) {
+
+  try {  
+    let tokenValue = await getToken();
+    let report = null;
+    await instance
+    .get(
+      `${ASP_URL}/sites/${siteToken}/sessions`,
+      {
+        params: params,
+        headers: {
+          Authorization: tokenValue,
+          "Content-Type": "application/json;charset=utf-8",
+        }
+      }
+    )
+    .then((res) => {
+      report = res.data;
+    });
+    return report;
+  } catch (error) {
+    console.log("Failed to get data",error);
+    return null
+  }
+
+}

@@ -21,13 +21,13 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
   } = useForm<VlanCreateType>({
     resolver: zodResolver(VlanCreateSchema),
     defaultValues: {
-        ownerName: (editRow.id && editRow.ownerName) || "",
-        vlan: (editRow.id && editRow.vlan) || "",
-        vlanName: (editRow.id && editRow.vlanName) || "",
-        description: (editRow.id && editRow.description) || "",
-        GPSCoordinates: (editRow.id && editRow.GPSCoordinates) || "",
-        city: (editRow.id && editRow.city) || "",
-        locationType: (editRow.id && editRow.locationType) || ""
+        ownerName: (editRow && editRow.id && editRow.ownerName) || "",
+        vlan: (editRow && editRow.id && editRow.vlan) || "",
+        vlanName: (editRow && editRow.id && editRow.vlanName) || "",
+        description: (editRow && editRow.id && editRow.description) || "",
+        GPSCoordinates: (editRow && editRow.id && editRow.GPSCoordinates) || "",
+        city: (editRow && editRow.id && editRow.city) || "",
+        locationType: (editRow && editRow.id && editRow.locationType) || ""
     }
   });
 
@@ -45,7 +45,7 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
         <form className="flex flex-1 flex-col justify-center" onSubmit={handleSubmit(proccess)}>
             <Paper className="p-2" >
                 {
-                    editRow.id && (
+                    editRow && editRow.id && (
                         <Typography>
                             Vlan Form
                         </Typography>

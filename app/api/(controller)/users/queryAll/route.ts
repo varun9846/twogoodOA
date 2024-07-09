@@ -1,11 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import ResponseDTO from "@/app/api/_dto/api/response";
-import { SearchSchema, UserCreateSchema, UserCreateType } from "@/app/core/models/schemas";
+import { SearchSchema } from "@/app/core/models/schemas";
 // import logger from "@/app/core/logging/winston";
-import bcrypt from "bcrypt";
 import {connectMysql, db} from "@/app/db/prisma/mysql";
-import logIncomingRequests from "@/app/api/_dto/api/logIncomingRequests";
-import { excludeFields, excludeFieldsFromArray } from "@/app/core/utils/utils";
+import { excludeFields } from "@/app/core/utils/utils";
 
 
 export async function POST( request: NextRequest, nextResponse: NextResponse) {

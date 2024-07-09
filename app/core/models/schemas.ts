@@ -35,7 +35,6 @@ export const SearchSchema = z.object({
 
 export type SearchSchemaType = z.infer<typeof SearchSchema>;
 
-
 export const VlanCreateSchema = z.object({
     id: z.string().min(1).optional(),
     ownerName: z.string().min(1).max(30),
@@ -49,7 +48,23 @@ export const VlanCreateSchema = z.object({
 
 export type VlanCreateType = z.infer<typeof VlanCreateSchema>;
 
-
 export const InitilizeAPISchema = z.object({
     pass: z.number()
 });
+
+export const SessionSearchSchema = z.object({
+    page: z.number().min(0).optional().default(1),
+    pageSize: z.number().min(1).optional().default(10),
+    fromDate: z.string().min(1).optional(),
+    toDate: z.string().min(1).optional(),
+
+    vlan: z.string().optional(),
+    source: z.string().optional(),
+    os: z.string().optional(),
+    macAddress: z.string().optional(),
+    ipAddress: z.string().optional(),
+    localId: z.string().optional()
+
+});
+
+export type SessionSearchType = z.infer<typeof SessionSearchSchema>;
