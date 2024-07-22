@@ -7,12 +7,14 @@ import DataTable from "@/app/core/components/Tables/DataTable";
 import { GridColDef } from "@mui/x-data-grid/models/colDef/gridColDef"
 import { UserModel } from "@/app/core/models";
 import { useSession } from "next-auth/react";
-import { Drawer } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, Drawer } from "@mui/material";
 import Form from "./add/form";
-import { GridActionsCellItem, GridDeleteIcon, GridRenderCellParams, GridAlignment  } from "@mui/x-data-grid";
+import { GridActionsCellItem, GridDeleteIcon, GridRenderCellParams, GridAlignment, GridExpandMoreIcon  } from "@mui/x-data-grid";
 import Readmore from "@/app/core/components/Readmore";
 import { createVlan, queryAll } from "../../_api/accounts";
 import Link from "next/link";
+import FilterForm from "./filterForm/filterForm";
+import moment from "moment";
 
 const ActionComp = () => {
   return (
@@ -35,12 +37,22 @@ export default function Page() {
   const [pageState, setPageState] = useState({
     isLoading: false,
     data: [],
-    planName: "MOH_Unlimited"
+    planName: "MOH_Unlimited",
+    filter: {
+      fromDate: moment(new Date()).format("yyyy-MM-DD")+" 00:00",
+      toDate: moment(new Date()).format("yyyy-MM-DD")+" 23:59",
+      ipAddress: "",
+      macAddress: "",
+      os: "",
+      source: "",
+      vlan: "",
+      localId: ""  
+    }
   });
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [pageState.filter]);
 
   const loadData = async (req = pageState) => {
     setPageState(old => ({ 
@@ -213,6 +225,30 @@ export default function Page() {
     }
   ];
   
+  const submitFilter = (d) => {
+    console.log(d);
+
+    let vlan = "";
+    if (d.selectedVlan && d.selectedVlan.vlan) {
+      vlan = d.selectedVlan.vlan;
+    }
+
+    const filter = {
+      ...d.data,
+      fromDate: d.dateRange.startDate+" 00:00",
+      toDate: d.dateRange.endDate+" 23:59",
+      vlan
+    }
+
+    setPageState((prev) => {
+      return {
+        ...prev,
+        filter
+      }
+    });
+
+  }
+
 
   return (
     <>
@@ -231,6 +267,20 @@ export default function Page() {
               </Link>
             </div>
           </div>
+          {/* <Accordion>
+            <AccordionSummary
+              expandIcon={<GridExpandMoreIcon />}
+              aria-controls="filter"
+              id="filter"
+            >
+              Filters
+            </AccordionSummary>
+            <AccordionDetails>
+              <FilterForm
+                onSubmit={submitFilter}
+              />
+            </AccordionDetails>
+          </Accordion> */}
         </div>
         <div className="px-2" >
           <DataTable

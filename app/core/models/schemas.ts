@@ -68,3 +68,25 @@ export const SessionSearchSchema = z.object({
 });
 
 export type SessionSearchType = z.infer<typeof SessionSearchSchema>;
+
+export const AccountCreateSchema = z.object({
+    userid: z.string().min(1).max(30),
+    password: z.string().min(1).max(30),
+    description: z.string().min(0).max(150).optional(),
+    sharing_max: z.string().min(1).max(30),
+    phone: z.string().min(8).max(8),
+
+    creator: z.string().optional(),
+    type: z.string().optional(),
+    count: z.string().optional(),
+    enabled: z.string().optional(),
+    add_transaction: z.string().optional(),
+    plan_name: z.string().optional()
+});
+export type AccountCreateType = z.infer<typeof AccountCreateSchema>;
+
+export const SMSSchema = z.object({
+    tar_num: z.string(),
+    tar_msg: z.string()
+});
+export type SMSSchemaType = z.infer<typeof SMSSchema>;

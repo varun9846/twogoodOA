@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { VlanCreateType, VlanCreateSchema } from "@/app/core/models/schemas";
+import { AccountCreateSchema, AccountCreateType } from "@/app/core/models/schemas";
 import { Paper, TextField, Typography } from "@mui/material";
 import { LoadingButton } from '@mui/lab';
 import { Icon } from "@iconify/react/dist/iconify.js";
@@ -16,9 +16,14 @@ const Form = ({ onCancel, onSubmit }) => {
     handleSubmit,
     watch,
     formState: { errors }
-  } = useForm<VlanCreateType>({
-    resolver: zodResolver(VlanCreateSchema),
+  } = useForm<AccountCreateType>({
+    resolver: zodResolver(AccountCreateSchema),
     defaultValues: {
+        userid: "",
+        password: "",
+        phone: "",
+        description: "",
+        sharing_max: "1" 
     }
   });
 
@@ -28,7 +33,7 @@ const Form = ({ onCancel, onSubmit }) => {
     setIsSubmmitting(false);
   }
 
-  const proccess = async (data: VlanCreateType) => {    
+  const proccess = async (data: AccountCreateType) => {    
     submitData(data);
   };
 
@@ -38,69 +43,50 @@ const Form = ({ onCancel, onSubmit }) => {
                 <div className="grid grid-cols-3 gap-3" >
                     
                     <TextField
-                        label="Vlan"
+                        label="User ID"
                         fullWidth
                         variant="outlined"
                         defaultValue={""}
                         size={"small"}
-                        {...register("vlan")}
-                        error={!!errors.vlan}
-                        helperText={errors.vlan?.message}
+                        {...register("userid")}
+                        error={!!errors.userid}
+                        helperText={errors.userid?.message}
                     />
 
                     <TextField
-                        label="Vlan Name"
+                        label="Password"
                         fullWidth
                         variant="outlined"
                         defaultValue={""}
                         size={"small"}
-                        {...register("vlanName")}
-                        error={!!errors.vlanName}
-                        helperText={errors.vlanName?.message}
+                        {...register("password")}
+                        error={!!errors.password}
+                        helperText={errors.password?.message}
                     />
 
                     <TextField
-                        label="Owner Name"
+                        label="Sharing max"
+                        type="number"
                         fullWidth
                         variant="outlined"
-                        defaultValue={""}
+                        defaultValue={"1"}
                         size={"small"}
-                        {...register("ownerName")}
-                        error={!!errors.ownerName}
-                        helperText={errors.ownerName?.message}
+                        {...register("sharing_max")}
+                        error={!!errors.sharing_max}
+                        helperText={errors.sharing_max?.message}
                     />
 
                     <TextField
-                        label="GPS Coordinates"
+                        label="Contact +968"
                         fullWidth
                         variant="outlined"
                         defaultValue={""}
                         size={"small"}
-                        {...register("GPSCoordinates")}
-                        error={!!errors.GPSCoordinates}
-                        helperText={errors.GPSCoordinates?.message}
+                        {...register("phone")}
+                        error={!!errors.phone}
+                        helperText={errors.phone?.message}
                     />
 
-                    <TextField
-                        label="City"
-                        fullWidth
-                        variant="outlined"
-                        defaultValue={""}
-                        size={"small"}
-                        {...register("city")}
-                        error={!!errors.city}
-                        helperText={errors.city?.message}
-                    />
-                    <TextField
-                        label="Location Type"
-                        fullWidth
-                        variant="outlined"
-                        defaultValue={""}
-                        size={"small"}
-                        {...register("locationType")}
-                        error={!!errors.locationType}
-                        helperText={errors.locationType?.message}
-                    />
 
                 </div>
                 <div className="mt-3" >

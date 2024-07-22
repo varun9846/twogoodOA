@@ -12,42 +12,88 @@ import { GridActionsCellItem, GridDeleteIcon, GridRenderCellParams, GridAlignmen
 import Readmore from "@/app/core/components/Readmore";
 import Link from "next/link";
 import Form from "./form";
+import { createAccount } from "@/app/(ui)/_api/accounts";
+import { sendsms } from "@/app/(ui)/_api/sendquick";
+import { LoadingButton } from "@mui/lab";
+import ShowToast from "@/app/core/components/ToastProvider/ShowToast";
+import { useRouter } from 'next/navigation';
+import { confirmAlert } from "react-confirm-alert";
 
 export default function Page() {
   
-  //const session = useSession();
+  const router = useRouter();
   
+  //const session = useSession();
   const [pageState, setPageState] = useState({
     isLoading: false,
   });
 
+  const smsSend = async (formData) => {
+    setPageState(old => ({ 
+      ...old, 
+      isLoading: true
+    }));
+    const smsReq = {
+      "tar_num": "968"+formData.phone,
+      "tar_msg": `Welcome To MOH WiFi	User Id is ${formData.userid} Password is ${formData.password}`
+    };
+    const res = await sendsms(smsReq);
+    setPageState(old => ({ 
+      ...old, 
+      isLoading: false
+    }));
+    if (res) {
+
+      confirmAlert({
+          message: 'SMS Sent, Click OK to go back.',
+          buttons: [
+            {
+              label: 'OK',
+              onClick: async () => {
+                router.back();
+              }
+            }
+          ]
+      });
+
+    };
+  }
+
   const saveData = async (formData) => {
-    console.log({formData});
     setPageState(old => ({ 
       ...old, 
       isLoading: true 
     }))
-    let data = await createVlan(formData);
-    console.log({data});
-    if (data && data.id) {
-      let newState = { 
-        ...pageState,
-        page: 0,
-        keyword: "",
-        isLoading: false,
-        isForm: false
-      }
-      setPageState(newState);
-      if (pageState.page == 0 || pageState.keyword == "") {
-        loadData(newState);
-      }
+    let data = await createAccount(formData);
+    if (data) {
+
+      confirmAlert({
+          message: 'User Created Successfully, if you want to send sms click on Yes. Click No to go back.',
+          buttons: [
+            {
+              label: 'Yes',
+              onClick: async () => {
+                console.log("Clicked on yes");
+                await smsSend(formData);
+              }
+            },
+            {
+              label: 'No',
+              onClick: async () => {
+                router.back();
+              }
+            }
+          ]
+      });
+
     } else {
       setPageState(old => ({ 
         ...old, 
         isLoading: false
       }));
     }
-  }  
+
+  }
 
   return (
     <>
@@ -57,15 +103,17 @@ export default function Page() {
           <div className="flex flex-row items-center justify-between pb-3" >
             <div>
               <Link href={"/wifi/accounts"}>
-                <Button
-                  variant="text"
-                  color="warning"
-                  startIcon={<Icon icon="mdi:backburger" />}
-                  size="small"
-                >  
-                  Accounts
-                </Button>
-            </Link>   
+                <LoadingButton
+                          loading={pageState.isLoading}
+                          disabled={pageState.isLoading}
+                          variant="text"
+                          color="warning"
+                          startIcon={<Icon icon="mdi:backburger" />}
+                          size="small"
+                >
+                    Accounts
+                </LoadingButton>
+              </Link>   
             </div>
             <div>
               <h1 className="text-title-lg font-bold" > Accounts Form </h1>
@@ -77,7 +125,6 @@ export default function Page() {
             }}
             onSubmit={saveData}
           />
-
       </DefaultLayout>
     </>
   )

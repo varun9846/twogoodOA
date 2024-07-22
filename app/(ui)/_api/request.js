@@ -15,7 +15,6 @@ const request = async ({ url, method, data = {}, token = null, noAlerts }) => {
       data
     });
 
-    console.log("Response1", response);
     if (!(response.status >= 200 && response.status <= 299)) {
       throw new Error("Server Error");
     }

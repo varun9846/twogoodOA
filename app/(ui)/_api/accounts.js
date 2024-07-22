@@ -20,13 +20,38 @@ export const queryAll = async (reqData) => {
     
 }
 
-export const createVlan = async (reqData) => {
+export const createAccount = async (reqData) => {
+
+    //&type=userid&userid=userIdTestAc1&password=password123&count=1&description=description&enabled=yes&sharing_max=1&add_transaction=no&billing_id&plan_name=MOH_Unlimited
+    
+    let jDesc = {
+
+        phone: "+968"+reqData.phone,
+        description: reqData.description || "",
+        password: reqData.password,
+
+    };
+
+    let modifiedReq = {
+        creator: "TestMOH",
+        type: "userid",
+        userid: "",
+        password: "",
+        count: "1",
+        enabled: "yes",
+        sharing_max: "1",
+        add_transaction: "no",
+        plan_name: "MOH_Unlimited",
+
+        ...reqData,
+        description: JSON.stringify(jDesc),
+    }
 
     let res = await request({
-        url: '/api/vlan/create',
+        url: '/api/vsg/accounts/create',
         method: "post",
         data: { 
-            ...reqData
+            ...modifiedReq
         }
     });
 

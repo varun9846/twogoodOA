@@ -54,7 +54,7 @@ export async function callVSG(api, reqData) {
         url: url,
         method: "get"
       });
-  
+
       if (!(response.status >= 200 && response.status <= 299)) {
         throw new Error("VSG "+vsgConfig.name+" Error");
       }
