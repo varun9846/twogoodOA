@@ -46,7 +46,8 @@ export default ({onSubmit }) => {
   const loadVlans = async () => {
     const req = {
         "noPagination": true,
-        "noUserVlan": true
+        "noUserVlan": false,
+        "onlyUserVlans": true
     }
     let res = await vlansQueryAll(req);
     if (res) {

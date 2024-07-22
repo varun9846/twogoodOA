@@ -15,7 +15,6 @@ export const login = async (reqBody: any) => {
 
     try {
 
-        console.log("Res", res);
         if (!res || res == undefined || res == null || res == "") {
             throw Error("No Response");
             return null;
@@ -31,7 +30,6 @@ export const login = async (reqBody: any) => {
         window.location.replace("/");
 
     } catch (error) {
-        console.log("In Error");
         console.error(error);
         ShowToast("error", "Invalid Credentials");
         return null;

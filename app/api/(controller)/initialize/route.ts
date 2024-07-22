@@ -33,7 +33,6 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
                 organization: 'simpra',
                 },
             });
-            console.log('User data inserted successfully');
             response.setData("User data inserted successfully");
         } else {
             console.log('Database already initialized');

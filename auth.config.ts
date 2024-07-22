@@ -19,8 +19,9 @@ export default {
                         password,
                         user.password
                     );
-
-                    if (isPasswordMatched) return user;
+                    if (isPasswordMatched) {
+                        return user;   
+                    }
                     
                 } 
                 return null;

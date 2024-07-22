@@ -6,6 +6,7 @@ import bcrypt from "bcrypt";
 import {connectMysql, db} from "@/app/db/prisma/mysql";
 import logIncomingRequests from "@/app/api/_dto/api/logIncomingRequests";
 import { excludeFieldsFromArray } from "@/app/core/utils/utils";
+import { auth } from "@/auth";
 
 export async function POST( request: NextRequest, nextResponse: NextResponse) {
     const response = new ResponseDTO();
@@ -14,7 +15,7 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
         await connectMysql();
 
         const requestBody = SearchSchema.parse(await request.json());
-        const { page, pageSize, keyword, noUserVlan, noPagination } = requestBody;
+        const { page, pageSize, keyword, noUserVlan, noPagination, onlyUserVlans } = requestBody;
 
         let pagination = {};
         if (!noPagination) {
@@ -26,11 +27,18 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
             };
         }
 
-        let userIdWhere: any = {
-            userId: { equals: null }
-        };
-        if (!noUserVlan) {
-            userIdWhere = {};
+        let userIdWhere: any = {};
+        if (onlyUserVlans) {
+            const session = await auth();
+            if (session.user.role == "user") {
+                userIdWhere = {
+                    userId: { equals: session.user.id }
+                }    
+            }
+        } else if (noUserVlan) {
+            userIdWhere = {
+                userId: { equals: null }
+            }
         }
         
         const list = await db.vlan.findMany({

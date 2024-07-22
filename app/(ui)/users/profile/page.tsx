@@ -56,13 +56,11 @@ export default function page() {
   }
 
   const saveData = async (formData) => {
-    console.log({formData});
     setPageState(old => ({ 
       ...old, 
       isLoading: true 
     }))
     let data = await createUser(formData);
-    console.log({data});
     if (data && data.id) {
       let newState = { 
         ...pageState,

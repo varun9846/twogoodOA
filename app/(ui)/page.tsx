@@ -2,6 +2,8 @@
 import ECommerce from "@/app/core/components/dashboard/E-commerce";
 import { Metadata } from "next";
 import DefaultLayout from "@/app/core/components/Layouts/DefaultLayout";
+import { auth } from "@/auth";
+
 
 // ************************** REPORTS API ROUTES ****************************************
 // SESSION USAGE
@@ -30,10 +32,17 @@ export const metadata: Metadata = {
 };
 
 export default async function AuthorizedLayout() {
+
+  const session = await auth();
+  const isAdmin = (session && session.data && session.data.user.role);
+
   return (
     <>
       <DefaultLayout>
-        <ECommerce />
+        {
+          isAdmin && (
+          <ECommerce />
+        )}
       </DefaultLayout>
     </>
   )

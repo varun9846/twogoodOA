@@ -98,7 +98,6 @@ export default ({ onCancel, onSubmit }) => {
   };
 
   const handleVlanSelectChange = (selectedOption) => {
-    console.log({selectedOption, selectedVlanList});
     if (selectedVlanList && selectedOption) {
         let exist = selectedVlanList.filter(r => r.value == selectedOption.value);
         if (!(exist && exist[0])) {
@@ -112,7 +111,6 @@ export default ({ onCancel, onSubmit }) => {
   };
 
   const handleVlanRemoveClick = (id) => {
-    console.log("Vlan to delete "+id, );
     if (selectedVlanList && selectedVlanList.length > 0) {
         let removedList = selectedVlanList.filter(r => r.value != id);
         if (removedList) {

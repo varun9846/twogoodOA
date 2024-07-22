@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import ResponseDTO from "@/app/api/_dto/api/response";
 import { UserCreateSchema, UserCreateType } from "@/app/core/models/schemas";
 // import logger from "@/app/core/logging/winston";
-import bcrypt from "bcrypt";
+var bcrypt = require('bcryptjs');
 import {connectMysql, db} from "@/app/db/prisma/mysql";
 import logIncomingRequests from "@/app/api/_dto/api/logIncomingRequests";
 

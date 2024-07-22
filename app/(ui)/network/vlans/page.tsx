@@ -75,13 +75,11 @@ export default function Page() {
   }
 
   const saveData = async (formData) => {
-    console.log({formData});
     setPageState(old => ({ 
       ...old, 
       isLoading: true 
     }))
     let data = await createVlan(formData);
-    console.log({data});
     if (data && data.id) {
       let newState = { 
         ...pageState,

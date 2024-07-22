@@ -22,16 +22,19 @@ export const {
     signOut
 } = NextAuth({
     callbacks: {
-        async session({ token, session }) {
-
-            if (session.user) {
-                session.user.role = token.role as Role;
+        async session({ token, session, user }) {
+            if (session.user && token.user) {
+                const user: any = token.user;
+                session.user.id = user.id;
+                session.user.role = user.role as Role;
             }
 
             return session;
         },
-        async jwt({token}) {
-            token.role = "admin";
+        async jwt({token, user}) {
+            if (user) {
+                token.user = user;
+            }
             return token;
         }
     },

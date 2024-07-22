@@ -73,7 +73,6 @@ export default function Page() {
             {
               label: 'Yes',
               onClick: async () => {
-                console.log("Clicked on yes");
                 await smsSend(formData);
               }
             },

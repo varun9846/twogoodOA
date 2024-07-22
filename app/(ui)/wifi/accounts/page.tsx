@@ -11,7 +11,7 @@ import { Accordion, AccordionDetails, AccordionSummary, Drawer } from "@mui/mate
 import Form from "./add/form";
 import { GridActionsCellItem, GridDeleteIcon, GridRenderCellParams, GridAlignment, GridExpandMoreIcon  } from "@mui/x-data-grid";
 import Readmore from "@/app/core/components/Readmore";
-import { createVlan, queryAll } from "../../_api/accounts";
+import { queryAll } from "../../_api/accounts";
 import Link from "next/link";
 import FilterForm from "./filterForm/filterForm";
 import moment from "moment";

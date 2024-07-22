@@ -10,9 +10,13 @@ import { queryAll } from "../../_api/sessions";
 import { Accordion, AccordionDetails, AccordionSummary, Paper } from "@mui/material";
 import FilterForm from "./filterForm/filterForm";
 import moment from "moment";
+import { useSession } from "next-auth/react";
+import ShowToast from "@/app/core/components/ToastProvider/ShowToast";
 
 export default function Page() {
-    
+  
+  const session = useSession();
+
   const [pageState, setPageState] = useState({
     isLoading: false,
     data: [],
@@ -39,28 +43,34 @@ export default function Page() {
   ]);
 
   const loadData = async (req = pageState) => {
-    setPageState(old => ({ 
-      ...old, 
-      isLoading: true 
-    }))
-    let data = await queryAll({
-      page: req.page,
-      pageSize: req.pageSize,
-      ...req.filter
-    });
-    if (data && data.list && data.total) {
+    console.log({pageState});
+    if ( (session && session.data && session.data.user && session.data.user.role == "admin") || ( req.filter.vlan && req.filter.vlan.length > 0 ) ) {
       setPageState(old => ({ 
         ...old, 
-        isLoading: false,
-        data: data.list,
-        total: data.total
-      }));
+        isLoading: true 
+      }))
+      let data = await queryAll({
+        ...req.filter,
+        page: req.page,
+        pageSize: req.pageSize,        
+      });
+      if (data && data.list && data.total) {
+        setPageState(old => ({ 
+          ...old, 
+          isLoading: false,
+          data: data.list,
+          total: data.total
+        }));
+      } else {
+        setPageState(old => ({ 
+          ...old, 
+          isLoading: false
+        }));
+      }
     } else {
-      setPageState(old => ({ 
-        ...old, 
-        isLoading: false
-      }));
+      ShowToast("info", "Select A Vlan From Filter.");
     }
+
   }
 
   const columns: GridColDef[] = [
@@ -233,6 +243,7 @@ export default function Page() {
             getRowId={(r) => r.sessionId}
             isPagination={true}
             onChange={e => {
+              console.log({pagination: e});
               setPageState(old => ({ 
                 ...old,
                 ...e
