@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 export default async function AuthorizedLayout() {
 
   const session = await auth();
-  const isAdmin = (session && session.data && session.data.user.role);
+  const isAdmin = (session && session.user.role == "admin");
 
   return (
     <>
