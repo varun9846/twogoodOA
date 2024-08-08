@@ -1,15 +1,69 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AccountCreateSchema, AccountCreateType } from "@/app/core/models/schemas";
 import { Paper, TextField, Typography } from "@mui/material";
 import { LoadingButton } from '@mui/lab';
 import { Icon } from "@iconify/react/dist/iconify.js";
+import Select from "@/app/core/components/Select";
+import { planQueryAllDB } from "@/app/(ui)/_api/plan";
+import { formatToOptions } from "@/app/core/utils/utils";
+import { useSession } from "next-auth/react";
 
 const Form = ({ onCancel, onSubmit }) => {
 
   const [isSubmitting, setIsSubmmitting] = useState(false);
+  const [selectPlanState, setSelectPlanState] = useState({
+    options: [],
+    isLoading: true,
+    selected: null
+  });
+  
+  const session = useSession();
+  const [userName, setUserName] = useState(null);
+
+  useEffect(() => {
+    if (session && session.data && session.data.user.name) {
+      setUserName(session.data.user.name);
+    }
+  }, [session]);
+
+  useEffect(() => {
+    loadPlans();
+  }, []);
+
+  //Plan
+  const loadPlans = async () => {
+    const req = {
+        "noPagination": true,
+        "noUserPlan": false,
+        "onlyUserPlans": true
+    }
+    let res = await planQueryAllDB(req);
+    if (res) {
+        const options = formatToOptions(res.list, { valueColumn: "planId", nameColumn: "planName", isIdWithNameLabel: true });
+        setSelectPlanState({
+            options: options,
+            isLoading: false,
+            selected: (options && options[0])
+        });
+    } else {
+        setSelectPlanState({
+            options: [],
+            isLoading: false,
+            selected: null
+        });
+    }
+  }
+  const handlePlanSelectChange = (selectedOption) => {
+    if (selectedOption) {
+        setSelectPlanState((prev) => ({
+          ...prev,
+          selected: selectedOption
+        }));
+    }
+  };
 
   const {
     register,
@@ -28,9 +82,22 @@ const Form = ({ onCancel, onSubmit }) => {
   });
 
   const submitData = async (d) => {
+    
+    const planName = (selectPlanState && selectPlanState.selected && selectPlanState.selected.planName) || null;
+    if (!planName || planName.length == 0)  return;
+
     setIsSubmmitting(true);
-    await onSubmit(d);
+    if (userName !== null && userName !== "" && userName.length > 0) {
+      await onSubmit({
+          ...d,
+          plan_name: planName,
+          creator: userName
+      });
+    } else {
+      alert("Authentication Failure, Try after Relogin. try CTRL+SHIFT+R.");
+    }
     setIsSubmmitting(false);
+
   }
 
   const proccess = async (data: AccountCreateType) => {    
@@ -62,6 +129,14 @@ const Form = ({ onCancel, onSubmit }) => {
                         {...register("password")}
                         error={!!errors.password}
                         helperText={errors.password?.message}
+                    />
+
+                    <Select
+                        value={selectPlanState.selected}
+                        onChange={handlePlanSelectChange}
+                        options={selectPlanState.options}
+                        isLoading={selectPlanState.isLoading}
+                        placeholder={"Plan"}
                     />
 
                     <TextField
@@ -113,7 +188,7 @@ const Form = ({ onCancel, onSubmit }) => {
                     <LoadingButton
                         type="submit"
                         loading={isSubmitting}
-                        disabled={isSubmitting}
+                        disabled={(isSubmitting || (!selectPlanState.selected) || (!userName))}
                         variant="contained"
                         size="small"
                         startIcon={<Icon icon="line-md:upload-loop" />}

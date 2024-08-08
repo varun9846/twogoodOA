@@ -27,8 +27,8 @@ import { auth } from "@/auth";
 
 export const metadata: Metadata = {
   title:
-    "Free WiFi Management & Reporting",
-  description: "Free WiFi Management & Reporting",
+    "PublicWiFi Management & Reporting",
+  description: "Public WiFi Management & Reporting",
 };
 
 export default async function AuthorizedLayout() {

@@ -17,6 +17,7 @@ export const UserCreateSchema = z.object({
     role: z.nativeEnum(Role).optional().default(Role.user),
     organization: z.string().min(1, "Organization name is must to identify"),
     vlans: z.array(z.string()).optional().default([]),
+    plans: z.array(z.string()).optional().default([]),
     image: z.string().optional()
 });
 
@@ -31,7 +32,11 @@ export const SearchSchema = z.object({
     onlyUserVlans: z.boolean().optional().default(false),
     noPagination: z.boolean().optional().default(false),
 
-    planName: z.string().optional()
+    planName: z.string().optional(),
+
+    noUserPlan: z.boolean().optional().default(true),
+    onlyUserPlans: z.boolean().optional().default(false),
+
 });
 
 export type SearchSchemaType = z.infer<typeof SearchSchema>;

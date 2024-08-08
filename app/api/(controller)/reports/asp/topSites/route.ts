@@ -14,7 +14,7 @@ export async function POST(
     const endDateFormatted = currentDate.endOf('day').format('YYYY-MM-DD HH:mm:ss');
     
     let params = {
-      startDate: "2024-05-01 00:00:00",
+      startDate: "2024-08-01 00:00:00",
       endDate: endDateFormatted
     };
 

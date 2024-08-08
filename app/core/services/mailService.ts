@@ -31,3 +31,34 @@ export async function sendMail(subject, toEmail, otpText) {
     });
   });
 }
+
+export async function sendMailWithAttachment(tmpOptions) {
+  var transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: process.env.NODEMAILER_EMAIL,
+      pass: process.env.NODEMAILER_PW,
+    },
+  });
+
+  var mailOptions = {
+    from: process.env.NODEMAILER_EMAIL,
+    ...tmpOptions
+  };
+
+  return new Promise((resolve, reject) => {
+    console.log('Attempting to send email...', mailOptions, {
+      user: process.env.NODEMAILER_EMAIL,
+      pass: process.env.NODEMAILER_PW,
+    });
+    transporter.sendMail(mailOptions, (error, info) => {
+        if (error) {
+            console.error('Error sending email:', error);
+            reject(error);
+        } else {
+            console.log('Email sent successfully:', info.response);
+            resolve(info);
+        }
+    });
+});
+}

@@ -7,7 +7,7 @@ import DataTable from "@/app/core/components/Tables/DataTable";
 import { GridColDef } from "@mui/x-data-grid/models/colDef/gridColDef"
 import { UserModel } from "@/app/core/models";
 import { useSession } from "next-auth/react";
-import { Accordion, AccordionDetails, AccordionSummary, Drawer } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, Drawer, Typography } from "@mui/material";
 import Form from "./add/form";
 import { GridActionsCellItem, GridDeleteIcon, GridRenderCellParams, GridAlignment, GridExpandMoreIcon  } from "@mui/x-data-grid";
 import Readmore from "@/app/core/components/Readmore";
@@ -15,6 +15,10 @@ import { queryAll } from "../../_api/accounts";
 import Link from "next/link";
 import FilterForm from "./filterForm/filterForm";
 import moment from "moment";
+import { planQueryAllDB } from '@/app/(ui)/_api/plan';
+import { formatToOptions } from "@/app/core/utils/utils";
+import Select from "@/app/core/components/Select";
+
 
 const ActionComp = () => {
   return (
@@ -33,11 +37,10 @@ const ActionComp = () => {
 export default function Page() {
   
   //const session = useSession();
-  
   const [pageState, setPageState] = useState({
     isLoading: false,
     data: [],
-    planName: "MOH_Unlimited",
+    planName: null,
     filter: {
       fromDate: moment(new Date()).format("yyyy-MM-DD")+" 00:00",
       toDate: moment(new Date()).format("yyyy-MM-DD")+" 23:59",
@@ -50,16 +53,30 @@ export default function Page() {
     }
   });
 
+  const [selectPlanState, setSelectPlanState] = useState({
+    options: [],
+    isLoading: true,
+    selected: null
+  });
   useEffect(() => {
-    loadData();
-  }, [pageState.filter]);
-
-  const loadData = async (req = pageState) => {
+    loadPlans();
+  }, []);
+  useEffect(() => {
+    if (selectPlanState.selected) {
+      loadData();
+    }
+  }, [pageState.filter, selectPlanState.selected]);
+  const loadData = async (req = pageState, selectedPlan = selectPlanState.selected) => {
+    let selectedPlanName = selectedPlan.planName;
+    if (!selectedPlanName || selectedPlanName.length == 0) return;
     setPageState(old => ({ 
       ...old, 
       isLoading: true 
     }))
-    let data = await queryAll(req);
+    let data = await queryAll({
+      ...req,
+      planName: selectedPlanName || "NoPlanSelected"
+    });
     if (data && data.list && data.total) {
       setPageState(old => ({ 
         ...old, 
@@ -69,11 +86,11 @@ export default function Page() {
     } else {
       setPageState(old => ({ 
         ...old, 
-        isLoading: false
+        isLoading: false,
+        data: []
       }));
     }
   }
-
   const columns: GridColDef[] = [
     {
         field: 'actions',
@@ -224,31 +241,38 @@ export default function Page() {
       }
     }
   ];
-  
-  const submitFilter = (d) => {
-    console.log(d);
 
-    let vlan = "";
-    if (d.selectedVlan && d.selectedVlan.vlan) {
-      vlan = d.selectedVlan.vlan;
+  //Plan
+  const loadPlans = async () => {
+    const req = {
+        "noPagination": true,
+        "noUserPlan": false,
+        "onlyUserPlans": true
     }
-
-    const filter = {
-      ...d.data,
-      fromDate: d.dateRange.startDate+" 00:00",
-      toDate: d.dateRange.endDate+" 23:59",
-      vlan
+    let res = await planQueryAllDB(req);
+    if (res) {
+        const options = formatToOptions(res.list, { valueColumn: "planId", nameColumn: "planName", isIdWithNameLabel: true });
+        setSelectPlanState({
+            options: options,
+            isLoading: false,
+            selected: (options && options[0])
+        });
+    } else {
+        setSelectPlanState({
+            options: [],
+            isLoading: false,
+            selected: null
+        });
     }
-
-    setPageState((prev) => {
-      return {
-        ...prev,
-        filter
-      }
-    });
-
   }
-
+  const handlePlanSelectChange = (selectedOption) => {
+    if (selectedOption) {
+        setSelectPlanState((prev) => ({
+          ...prev,
+          selected: selectedOption
+        }));
+    }
+  };
 
   return (
     <>
@@ -267,20 +291,19 @@ export default function Page() {
               </Link>
             </div>
           </div>
-          {/* <Accordion>
-            <AccordionSummary
-              expandIcon={<GridExpandMoreIcon />}
-              aria-controls="filter"
-              id="filter"
-            >
-              Filters
-            </AccordionSummary>
-            <AccordionDetails>
-              <FilterForm
-                onSubmit={submitFilter}
-              />
-            </AccordionDetails>
-          </Accordion> */}
+          <div className="flex flex-row items-center justify-end pb-3" >
+            <div className="flex-1" >
+                <h3 className="text-sm text-black dark:text-white "  >
+                  Plan Selector
+                </h3>
+                <Select
+                    value={selectPlanState.selected}
+                    onChange={handlePlanSelectChange}
+                    options={selectPlanState.options}
+                    isLoading={selectPlanState.isLoading}
+                />
+            </div>
+          </div>
         </div>
         <div className="px-2" >
           <DataTable

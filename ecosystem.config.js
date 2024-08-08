@@ -3,7 +3,7 @@ module.exports = {
     {
       name: 'WMP-DEV',
       script: 'npm',
-      args: 'run start -- -p 3005',
+      args: 'run start -- -p 3055',
       env: {
         NODE_ENV: 'development',
         PORT: 3005,

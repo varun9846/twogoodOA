@@ -23,6 +23,8 @@ node_modules
 .DS_Store
 *.pem
 .vscode/
+*.zip
+/.zip
 
 # debug
 npm-debug.log*

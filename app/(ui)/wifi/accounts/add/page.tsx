@@ -18,34 +18,58 @@ import { LoadingButton } from "@mui/lab";
 import ShowToast from "@/app/core/components/ToastProvider/ShowToast";
 import { useRouter } from 'next/navigation';
 import { confirmAlert } from "react-confirm-alert";
+import { planQueryAllDB } from "@/app/(ui)/_api/plan";
+import { formatToOptions } from "@/app/core/utils/utils";
 
 export default function Page() {
   
   const router = useRouter();
   
-  //const session = useSession();
   const [pageState, setPageState] = useState({
     isLoading: false,
   });
+
+  const session = useSession();
+  const [org, setOrg] = useState(null);
+
+  useEffect(() => {
+    console.log("Session: ", session);
+    if (session && session.data && session.data.user.organization) {
+      setOrg(session.data.user.organization);
+    }
+  }, [session]);
 
   const smsSend = async (formData) => {
     setPageState(old => ({ 
       ...old, 
       isLoading: true
     }));
-    const smsReq = {
-      "tar_num": "968"+formData.phone,
-      "tar_msg": `Welcome To MOH WiFi	User Id is ${formData.userid} Password is ${formData.password}`
-    };
-    const res = await sendsms(smsReq);
-    setPageState(old => ({ 
-      ...old, 
-      isLoading: false
-    }));
-    if (res) {
-
+    if (org && org.length > 0) {
+      const smsReq = {
+        "tar_num": "968"+formData.phone,
+        "tar_msg": `Welcome To ${org || ""} WiFi User Id is ${formData.userid} Password is ${formData.password}`
+      };
+      const res = await sendsms(smsReq);
+      setPageState(old => ({ 
+        ...old, 
+        isLoading: false
+      }));
+      if (res) {
+        confirmAlert({
+            message: 'SMS Sent, Click OK to go back.',
+            buttons: [
+              {
+                label: 'OK',
+                onClick: async () => {
+                  router.back();
+                }
+              }
+            ]
+        });
+      };
+    } else {
       confirmAlert({
-          message: 'SMS Sent, Click OK to go back.',
+          message: 'Failed to send SMS, No Organization name found.',
           buttons: [
             {
               label: 'OK',
@@ -55,8 +79,8 @@ export default function Page() {
             }
           ]
       });
-
-    };
+    }
+    
   }
 
   const saveData = async (formData) => {

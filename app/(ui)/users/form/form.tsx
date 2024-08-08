@@ -11,13 +11,20 @@ import DataTable from "@/app/core/components/Tables/DataTable";
 import { GridActionsCellItem, GridColDef, GridDeleteIcon } from "@mui/x-data-grid";
 import { confirmAlert } from 'react-confirm-alert';
 import { vlansQueryAll } from '@/app/(ui)/_api/vlans';
+import { planQueryAllDB } from '@/app/(ui)/_api/plan';
 import { formatToOptions } from "@/app/core/utils/utils";
 
 export default ({ onCancel, onSubmit }) => {
 
   const [selectedVlanList, setSelectedVlanList] = useState([]);
+  const [selectedPlanList, setSelectedPlanList] = useState([]);
   const [isSubmitting, setIsSubmmitting] = useState(false);
-  const [selectState, setSelectState] = useState({
+  const [selectVlanState, setSelectVlanState] = useState({
+    options: [],
+    isLoading: true
+  });
+
+  const [selectPlanState, setSelectPlanState] = useState({
     options: [],
     isLoading: true
   });
@@ -41,27 +48,8 @@ export default ({ onCancel, onSubmit }) => {
 
   useEffect(() => {
     loadVlans();
+    loadPlan();
   }, []);
-
-  const loadVlans = async () => {
-    const req = {
-        "noPagination": true,
-        "noUserVlan": true
-    }
-    let res = await vlansQueryAll(req);
-    if (res) {
-        const options = formatToOptions(res.list, { valueColumn: "vlan", nameColumn: "vlanName", isIdWithNameLabel: true });
-        setSelectState({
-            options,
-            isLoading: false
-        });
-    } else {
-        setSelectState({
-            options: [],
-            isLoading: false
-        });
-    }
-  }
 
   const submitData = async (d) => {
     setIsSubmmitting(true);
@@ -70,33 +58,71 @@ export default ({ onCancel, onSubmit }) => {
   }
 
   const proccess = async (data: UserCreateType) => {
-    if (((!selectedVlanList || selectedVlanList.length == 0) && data.role == "user")) {
-        confirmAlert({
-            message: 'Are you sure want to create user without assigning a Vlan?',
-            buttons: [
-              {
-                label: 'Yes',
-                onClick: async () => {
-                    submitData(data);
-                }
-              },
-              {
-                label: 'No'
-              }
-            ]
-        });
-    } else {
-        let vlans = [];
-        if (data.role == "user") {
-            vlans = selectedVlanList.map((v) => v.id);
+    
+    let vlans = [];
+    let plans = [];
+    if (data.role == "user") {
+
+        let isVlanCheckFailed = (!selectedVlanList || selectedVlanList.length == 0);
+        let isPlanCheckFailed = (!selectedPlanList || selectedPlanList.length == 0);
+
+        let msg = '';
+        if (isVlanCheckFailed) {
+            // Vlan Check
+            msg += ` Vlan`;
+        } 
+        if (isPlanCheckFailed) {
+            // Plan Check
+            if (msg.includes("Vlan")) {
+                msg += ` and`;
+            }
+            msg += ` Plan`;
         }
-        submitData({
-            ...data,
-            vlans
-        });
-    }
+
+        if (isPlanCheckFailed || isVlanCheckFailed) {
+            confirmAlert({
+                message: 'Please select at least one'+msg+".",
+                buttons: [
+                  {
+                    label: 'OK'
+                  }
+                ]
+            });
+            return;
+        }
+
+        vlans = selectedVlanList.map((v) => v.id);
+        plans = selectedPlanList.map((v) => v.id);
+
+    } 
+    submitData({
+        ...data,
+        vlans,
+        plans
+    });
+
   };
 
+  //VLAN
+  const loadVlans = async () => {
+    const req = {
+        "noPagination": true,
+        "noUserVlan": true
+    }
+    let res = await vlansQueryAll(req);
+    if (res) {
+        const options = formatToOptions(res.list, { valueColumn: "vlan", nameColumn: "vlanName", isIdWithNameLabel: true });
+        setSelectVlanState({
+            options,
+            isLoading: false
+        });
+    } else {
+        setSelectVlanState({
+            options: [],
+            isLoading: false
+        });
+    }
+}
   const handleVlanSelectChange = (selectedOption) => {
     if (selectedVlanList && selectedOption) {
         let exist = selectedVlanList.filter(r => r.value == selectedOption.value);
@@ -109,10 +135,10 @@ export default ({ onCancel, onSubmit }) => {
         }
     }
   };
-
   const handleVlanRemoveClick = (id) => {
+    console.log("removing id: "+id);
     if (selectedVlanList && selectedVlanList.length > 0) {
-        let removedList = selectedVlanList.filter(r => r.value != id);
+        let removedList = selectedVlanList.filter(r => r.id != id);
         if (removedList) {
             setSelectedVlanList(removedList);
         } else {
@@ -120,8 +146,7 @@ export default ({ onCancel, onSubmit }) => {
         }
     }
   }
-
-  const columns: GridColDef[] = [
+  const vlanColumns: GridColDef[] = [
         { 
             field: 'value', 
             headerName: 'Vlan',
@@ -151,6 +176,79 @@ export default ({ onCancel, onSubmit }) => {
         }
     ];
 
+  //Plan
+  const loadPlan = async () => {
+    const req = {
+        "noPagination": true,
+        "noUserPlan": true
+    }
+    let res = await planQueryAllDB(req);
+    if (res) {
+        const options = formatToOptions(res.list, { valueColumn: "planId", nameColumn: "planName", isIdWithNameLabel: true });
+        setSelectPlanState({
+            options: options,
+            isLoading: false
+        });
+    } else {
+        setSelectPlanState({
+            options: [],
+            isLoading: false
+        });
+    }
+}
+  const handlePlanSelectChange = (selectedOption) => {
+    if (selectedPlanList && selectedOption) {
+        let exist = selectedPlanList.filter(r => r.value == selectedOption.value);
+        if (!(exist && exist[0])) {
+            const newList = [
+                selectedOption,
+                ...selectedPlanList
+            ];
+            setSelectedPlanList(newList);
+        }
+    }
+  };
+  const handlePlanRemoveClick = (id) => {
+    console.log("removing id: "+id);
+    if (selectedPlanList && selectedPlanList.length > 0) {
+        let removedList = selectedPlanList.filter(r => r.id != id);
+        if (removedList) {
+            setSelectedPlanList(removedList);
+        } else {
+            setSelectedPlanList([]);
+        }
+    }
+  }
+  const planColumns: GridColDef[] = [
+        { 
+            field: 'value', 
+            headerName: 'Plan Id',
+            flex: 0.2
+        },
+        { 
+            field: 'planName', 
+            headerName: 'Plan Name',
+            flex: 0.65
+        },
+        {
+            field: 'actions',
+            type: 'actions',
+            headerName: '',
+            flex: 0.15,
+            cellClassName: 'actions',
+            getActions: ({ id }) => {        
+                return [
+                    <GridActionsCellItem
+                        icon={<GridDeleteIcon />}
+                        label="Delete"
+                        onClick={(e) => handlePlanRemoveClick(id)}
+                        color="inherit"
+                    />
+                ];
+            }
+        }
+    ];
+
   return (
         <form className="flex flex-1 flex-col justify-center" onSubmit={handleSubmit(proccess)}>
             <Paper className="p-2" >
@@ -158,7 +256,7 @@ export default ({ onCancel, onSubmit }) => {
                     Users Form
                 </Typography>
             </Paper>
-            <div className="flex flex-1 flex-col p-2" >
+            <div className="flex flex-1 flex-col p-2 md:w-[700px] sm:w-max" >
                 <div className="grid grid-cols-2 gap-3" >
                     <TextField
                         label="Name"
@@ -224,33 +322,64 @@ export default ({ onCancel, onSubmit }) => {
                     </FormControl>
                 </div>
                 {(watch && watch("role") == "user") && (
-                    <div className="flex flex-col flex-1 mt-3" >
-                        <div>
-                            <Typography fontSize={12} variant="subtitle2" >
-                                Select Vlans For User                        
-                            </Typography>
+                    <div className="flex flex-col flex-1 mt-3 sm:flex-row" >
+                        <div className="flex flex-col flex-1 mt-3" >
+                            <div>
+                                <Typography fontSize={12} variant="subtitle2" >
+                                    Select Vlans For User                        
+                                </Typography>
+                            </div>
+                            <div>
+                                <Select
+                                    value={""}
+                                    onChange={handleVlanSelectChange}
+                                    options={selectVlanState.options}
+                                    isLoading={selectVlanState.isLoading}
+                                    closeMenuOnSelect={false}
+                                />
+                            </div>
+                            <div>
+                                <DataTable 
+                                    columns={vlanColumns}
+                                    rows={selectedVlanList}
+                                    autoPageSize
+                                    slots={{
+                                        toolbar: null
+                                    }}
+                                    // disableColumnFilter
+                                    // disableColumnMenu
+                                    // disableColumnSorting
+                                />
+                            </div>
                         </div>
-                        <div>
-                            <Select
-                                value={""}
-                                onChange={handleVlanSelectChange}
-                                options={selectState.options}
-                                isLoading={selectState.isLoading}
-                                closeMenuOnSelect={false}
-                            />
-                        </div>
-                        <div>
-                            <DataTable 
-                                columns={columns}
-                                rows={selectedVlanList}
-                                autoPageSize
-                                slots={{
-                                    toolbar: null
-                                }}
-                                // disableColumnFilter
-                                // disableColumnMenu
-                                // disableColumnSorting
-                            />
+                        <div className="flex flex-col flex-1 mt-3" >
+                            <div>
+                                <Typography fontSize={12} variant="subtitle2" >
+                                    Select Plans For User                        
+                                </Typography>
+                            </div>
+                            <div>
+                                <Select
+                                    value={""}
+                                    onChange={handlePlanSelectChange}
+                                    options={selectPlanState.options}
+                                    isLoading={selectPlanState.isLoading}
+                                    closeMenuOnSelect={false}
+                                />
+                            </div>
+                            <div>
+                                <DataTable 
+                                    columns={planColumns}
+                                    rows={selectedPlanList}
+                                    autoPageSize
+                                    slots={{
+                                        toolbar: null
+                                    }}
+                                    // disableColumnFilter
+                                    // disableColumnMenu
+                                    // disableColumnSorting
+                                />
+                            </div>
                         </div>
                     </div>
                 )}

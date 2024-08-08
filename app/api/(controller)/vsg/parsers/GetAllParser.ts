@@ -1,6 +1,7 @@
 import parserType from "../Types/GetAllResponse";
 
 export default function parseResponse(response) {
+
     const lines = response.trim().split('\n');
     const parsedData = {} as parserType;
 
@@ -15,7 +16,11 @@ export default function parseResponse(response) {
         parsedData.count = parseInt(lines[4].split('= ')[1], 10);
     
         // Parse headers
-        parsedData.headers = lines[5].split('=  ')[1].split('|');
+        if (lines[5].split('=  ')[1] != null) {
+            parsedData.headers = lines[5].split('=  ')[1].split('|');
+        } else {
+            parsedData.headers = lines[5].split('= ')[1].split('|');
+        }
         
         // Parse records
         parsedData.records = [];

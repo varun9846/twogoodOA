@@ -17,7 +17,7 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
         const requestBody = UserCreateSchema.parse(await request.json());
         const { 
             name, email, password, role,
-            organization, vlans
+            organization, vlans, plans
         } = requestBody;
 
             // create password hash
@@ -47,12 +47,39 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
             }
         }
 
+        if (plans && plans.length > 0) {
+            // Check if any of the Plans are already associated with a user
+            const existingPlanAssociations = await db.plan.findMany({
+                where: {
+                    id: {
+                        in: plans
+                    },
+                    userId: {
+                        not: null
+                    }
+                }
+            });
+
+            if (existingPlanAssociations.length > 0) {
+                throw new Error("One or more Plans are already associated with another user");
+            }
+        }
+
         let vlansConnect = {};
 
         if (vlans && vlans.length > 0) {
             vlansConnect = {
                 vlans: {
                 connect: vlans.map(id => ({ id }))
+            }}
+        }
+
+        let plansConnect = {};
+
+        if (plans && plans.length > 0) {
+            plansConnect = {
+                plans: {
+                connect: plans.map(id => ({ id }))
             }}
         }
 
@@ -63,7 +90,8 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
                 password: hashedPassword,
                 role: role,
                 organization: organization || '',
-                ...vlansConnect
+                ...vlansConnect,
+                ...plansConnect
             }
         });
 

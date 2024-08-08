@@ -368,7 +368,21 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                     >
                                       <>
                                       <Icon icon="mdi:router-network-wireless" width={15} />
-                                        Vlans Management
+                                        Vlan Management
+                                      </>
+                                    </Link>
+                                  </li>
+                                  <li>
+                                    <Link
+                                      href="/network/plan"
+                                      className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                                        pathname == "/network/plan" && "bg-graydark dark:bg-meta-4"
+                                      }`}
+                                      
+                                    >
+                                      <>
+                                      <Icon icon="fluent-mdl2:diet-plan-notebook" width={15} />
+                                        Plan Management
                                       </>
                                     </Link>
                                   </li>

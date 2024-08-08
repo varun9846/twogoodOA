@@ -48,27 +48,31 @@ const columns: GridColDef[] = [
     width: 150 
   },
   { 
-    field: 'valnsCount', 
-    headerName: 'Vlans', 
-    width: 50,
-    renderCell: (params: GridRenderCellParams) => {
-      let noOfVlans = 0;
-      if (params && params.row && params.row.vlans && params.row.vlans.length > 0) {
-        noOfVlans = params.row.vlans.length;
-      }
-      return <b> {noOfVlans || 0} </b>
-    },
-  },
-  { 
     field: 'valns', 
     headerName: 'Vlans', 
     width: 300,
     renderCell: (params: GridRenderCellParams) => {
       let vlans = "";
+      let noOfVlans = 0;
       if (params && params.row && params.row.vlans && params.row.vlans.length > 0) {
         vlans = params.row.vlans.map(v => (v.vlan +" "+(v.vlanName || ""))).join(", ");
+        noOfVlans = params.row.vlans.length;
       }
-      return <Readmore id="vlan" text={vlans || ""} amountOfWords={5} />
+      return <Readmore id="vlans" text={((noOfVlans && ` (#${noOfVlans}) `) || "") + (vlans || "")} amountOfWords={5} />
+    },
+  },
+  { 
+    field: 'plans', 
+    headerName: 'Plans', 
+    width: 300,
+    renderCell: (params: GridRenderCellParams) => {
+      let plans = "";
+      let noOfPlans = 0;
+      if (params && params.row && params.row.plans && params.row.plans.length > 0) {
+        plans = params.row.plans.map(v => (v.planId +" "+(v.planName || ""))).join(", ");
+        noOfPlans = params.row.plans.length;
+      }
+      return <Readmore id="plans" text={((noOfPlans && ` (#${noOfPlans}) `) || "") + (plans || "")} amountOfWords={5} />
     },
   }
 ];

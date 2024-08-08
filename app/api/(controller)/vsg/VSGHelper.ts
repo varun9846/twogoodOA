@@ -18,7 +18,7 @@ const getVSGConfig = () => {
     return VSGList.OmantelSite1;
 }
 
-export async function callVSG(api, reqData) {      
+export async function callVSG(api, reqData: any = {}) {      
     try {
 
       if (api == ListOfAPI.account_get_all && (!reqData || !reqData.plan_name || reqData.plan_name == "" || reqData.plan_name.length == 0)) {

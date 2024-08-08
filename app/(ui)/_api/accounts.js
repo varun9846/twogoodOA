@@ -28,12 +28,12 @@ export const createAccount = async (reqData) => {
 
         phone: "+968"+reqData.phone,
         description: reqData.description || "",
-        password: reqData.password,
+        password: reqData.password
 
     };
 
     let modifiedReq = {
-        creator: "TestMOH",
+        creator: "NoCreator",
         type: "userid",
         userid: "",
         password: "",
@@ -41,7 +41,7 @@ export const createAccount = async (reqData) => {
         enabled: "yes",
         sharing_max: "1",
         add_transaction: "no",
-        plan_name: "MOH_Unlimited",
+        plan_name: "NoPlanSelected",
 
         ...reqData,
         description: JSON.stringify(jDesc),
