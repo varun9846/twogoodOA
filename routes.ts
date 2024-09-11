@@ -4,7 +4,8 @@
  * @type {string[]}
  */
 export const publicRoutes = [
-    "/api/initialize"
+    "/api/initialize",
+    "/api/asp/sessions/sync"
 ];
 
 /**

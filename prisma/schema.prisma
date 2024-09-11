@@ -74,31 +74,27 @@ model Plan {
 }
 
 model Session {
-  id                        String      @id @default(cuid())
-  siteToken                 String?
-  sessionId                 String?
-  localId                   String?
-  mobileNo                  String?
-  source                    String?
-  nasIpAddress              String?
-  vlan                      String?
-  vlanName                  String?
-  duration                  Int?
-  download                  String?
-  upload                    String?
-  macAddress                String?
-  ipAddress                 String?
-  userAgent                 String?
-  device                    String?
-  browser                   String?
-  os                        String?
-  terminateCause            String?
-  sessionUpdatedDatetime    Int?
-  sessionStartDatetime      Int?
-  sessionStartDatetimeLocal String?
-  sessionStopDatetime       Int?
-  createdAt                 DateTime @default(now())
-  // updatedAt DateTime @updatedAt
+  id                 String      @id @default(cuid())
+  siteToken            String
+  sessionId            String   @unique
+  localId              String?
+  source               String?
+  nasIpAddress         String?
+  vlan                 String?
+  duration             Int?
+  download             String?
+  upload               String?
+  macAddress           String?
+  ipAddress            String?
+  userAgent            String?
+  device               String?
+  browser              String?
+  os                   String?
+  terminateCause       String?
+  sessionUpdatedDatetime DateTime
+  sessionStartDatetime DateTime
+  sessionStartDatetimeLocal DateTime
+  sessionStopDatetime  DateTime
 }
 
 model Passport {
