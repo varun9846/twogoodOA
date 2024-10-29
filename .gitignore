@@ -9,6 +9,14 @@ node_modules
 /.pnp
 .pnp.js
 
+/ScriptsForWMP/.idea
+/ScriptsForWMP/venv
+./ScriptsForWMP/.idea
+./ScriptsForWMP/venv
+ScriptsForWMP/.idea
+ScriptsForWMP/venv
+
+
 # testing
 /coverage
 

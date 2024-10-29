@@ -1141,6 +1141,8 @@ export async function getCountryWiseCountOfOutbox({formattedStartTime, formatted
         ORDER BY count_msgs;
     `;  
 
+    console.log(query);
+
     return await runQuery(query);
 }
 
@@ -1180,6 +1182,8 @@ export async function getCountryWiseCountOfUnsent({formattedStartTime, formatted
         ORDER BY count_msgs;
     `;  
     
+    console.log(query);
+
     return await runQuery(query);
 }
 

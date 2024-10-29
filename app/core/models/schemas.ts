@@ -64,7 +64,7 @@ export const SessionSearchSchema = z.object({
     fromDate: z.string().min(1).optional(),
     toDate: z.string().min(1).optional(),
 
-    vlan: z.string().optional(),
+    vlan: z.any(),
     source: z.string().optional(),
     os: z.string().optional(),
     macAddress: z.string().optional(),
