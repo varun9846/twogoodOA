@@ -27,14 +27,14 @@ import { auth } from "@/auth";
 
 export const metadata: Metadata = {
   title:
-    "PublicWiFi Management & Reporting",
-  description: "Public WiFi Management & Reporting",
+    "WiFi Management & Reporting",
+  description: "WiFi Management & Reporting Portal",
 };
 
 export default async function AuthorizedLayout() {
 
   const session = await auth();
-  const isAdmin = (session && session.user.role == "admin");
+  const isAdmin = (session && session.user && session.user.role == "admin");
 
   return (
     <>

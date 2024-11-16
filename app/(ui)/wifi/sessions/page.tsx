@@ -1,216 +1,12 @@
 "use client";
-import React, { useEffect, useState } from "react";
+// @ts-nocheck
 import DefaultLayout from "@/app/core/components/Layouts/DefaultLayout";
+import CardMenue from "@/app/core/components/CardMenu";
+import { Icon } from '@iconify/react';
 import Breadcrumb from "@/app/core/components/Breadcrumbs/Breadcrumb";
-import DataTable from "@/app/core/components/Tables/DataTable";
-import { GridColDef } from "@mui/x-data-grid/models/colDef/gridColDef"
-import { GridExpandMoreIcon, GridRenderCellParams  } from "@mui/x-data-grid";
-import Readmore from "@/app/core/components/Readmore";
-import { queryAll } from "../../_api/sessions";
-import { Accordion, AccordionDetails, AccordionSummary, Paper } from "@mui/material";
-import FilterForm from "./filterForm/filterForm";
-import moment from "moment";
-import { useSession } from "next-auth/react";
-import ShowToast from "@/app/core/components/ToastProvider/ShowToast";
 
-export default function Page() {
-  
-  const session = useSession();
 
-  const [pageState, setPageState] = useState({
-    isLoading: false,
-    data: [],
-    page: 0,
-    pageSize: 10,
-    total: 0,
-
-    filter: {
-      fromDate: moment(new Date()).format("yyyy-MM-DD")+" 00:00",
-      toDate: moment(new Date()).format("yyyy-MM-DD")+" 23:59",
-      ipAddress: "",
-      macAddress: "",
-      os: "",
-      source: "",
-      vlan: "",
-      localId: ""  
-    }
-  });
-
-  useEffect(() => {
-    loadData();
-  }, [
-    pageState.page, pageState.pageSize, pageState.filter
-  ]);
-
-  const loadData = async (req = pageState) => {
-    console.log({pageState});
-    if ( (session && session.data && session.data.user && session.data.user.role == "admin") || ( req.filter.vlan && req.filter.vlan.length > 0 ) ) {
-      setPageState(old => ({ 
-        ...old, 
-        isLoading: true 
-      }))
-      let data = await queryAll({
-        ...req.filter,
-        page: req.page,
-        pageSize: req.pageSize,        
-      });
-      if (data && data.list && data.total) {
-        setPageState(old => ({ 
-          ...old, 
-          isLoading: false,
-          data: data.list,
-          total: data.total
-        }));
-      } else {
-        setPageState(old => ({ 
-          ...old, 
-          isLoading: false
-        }));
-      }
-    } else {
-      ShowToast("info", "Select A Vlan From Filter.");
-    }
-
-  }
-
-  const columns: GridColDef[] = [
-    { 
-      field: 'Sr', 
-      headerName: '#', 
-      width: 60,
-      renderCell: (params: GridRenderCellParams) => {
-        return ((params.api.getAllRowIds().indexOf(params.id)+1) + (params.api.state.pagination.paginationModel.page*params.api.state.pagination.paginationModel.pageSize))
-      }
-    },
-    { 
-      field: 'localId', 
-      headerName: 'User Id', 
-      width: 200
-    },
-    { 
-      field: 'source', 
-      headerName: 'Source', 
-      width: 70,
-      renderCell: (params: GridRenderCellParams) => {
-        return <Readmore id="source" text={params.row.source || ""} amountOfWords={1} />
-      }
-    },
-    { 
-      field: 'vlan', 
-      headerName: 'Vlan', 
-      width: 80
-    },
-    { 
-      field: 'ipAddress', 
-      headerName: 'IP', 
-      width: 120
-    },
-    { 
-      field: 'nasIpAddress', 
-      headerName: 'NAS IP', 
-      width: 120
-    },
-    { 
-      field: 'macAddress', 
-      headerName: 'MAC', 
-      width: 160
-    },
-    { 
-      field: 'duration', 
-      headerName: 'Duration', 
-      width: 100
-    },
-    { 
-      field: 'download', 
-      headerName: 'Download', 
-      width: 100
-    },
-    { 
-      field: 'upload', 
-      headerName: 'Upload', 
-      width: 100
-    },
-    { 
-      field: 'terminateCause', 
-      headerName: 'Terminate Cause', 
-      width: 100
-    },
-    { 
-      field: 'device', 
-      headerName: 'Device', 
-      width: 100
-    },
-    { 
-      field: 'os', 
-      headerName: 'OS', 
-      width: 100
-    },
-    { 
-      field: 'browser', 
-      headerName: 'Browser', 
-      width: 100
-    },
-    { 
-      field: 'siteToken', 
-      headerName: 'Site Token', 
-      width: 150
-    },
-    { 
-      field: 'sessionId',
-      headerName: 'Session ID',
-      width: 100
-    },
-    { 
-      field: 'userAgent', 
-      headerName: 'User Agent', 
-      width: 100
-    },
-    { 
-      field: 'sessionStartDatetime', 
-      headerName: 'Start Date', 
-      width: 155,
-      renderCell: (params: GridRenderCellParams) => {
-        let date = params.row.sessionStartDatetime.timestamp;
-        if (date) {
-          date = moment(date).format("YYYY-MM-DD HH:mm:SS");
-        }
-        return <Readmore id="sessionStartDatetime" text={date || ""} amountOfWords={2} />
-      }
-    },
-    { 
-      field: 'sessionStopDatetime', 
-      headerName: 'Start Date', 
-      width: 155,
-      renderCell: (params: GridRenderCellParams) => {
-        const date = params.row.sessionStopDatetime.timestamp;
-        return <Readmore id="sessionStopDatetime" text={date || ""} amountOfWords={2} />
-      }
-    },
-  ];
-
-  const submitFilter = (d) => {
-    console.log(d);
-
-    let vlan = "";
-    if (d.selectedVlan && d.selectedVlan.vlan) {
-      vlan = d.selectedVlan.vlan;
-    }
-
-    const filter = {
-      ...d.data,
-      fromDate: d.dateRange.startDate+" 00:00",
-      toDate: d.dateRange.endDate+" 23:59",
-      vlan
-    }
-
-    setPageState((prev) => {
-      return {
-        ...prev,
-        filter
-      }
-    });
-
-  }
+export default function Sessions() {
 
   return (
     <>
@@ -219,41 +15,28 @@ export default function Page() {
           <Breadcrumb />
           <div className="flex flex-row items-center justify-between pb-3" >
             <div>
-              <h1 className="text-title-lg font-bold" > Sessions Management </h1>
+              <h1 className="text-title-lg font-bold" > Session Management </h1>
             </div>
           </div>
-          <Accordion>
-            <AccordionSummary
-              expandIcon={<GridExpandMoreIcon />}
-              aria-controls="filter"
-              id="filter"
-            >
-              Filters
-            </AccordionSummary>
-            <AccordionDetails>
-              <FilterForm
-                onSubmit={submitFilter}
-              />
-            </AccordionDetails>
-          </Accordion>
-        </div>
-        <div className="px-2" >
-          <DataTable
-            columns={columns}
-            getRowId={(r) => r.sessionId}
-            isPagination={true}
-            onChange={e => {
-              console.log({pagination: e});
-              setPageState(old => ({ 
-                ...old,
-                ...e
-              }))
-            }}
-            slots={{
-              toolbar: null
-            }}
-            {...pageState}
-          />
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2 mt-10">
+            <div className="flex flex-col gap-2" >
+              <CardMenue 
+                title="Session Monitoring"
+                description="Active, Connected Sessions, Logout Users"
+                href="/wifi/sessions/active"
+              >
+                <Icon icon="iconoir:timer-solid" width={30} className="text-yellow-300 dark:text-yellow-200" />
+              </CardMenue>
+              <CardMenue 
+                title="Session History"
+                description="logs, Inactive, older Sessions"
+                href="/wifi/sessions/history"
+              >
+                <Icon icon="iconoir:internet" width={30} className="text-red dark:text-rose-300" />
+              </CardMenue>
+              
+            </div>
+          </div>
         </div>
       </DefaultLayout>
     </>

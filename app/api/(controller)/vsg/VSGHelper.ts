@@ -30,8 +30,12 @@ export async function callVSG(api, reqData: any = {}) {
       const name = vsgConfig.name;
       const baseUrl = vsgConfig.url;
       const password = vsgConfig.password;
-
-      let params = keyValueToUrlParams(reqData);
+      
+      // Use a one-liner with built-in methods
+      const filteredRequestData = Object.fromEntries(
+        Object.entries(reqData).filter(([_, value]) => value != null && value !== '')
+      );
+      let params = keyValueToUrlParams(filteredRequestData);
 
       //https://212.72.29.66/api/?op=account_get_all&api_password=admin
       let url = baseUrl+"/api/?op="+api+"&api_password="+password;

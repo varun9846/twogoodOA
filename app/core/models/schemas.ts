@@ -27,7 +27,7 @@ export const SearchSchema = z.object({
     page: z.number().min(0).optional().default(1),
     pageSize: z.number().min(1).optional().default(10),
     keyword: z.string().min(0).optional().default(""),
-    id: z.string().optional(),
+    id: z.string().min(1).optional(),
     noUserVlan: z.boolean().optional().default(true),
     onlyUserVlans: z.boolean().optional().default(false),
     noPagination: z.boolean().optional().default(false),
@@ -40,6 +40,23 @@ export const SearchSchema = z.object({
 });
 
 export type SearchSchemaType = z.infer<typeof SearchSchema>;
+
+export const ActiveSessionSearchSchema = z.object({
+    userId: z.string().optional(),
+    vlan: z.string().optional(),  // Assuming VLAN is a string that can be empty
+    client_mac: z.string()
+      .optional()
+      .refine(val => val === '' || val == null || /^([0-9A-Fa-f]{2}[:]){5}([0-9A-Fa-f]{2})$/.test(val), {
+        message: "Invalid MAC address format",
+      }),
+    client_ip: z.string()
+      .optional()
+      .refine(val => val === '' || val == null || /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(val), {
+        message: "Invalid IP address format",
+      }),
+  });
+
+export type ActiveSessionSearchSchemaType = z.infer<typeof ActiveSessionSearchSchema>;
 
 export const VlanCreateSchema = z.object({
     id: z.string().min(1).optional(),
