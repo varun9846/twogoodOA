@@ -1,3 +1,4 @@
+import ShowToast from '@/app/core/components/ToastProvider/ShowToast';
 import request from './request';
 
 export const queryAll = async (reqData) => {
@@ -25,6 +26,28 @@ export const queryActive = async (reqData) => {
         method: "post",
         data: { 
             ...reqData,
+            data: null
+        }
+    });
+
+    if (res && res.data) {
+        return res.data;
+    }
+    return null;
+    
+}
+
+export const logoutSession = async (mac) => {
+
+    if (!mac) {
+        ShowToast("warning", "MAC is missing");
+    }
+
+    let res = await request({
+        url: '/api/vsg/session/logout',
+        method: "post",
+        data: { 
+            client_mac: mac,
             data: null
         }
     });

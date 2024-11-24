@@ -22,6 +22,6 @@
       "@/*": ["./*"]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "app/(ui)/wifi/sessions/history/filterForm/filterForm.jsx"],
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "app/(ui)/wifi/sessions/history/filterForm/filterForm.jsx", "app/(ui)/wifi/accounts/accountParser.js"],
   "exclude": ["node_modules"]
 }

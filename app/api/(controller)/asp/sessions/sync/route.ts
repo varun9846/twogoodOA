@@ -54,8 +54,6 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
 
       let data = await getSessions(params, "all");
 
-      console.log("Res:", data);
-
       if (data && data.result === "ok") {
 
         if (data.count != '0') {

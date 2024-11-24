@@ -5,33 +5,14 @@ import Breadcrumb from "@/app/core/components/Breadcrumbs/Breadcrumb";
 import { Icon } from '@iconify/react';
 import DataTable from "@/app/core/components/Tables/DataTable";
 import { GridColDef } from "@mui/x-data-grid/models/colDef/gridColDef"
-import { UserModel } from "@/app/core/models";
-import { useSession } from "next-auth/react";
-import { Accordion, AccordionDetails, AccordionSummary, Drawer, Typography } from "@mui/material";
-import Form from "./add/form";
 import { GridActionsCellItem, GridDeleteIcon, GridRenderCellParams, GridAlignment, GridExpandMoreIcon  } from "@mui/x-data-grid";
 import Readmore from "@/app/core/components/Readmore";
 import { queryAll } from "../../_api/accounts";
 import Link from "next/link";
-import FilterForm from "./filterForm/filterForm";
 import moment from "moment";
 import { planQueryAllDB } from '@/app/(ui)/_api/plan';
 import { formatToOptions } from "@/app/core/utils/utils";
 import Select from "@/app/core/components/Select";
-
-
-const ActionComp = () => {
-  return (
-    <div className="flex flex-1 flex-row justify-center items-center h-full" >
-      <div>
-        <Icon icon="ic:baseline-edit-note" width={20} className="text-graydark hover:text-orange-500 dark:text-white cursor-pointer" />
-      </div>
-      <div>
-        <Icon icon="ic:baseline-delete" width={20} className="text-graydark hover:text-orange-500 cursor-pointer" />
-      </div>
-    </div>
-  )
-}
 
 
 export default function Page() {
@@ -58,14 +39,17 @@ export default function Page() {
     isLoading: true,
     selected: null
   });
+  
   useEffect(() => {
     loadPlans();
   }, []);
+  
   useEffect(() => {
     if (selectPlanState.selected) {
       loadData();
     }
   }, [pageState.filter, selectPlanState.selected]);
+  
   const loadData = async (req = pageState, selectedPlan = selectPlanState.selected) => {
     let selectedPlanName = selectedPlan.planName;
     if (!selectedPlanName || selectedPlanName.length == 0) return;
@@ -91,32 +75,43 @@ export default function Page() {
       }));
     }
   }
+  
   const columns: GridColDef[] = [
     {
         field: 'actions',
         type: 'actions',
-        width: 100,
+        width: 80,
         align: "right",
         getActions: (params) => {        
             return [
+
+              <Link
+                href={`/wifi/accounts/show?userId=${params.row.userid}&code=${params.row.code}`}
+              >
                 <GridActionsCellItem
-                    icon={<Icon icon="ic:baseline-delete" width={20} />}
-                    label="Delete"
-                    onClick={(e) => {}}
-                    showInMenu
-                />,
-                <GridActionsCellItem
-                    icon={<Icon icon="ic:baseline-edit-note" width={20} />}
-                    label="Edit"
-                    onClick={(e) => { 
-                      setPageState((old) => ({
-                        ...old,
-                        isForm: true,
-                        editRow: params.row
-                      }));
-                    }}
-                    showInMenu
+                    icon={<Icon icon="mdi:show" width={20} />}
+                    label="View"
                 />
+              </Link>
+
+                // <GridActionsCellItem
+                //     icon={<Icon icon="ic:baseline-delete" width={20} />}
+                //     label="Delete"
+                //     onClick={(e) => {}}
+                //     showInMenu
+                // />,
+                // <GridActionsCellItem
+                //     icon={<Icon icon="ic:baseline-edit-note" width={20} />}
+                //     label="Edit"
+                //     onClick={(e) => { 
+                //       setPageState((old) => ({
+                //         ...old,
+                //         isForm: true,
+                //         editRow: params.row
+                //       }));
+                //     }}
+                //     showInMenu
+                // />
             ];
         }
     },
@@ -265,6 +260,7 @@ export default function Page() {
         });
     }
   }
+
   const handlePlanSelectChange = (selectedOption) => {
     if (selectedOption) {
         setSelectPlanState((prev) => ({

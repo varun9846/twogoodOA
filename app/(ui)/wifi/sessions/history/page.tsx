@@ -43,7 +43,6 @@ export default function Page() {
   ]);
 
   const loadData = async (req = pageState) => {
-    console.log({pageState});
     if ( (session && session.data && session.data.user && session.data.user.role == "admin") || ( req.filter.vlan && req.filter.vlan.length > 0 ) ) {
       setPageState(old => ({ 
         ...old, 
@@ -189,7 +188,6 @@ export default function Page() {
   ];
 
   const submitFilter = (d) => {
-    console.log(d);
 
     let vlan = "";
     if (d.selectedVlan && d.selectedVlan.vlan) {
@@ -243,7 +241,6 @@ export default function Page() {
             getRowId={(r) => r.sessionId}
             isPagination={true}
             onChange={e => {
-              console.log({pagination: e});
               setPageState(old => ({ 
                 ...old,
                 ...e

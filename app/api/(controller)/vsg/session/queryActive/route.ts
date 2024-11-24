@@ -29,8 +29,6 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
         );
 
         if (res) {
-            console.log("------------------------------------------------------------------");
-            console.log(res);
             const parsedRes: GetAllResponse  = parser(res);
 
             response.setData({

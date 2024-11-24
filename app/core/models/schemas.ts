@@ -27,7 +27,8 @@ export const SearchSchema = z.object({
     page: z.number().min(0).optional().default(1),
     pageSize: z.number().min(1).optional().default(10),
     keyword: z.string().min(0).optional().default(""),
-    id: z.string().min(1).optional(),
+    id: z.any().optional(),
+    code: z.any().optional(),
     noUserVlan: z.boolean().optional().default(true),
     onlyUserVlans: z.boolean().optional().default(false),
     noPagination: z.boolean().optional().default(false),
@@ -95,7 +96,7 @@ export type SessionSearchType = z.infer<typeof SessionSearchSchema>;
 export const AccountCreateSchema = z.object({
     userid: z.string().min(1).max(30),
     password: z.string().min(1).max(30),
-    description: z.string().min(0).max(150).optional(),
+    description: z.string().min(0).optional(),
     sharing_max: z.string().min(1).max(30),
     phone: z.string().min(8).max(8),
 
@@ -113,3 +114,18 @@ export const SMSSchema = z.object({
     tar_msg: z.string()
 });
 export type SMSSchemaType = z.infer<typeof SMSSchema>;
+
+export const AccountPasswordChangeSchema = z.object({
+    userid: z.any().optional(),
+    code: z.any().optional(),
+    password: z.string().min(1).max(30),
+    description: z.any().optional(),
+    phone: z.any().optional(),
+    creator: z.any().optional()
+});
+export type AccountPasswordChangeType = z.infer<typeof AccountPasswordChangeSchema>;
+
+export const AccountDeleteSchema = z.object({
+    userid: z.any().optional()
+});
+export type AccountDeleteSchemaType = z.infer<typeof AccountDeleteSchema>;

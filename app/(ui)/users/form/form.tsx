@@ -136,7 +136,6 @@ export default ({ onCancel, onSubmit }) => {
     }
   };
   const handleVlanRemoveClick = (id) => {
-    console.log("removing id: "+id);
     if (selectedVlanList && selectedVlanList.length > 0) {
         let removedList = selectedVlanList.filter(r => r.id != id);
         if (removedList) {
@@ -209,7 +208,6 @@ export default ({ onCancel, onSubmit }) => {
     }
   };
   const handlePlanRemoveClick = (id) => {
-    console.log("removing id: "+id);
     if (selectedPlanList && selectedPlanList.length > 0) {
         let removedList = selectedPlanList.filter(r => r.id != id);
         if (removedList) {

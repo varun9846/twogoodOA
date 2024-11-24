@@ -20,8 +20,7 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
             tar_msg
         } = requestBody;
 
-        const res = await sendSMS(tar_num, tar_msg);
-
+        const res = await sendSMS(tar_num.replace("+", ""), tar_msg);
         if (res && res.data) {
             response.setData(res.data);
         } else {
