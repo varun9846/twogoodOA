@@ -29,6 +29,7 @@ export const apiAuthPrefix = "/api/auth";
 
 // For Production
 //export const DEFAULT_LOGIN_REDIRECT = "https://212.72.29.67:85/login";
+//export const DEFAULT_LOGIN_REDIRECT = "https://212.72.29.75:3222/login";
 
 // For Dev
 export const DEFAULT_LOGIN_REDIRECT = "http://localhost:3000/login";

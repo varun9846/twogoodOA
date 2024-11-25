@@ -38,7 +38,7 @@ export async function POST(
         let fileName = `SMS_DAILY_REPORT_${fileNameDate}_@.pdf`;
 
         // const pdfPath = "//data//appReports//"; // Prod
-        let pdfPath = "C:\\Users\\ASUS\\Desktop\\testReport\\"; //Dev
+        let pdfPath = "D:\\Projects\\Omantel Reports\\Generated"; //Dev
 
         try {
 
