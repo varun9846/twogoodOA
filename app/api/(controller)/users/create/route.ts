@@ -29,41 +29,41 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
             throw new StopError("User Already Exists.");
         }
 
-        if (vlans && vlans.length > 0) {
-            // Check if any of the VLANs are already associated with a user
-            const existingVlanAssociations = await db.vlan.findMany({
-                where: {
-                    id: {
-                        in: vlans
-                    },
-                    userId: {
-                        not: null
-                    }
-                }
-            });
+        // if (vlans && vlans.length > 0) {
+        //     // Check if any of the VLANs are already associated with a user
+        //     const existingVlanAssociations = await db.vlan.findMany({
+        //         where: {
+        //             id: {
+        //                 in: vlans
+        //             },
+        //             userId: {
+        //                 not: null
+        //             }
+        //         }
+        //     });
 
-            if (existingVlanAssociations.length > 0) {
-                throw new Error("One or more VLANs are already associated with another user");
-            }
-        }
+        //     if (existingVlanAssociations.length > 0) {
+        //         throw new Error("One or more VLANs are already associated with another user");
+        //     }
+        // }
 
-        if (plans && plans.length > 0) {
-            // Check if any of the Plans are already associated with a user
-            const existingPlanAssociations = await db.plan.findMany({
-                where: {
-                    id: {
-                        in: plans
-                    },
-                    userId: {
-                        not: null
-                    }
-                }
-            });
+        // if (plans && plans.length > 0) {
+        //     // Check if any of the Plans are already associated with a user
+        //     const existingPlanAssociations = await db.plan.findMany({
+        //         where: {
+        //             id: {
+        //                 in: plans
+        //             },
+        //             userId: {
+        //                 not: null
+        //             }
+        //         }
+        //     });
 
-            if (existingPlanAssociations.length > 0) {
-                throw new Error("One or more Plans are already associated with another user");
-            }
-        }
+        //     if (existingPlanAssociations.length > 0) {
+        //         throw new Error("One or more Plans are already associated with another user");
+        //     }
+        // }
 
         let vlansConnect = {};
 

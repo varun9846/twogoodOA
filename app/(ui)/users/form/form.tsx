@@ -107,7 +107,7 @@ export default ({ onCancel, onSubmit }) => {
   const loadVlans = async () => {
     const req = {
         "noPagination": true,
-        "noUserVlan": true
+        "noUserVlan": false
     }
     let res = await vlansQueryAll(req);
     if (res) {
@@ -179,7 +179,7 @@ export default ({ onCancel, onSubmit }) => {
   const loadPlan = async () => {
     const req = {
         "noPagination": true,
-        "noUserPlan": true
+        "noUserPlan": false
     }
     let res = await planQueryAllDB(req);
     if (res) {
