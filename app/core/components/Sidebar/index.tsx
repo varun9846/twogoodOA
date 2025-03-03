@@ -201,6 +201,25 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                     </li>
                   )
                 }
+
+                {
+                  isAdmin && (
+                    <li>
+                      <Link
+                        href="/authsrv"
+                        className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                          pathname == "/authsrv" && "bg-graydark dark:bg-meta-4"
+                        }`}
+                        
+                      >
+                        <>
+                          <Icon icon="wpf:security" width={18}/>
+                          Auth Server States
+                        </>
+                      </Link>
+                    </li>
+                  )
+                }
   
                   {/* <SidebarLinkGroup
                     activeCondition={

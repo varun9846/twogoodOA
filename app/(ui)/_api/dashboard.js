@@ -1,5 +1,6 @@
 import request from './request';
 import { ASPBaseURL } from './config';
+import axios from "axios";
 
 // let token = null;
 
@@ -72,4 +73,19 @@ export const fetchSessionSummary = async () => {
     }
     return [];
 
+}
+
+export const AuthSrvReports = async (reportType) => {
+    try {
+        const response = await axios.post("http://localhost:8080/reports/otp-report", 
+            { reportType }, 
+            { headers: { "Content-Type": "application/json" } }
+        );
+        
+        //console.log("✅ API Response:", response.data); // Debugging log
+        return response.data;
+    } catch (error) {
+        console.error("❌ API Error:", error.response ? error.response.data : error.message);
+        throw new Error("Failed to fetch data");
+    }
 }
