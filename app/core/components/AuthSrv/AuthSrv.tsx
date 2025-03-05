@@ -16,8 +16,10 @@ export default function AuthSrvDashboard() {
     fetchHistoryData(selectedFilter);
   }, [selectedFilter]);
 
+  const apiUrl="http://localhost:8081/reports/otp-report";
+
   const fetchOtpStats = async () => {
-    const res = await fetch("http://localhost:8080/reports/otp-report", {
+    const res = await fetch(apiUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ reportType: "todaysOtpStats" }),
@@ -27,7 +29,7 @@ export default function AuthSrvDashboard() {
   };
 
   const fetchHistoryData = async (filter) => {
-    const res = await fetch("http://localhost:8080/reports/otp-report", {
+    const res = await fetch(apiUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({  reportType: "history",filter:filter }),
