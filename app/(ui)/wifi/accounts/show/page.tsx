@@ -58,8 +58,8 @@ export default function Page() {
       id: userId,
       code: code
     });
-    if (data && data.result == "ok") {
 
+    if (data && data.result == "ok") {
       let userData: GetAccount = data;
       if (userData) {
         try {
@@ -98,11 +98,12 @@ export default function Page() {
 
   const resendCredentialsSMS = async () => {
     const user = pageState.data as GetAccount;
-    if ((org && org.length > 0) && (user.phone && user.phone.length > 0)) {
-      ShowToast("info", `Sending Credentials SMS to ${user.phone}`);
+    const desParsed = JSON.parse(user.description);
+    if ((org && org.length > 0) && (desParsed.phone && desParsed.phone.length > 0)) {
+      ShowToast("info", `Sending Credentials SMS to ${desParsed.phone}`);
       const smsReq = {
-        "tar_num": user.phone,
-        "tar_msg": `Welcome To ${org || ""} Your WiFi User Id is ${user.userid || user.code} and Password is ${user.password}.`
+        "tar_num": desParsed.phone,
+        "tar_msg": `Welcome To ${org || ""} Your WiFi User Id is ${user.userid || user.code} and Password is ${desParsed.password}.`
       };
       const res = await sendsms(smsReq);
       if (res) {
