@@ -102,10 +102,9 @@ export default function Page() {
     if ((org && org.length > 0) && (desParsed.phone && desParsed.phone.length > 0)) {
       ShowToast("info", `Sending Credentials SMS to ${desParsed.phone}`);
       const smsReq = {
-        "tar_num": desParsed.phone.replace("+",""),
+        "tar_num": desParsed.phone,
         "tar_msg": `Welcome To ${org || ""} Your WiFi User Id is ${user.userid || user.code} and Password is ${desParsed.password}.`
       };
-      
       const res = await sendsms(smsReq);
       if (res) {
         confirmAlert({
