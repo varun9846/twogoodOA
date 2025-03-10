@@ -213,7 +213,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                         
                       >
                         <>
-                          <Icon icon="wpf:security" width={18}/>
+                          <Icon icon="mdi:shield-key-outline" width={18} />
                           Auth Server States
                         </>
                       </Link>
