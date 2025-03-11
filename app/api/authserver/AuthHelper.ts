@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const apiBaseUrl = "http://192.168.10.7:8081/authSrv"; // Auth Server API
+const apiBaseUrl = process.env.API_URL;
 
 export async function callAuth(reqData: any = {}) {
   try {
