@@ -22,28 +22,23 @@ export default function AuthSrvDashboard() {
   }, [selectedFilter]);
 
   
-
-  const apiUrl="http://localhost:8081/reports/otp-report";
-
   const fetchOtpStats = async () => {
-    const res = await fetch(apiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reportType: "todaysOtpStats" }),
-    });
-    const data = await res.json();
-    setOtpStats(data.data[0] || {});
-  };
+  const res = await fetch("/api/authserver/fetchOtpStats", {
+    method: "POST",
+  });
+  const data = await res.json();
+  setOtpStats(data.data[0] || {});
+};
 
-  const fetchHistoryData = async (filter) => {
-    const res = await fetch(apiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({  reportType: "history",filter:filter }),
-    });
-    const data = await res.json();
-    setHistoryData(data.data || []);
-  };
+const fetchHistoryData = async (filter) => {
+  const res = await fetch("/api/authserver/fetchHistoryData", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ filter }),
+  });
+  const data = await res.json();
+  setHistoryData(data.data || []);
+};
 
 
   return (
