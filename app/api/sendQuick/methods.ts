@@ -1,6 +1,8 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
 import pool from './db/db';
+const usAreaCodesJson = JSON.stringify(require('@/app/core/json/usAreaCodes.json'));
+const canadaAreaCodesJson = JSON.stringify(require('@/app/core/json/canadaAreaCodes.json'));
 
 const data = {
   "sent": [
@@ -1108,36 +1110,94 @@ export async function getQueueCount({formattedStartTime, formattedEndTime, vlanI
 export async function getCountryWiseCountOfOutbox({formattedStartTime, formattedEndTime, vlanId = null, countryCodesJson}) {
   
     const query = `
-        SELECT 
-            country_codes.country_name,
-            COUNT(*) AS count_msgs
-        FROM 
-            (
-            SELECT o.mobile_numb 
+        WITH json_data AS (
+            SELECT json_array_elements('${countryCodesJson}'::json) AS data
+        ),
+        us_area_codes AS (
+            SELECT json_array_elements('${usAreaCodesJson}'::json) AS data
+        ),
+        canada_area_codes AS (
+            SELECT json_array_elements('${canadaAreaCodesJson}'::json) AS data
+        ),
+        country_codes AS (
+            SELECT 
+                key AS country_code, 
+                value AS country_name
+            FROM json_data, json_each_text(data)
+        ),
+        us_codes AS (
+            SELECT 
+                key AS area_code, 
+                value AS country_name
+            FROM us_area_codes, json_each_text(data)
+        ),
+        canada_codes AS (
+            SELECT 
+                key AS area_code, 
+                value AS country_name
+            FROM canada_area_codes, json_each_text(data)
+        ),
+        sms_data AS (
+            SELECT 
+                o.mobile_numb,
+                CASE 
+                    -- Check if the number starts with '1' (US or Canada)
+                    WHEN LEFT(o.mobile_numb, 1) = '1' THEN
+                        CASE 
+                            -- Check if it's a Canadian area code
+                            WHEN EXISTS (SELECT 1 FROM canada_codes WHERE area_code = SUBSTRING(o.mobile_numb, 2, 3)) THEN 'Canada (+1)'
+                            -- Check if it's a US area code
+                            WHEN EXISTS (SELECT 1 FROM us_codes WHERE area_code = SUBSTRING(o.mobile_numb, 2, 3)) THEN 'US (+1)'
+                            -- Fallback to country_codes for other numbers starting with '1'
+                            WHEN EXISTS (
+                                SELECT 1 FROM country_codes 
+                                WHERE country_code = LEFT(o.mobile_numb, 4)
+                                OR country_code = LEFT(o.mobile_numb, 3)
+                                OR country_code = LEFT(o.mobile_numb, 2)
+                                OR country_code = LEFT(o.mobile_numb, 1)
+                            ) THEN (
+                                SELECT country_name 
+                                FROM country_codes 
+                                WHERE country_code = LEFT(o.mobile_numb, 4)
+                                OR country_code = LEFT(o.mobile_numb, 3)
+                                OR country_code = LEFT(o.mobile_numb, 2)
+                                OR country_code = LEFT(o.mobile_numb, 1)
+                                ORDER BY LENGTH(country_code) DESC
+                                LIMIT 1
+                            )
+                            ELSE 'US (+1)'
+                        END
+                    -- Check if the number starts with '7' (Russia or Kazakhstan)
+                    WHEN LEFT(o.mobile_numb, 1) = '7' THEN
+                        CASE 
+                            -- Check if it's a Kazakhstan area code
+                            WHEN SUBSTRING(o.mobile_numb, 2, 3) IN ('700', '701', '702', '705', '706', '707', '708', '709', '747', '750', '751', '760', '761', '762', '763', '764', '771', '775', '776', '777', '778') THEN 'Kazakhstan (+7)'
+                            WHEN SUBSTRING(o.mobile_numb, 2, 4) IN ('7172', '7272', '7252', '7212', '7132', '7182', '7242', '7292', '7222', '7232', '7262', '7102', '7142', '7152', '7162', '7302', '7312', '7332', '7362') THEN 'Kazakhstan (+7)'
+                            -- Default to Russia for other numbers starting with '7'
+                            ELSE 'Russia (+7)'
+                        END
+                    -- Fallback to country_codes for all other numbers
+                    ELSE (
+                        SELECT country_name 
+                        FROM country_codes 
+                        WHERE country_code = LEFT(o.mobile_numb, 4)
+                        OR country_code = LEFT(o.mobile_numb, 3)
+                        OR country_code = LEFT(o.mobile_numb, 2)
+                        OR country_code = LEFT(o.mobile_numb, 1)
+                        ORDER BY LENGTH(country_code) DESC
+                        LIMIT 1
+                    )
+                END AS country_name
             FROM outbox AS o
             JOIN antlabs_log AS l ON l.msg_id = o.msgid
-            AND o.created_dtm between '${formattedStartTime}' and '${formattedEndTime}'
+            WHERE o.created_dtm BETWEEN '${formattedStartTime}' AND '${formattedEndTime}'
             ${vlanId != null ? `AND l.vlan_id = 'eth0.${vlanId}'` : ''}
-            ) s
-        JOIN
-            (
-            WITH json_data AS (
-            SELECT jsonb_build_object('data', json_array_elements('${countryCodesJson}')) AS data
         )
         SELECT 
-            jsonb_object_keys(data->'data') AS country_code, 
-            data->'data'->jsonb_object_keys(data->'data') AS country_name
-        FROM json_data
-            ) country_codes 
-        ON 
-            (
-                LEFT(s.mobile_numb, 4) = country_codes.country_code OR
-                LEFT(s.mobile_numb, 3) = country_codes.country_code OR
-                LEFT(s.mobile_numb, 2) = country_codes.country_code OR
-                LEFT(s.mobile_numb, 1) = country_codes.country_code
-            )
-        GROUP BY 
-            country_codes.country_name
+            country_name,
+            COUNT(*) AS count_msgs
+        FROM sms_data
+        GROUP BY country_name
         ORDER BY count_msgs;
     `;  
 
@@ -1149,36 +1209,94 @@ export async function getCountryWiseCountOfOutbox({formattedStartTime, formatted
 export async function getCountryWiseCountOfUnsent({formattedStartTime, formattedEndTime, vlanId = null, countryCodesJson}) {
   
     const query = `
-        SELECT 
-            country_codes.country_name,
-            COUNT(*) AS count_msgs
-        FROM 
-            (
-            SELECT o.mobile_numb 
+        WITH json_data AS (
+            SELECT json_array_elements('${countryCodesJson}'::json) AS data
+        ),
+        us_area_codes AS (
+            SELECT json_array_elements('${usAreaCodesJson}'::json) AS data
+        ),
+        canada_area_codes AS (
+            SELECT json_array_elements('${canadaAreaCodesJson}'::json) AS data
+        ),
+        country_codes AS (
+            SELECT 
+                key AS country_code, 
+                value AS country_name
+            FROM json_data, json_each_text(data)
+        ),
+        us_codes AS (
+            SELECT 
+                key AS area_code, 
+                value AS country_name
+            FROM us_area_codes, json_each_text(data)
+        ),
+        canada_codes AS (
+            SELECT 
+                key AS area_code, 
+                value AS country_name
+            FROM canada_area_codes, json_each_text(data)
+        ),
+        sms_data AS (
+            SELECT 
+                o.mobile_numb,
+                CASE 
+                    -- Check if the number starts with '1' (US or Canada)
+                    WHEN LEFT(o.mobile_numb, 1) = '1' THEN
+                        CASE 
+                            -- Check if it's a Canadian area code
+                            WHEN EXISTS (SELECT 1 FROM canada_codes WHERE area_code = SUBSTRING(o.mobile_numb, 2, 3)) THEN 'Canada (+1)'
+                            -- Check if it's a US area code
+                            WHEN EXISTS (SELECT 1 FROM us_codes WHERE area_code = SUBSTRING(o.mobile_numb, 2, 3)) THEN 'US (+1)'
+                            -- Fallback to country_codes for other numbers starting with '1'
+                            WHEN EXISTS (
+                                SELECT 1 FROM country_codes 
+                                WHERE country_code = LEFT(o.mobile_numb, 4)
+                                OR country_code = LEFT(o.mobile_numb, 3)
+                                OR country_code = LEFT(o.mobile_numb, 2)
+                                OR country_code = LEFT(o.mobile_numb, 1)
+                            ) THEN (
+                                SELECT country_name 
+                                FROM country_codes 
+                                WHERE country_code = LEFT(o.mobile_numb, 4)
+                                OR country_code = LEFT(o.mobile_numb, 3)
+                                OR country_code = LEFT(o.mobile_numb, 2)
+                                OR country_code = LEFT(o.mobile_numb, 1)
+                                ORDER BY LENGTH(country_code) DESC
+                                LIMIT 1
+                            )
+                            ELSE 'US (+1)'
+                        END
+                    -- Check if the number starts with '7' (Russia or Kazakhstan)
+                    WHEN LEFT(o.mobile_numb, 1) = '7' THEN
+                        CASE 
+                            -- Check if it's a Kazakhstan area code
+                            WHEN SUBSTRING(o.mobile_numb, 2, 3) IN ('700', '701', '702', '705', '706', '707', '708', '709', '747', '750', '751', '760', '761', '762', '763', '764', '771', '775', '776', '777', '778') THEN 'Kazakhstan (+7)'
+                            WHEN SUBSTRING(o.mobile_numb, 2, 4) IN ('7172', '7272', '7252', '7212', '7132', '7182', '7242', '7292', '7222', '7232', '7262', '7102', '7142', '7152', '7162', '7302', '7312', '7332', '7362') THEN 'Kazakhstan (+7)'
+                            -- Default to Russia for other numbers starting with '7'
+                            ELSE 'Russia (+7)'
+                        END
+                    -- Fallback to country_codes for all other numbers
+                    ELSE (
+                        SELECT country_name 
+                        FROM country_codes 
+                        WHERE country_code = LEFT(o.mobile_numb, 4)
+                        OR country_code = LEFT(o.mobile_numb, 3)
+                        OR country_code = LEFT(o.mobile_numb, 2)
+                        OR country_code = LEFT(o.mobile_numb, 1)
+                        ORDER BY LENGTH(country_code) DESC
+                        LIMIT 1
+                    )
+                END AS country_name
             FROM unsent AS o
             JOIN antlabs_log AS l ON l.msg_id = o.msgid
-            AND o.created_dtm between '${formattedStartTime}' and '${formattedEndTime}'
-            ${vlanId != null ? `AND l.vlan_id = 'eth0.${vlanId}'` : ''}
-            ) s
-        JOIN
-            (
-            WITH json_data AS (
-            SELECT jsonb_build_object('data', json_array_elements('${countryCodesJson}')) AS data
+            WHERE o.created_dtm BETWEEN '${formattedStartTime}' AND '${formattedEndTime}'
+            ${vlanId != null ? `AND l.vlan_id = 'eth0.${vlanId}'` : ""}
         )
         SELECT 
-            jsonb_object_keys(data->'data') AS country_code, 
-            data->'data'->jsonb_object_keys(data->'data') AS country_name
-        FROM json_data
-            ) country_codes 
-        ON 
-            (
-                LEFT(s.mobile_numb, 4) = country_codes.country_code OR
-                LEFT(s.mobile_numb, 3) = country_codes.country_code OR
-                LEFT(s.mobile_numb, 2) = country_codes.country_code OR
-                LEFT(s.mobile_numb, 1) = country_codes.country_code
-            )
-        GROUP BY 
-            country_codes.country_name
+            country_name,
+            COUNT(*) AS count_msgs
+        FROM sms_data
+        GROUP BY country_name
         ORDER BY count_msgs;
     `;  
     
