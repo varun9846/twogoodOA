@@ -1070,7 +1070,7 @@ export async function getSentCount({formattedStartTime, formattedEndTime, vlanId
 }
 
 export async function getFailedCount({formattedStartTime, formattedEndTime, vlanId = null}) {
-  
+
   let query = `
     SELECT l.vlan_id, COUNT(u.msgid) AS failed_count
     FROM unsent AS u
@@ -1088,7 +1088,7 @@ export async function getFailedCount({formattedStartTime, formattedEndTime, vlan
 }
 
 export async function getQueueCount({formattedStartTime, formattedEndTime, vlanId = null}) {
-  
+
   let query = `
     SELECT l.vlan_id, COUNT(q.msgid) AS q_count
     FROM queue AS q
@@ -1106,14 +1106,14 @@ export async function getQueueCount({formattedStartTime, formattedEndTime, vlanI
 }
 
 export async function getCountryWiseCountOfOutbox({formattedStartTime, formattedEndTime, vlanId = null, countryCodesJson}) {
-  
+
     const query = `
-        SELECT 
+        SELECT
             country_codes.country_name,
             COUNT(*) AS count_msgs
-        FROM 
+        FROM
             (
-            SELECT o.mobile_numb 
+            SELECT o.mobile_numb
             FROM outbox AS o
             JOIN antlabs_log AS l ON l.msg_id = o.msgid
             AND o.created_dtm between '${formattedStartTime}' and '${formattedEndTime}'
@@ -1124,22 +1124,22 @@ export async function getCountryWiseCountOfOutbox({formattedStartTime, formatted
             WITH json_data AS (
             SELECT jsonb_build_object('data', json_array_elements('${countryCodesJson}')) AS data
         )
-        SELECT 
-            jsonb_object_keys(data->'data') AS country_code, 
+        SELECT
+            jsonb_object_keys(data->'data') AS country_code,
             data->'data'->jsonb_object_keys(data->'data') AS country_name
         FROM json_data
-            ) country_codes 
-        ON 
+            ) country_codes
+        ON
             (
                 LEFT(s.mobile_numb, 4) = country_codes.country_code OR
                 LEFT(s.mobile_numb, 3) = country_codes.country_code OR
                 LEFT(s.mobile_numb, 2) = country_codes.country_code OR
                 LEFT(s.mobile_numb, 1) = country_codes.country_code
             )
-        GROUP BY 
+        GROUP BY
             country_codes.country_name
         ORDER BY count_msgs;
-    `;  
+    `;
 
     console.log(query);
 
@@ -1147,14 +1147,14 @@ export async function getCountryWiseCountOfOutbox({formattedStartTime, formatted
 }
 
 export async function getCountryWiseCountOfUnsent({formattedStartTime, formattedEndTime, vlanId = null, countryCodesJson}) {
-  
+
     const query = `
-        SELECT 
+        SELECT
             country_codes.country_name,
             COUNT(*) AS count_msgs
-        FROM 
+        FROM
             (
-            SELECT o.mobile_numb 
+            SELECT o.mobile_numb
             FROM unsent AS o
             JOIN antlabs_log AS l ON l.msg_id = o.msgid
             AND o.created_dtm between '${formattedStartTime}' and '${formattedEndTime}'
@@ -1165,39 +1165,39 @@ export async function getCountryWiseCountOfUnsent({formattedStartTime, formatted
             WITH json_data AS (
             SELECT jsonb_build_object('data', json_array_elements('${countryCodesJson}')) AS data
         )
-        SELECT 
-            jsonb_object_keys(data->'data') AS country_code, 
+        SELECT
+            jsonb_object_keys(data->'data') AS country_code,
             data->'data'->jsonb_object_keys(data->'data') AS country_name
         FROM json_data
-            ) country_codes 
-        ON 
+            ) country_codes
+        ON
             (
                 LEFT(s.mobile_numb, 4) = country_codes.country_code OR
                 LEFT(s.mobile_numb, 3) = country_codes.country_code OR
                 LEFT(s.mobile_numb, 2) = country_codes.country_code OR
                 LEFT(s.mobile_numb, 1) = country_codes.country_code
             )
-        GROUP BY 
+        GROUP BY
             country_codes.country_name
         ORDER BY count_msgs;
-    `;  
-    
+    `;
+
     console.log(query);
 
     return await runQuery(query);
 }
 
 export async function getSMSSummaryUnsent({formattedStartTime, formattedEndTime, vlanId = null}) {
-  
+
     const query = `
-        SELECT 
+        SELECT
             COUNT(CASE WHEN SUBSTRING(o.mobile_numb, 1, 3) = '968' THEN 1 ELSE NULL END) AS national_count,
             COUNT(CASE WHEN SUBSTRING(o.mobile_numb, 1, 3) != '968' THEN 1 ELSE NULL END) AS international_count
-        FROM 
+        FROM
             unsent AS o
-                JOIN 
+                JOIN
                     antlabs_log AS l ON l.msg_id = o.msgid
-            WHERE 
+            WHERE
                 AND o.created_dtm between '${formattedStartTime}' and '${formattedEndTime}'
                 ${vlanId != null ? `AND l.vlan_id = 'eth0.${vlanId}'` : ''}
     `;
@@ -1210,16 +1210,16 @@ export async function getSMSSummaryUnsent({formattedStartTime, formattedEndTime,
 }
 
 export async function getSMSSummaryOutbox({formattedStartTime, formattedEndTime, vlanId = null}) {
-  
+
     const query = `
-        SELECT 
+        SELECT
             COUNT(CASE WHEN SUBSTRING(o.mobile_numb, 1, 3) = '968' THEN 1 ELSE NULL END) AS national_count,
             COUNT(CASE WHEN SUBSTRING(o.mobile_numb, 1, 3) != '968' THEN 1 ELSE NULL END) AS international_count
-        FROM 
+        FROM
             outbox AS o
-                JOIN 
+                JOIN
                     antlabs_log AS l ON l.msg_id = o.msgid
-            WHERE 
+            WHERE
                 AND o.created_dtm between '${formattedStartTime}' and '${formattedEndTime}'
                 ${vlanId != null ? `AND l.vlan_id = 'eth0.${vlanId}'` : ''}
     `;
@@ -1234,7 +1234,9 @@ export async function getSMSSummaryOutbox({formattedStartTime, formattedEndTime,
 
 async function runQuery(query) {
   const client = await pool.connect();
+  console.log("Query Running");
   const result = await client.query(query);
+  console.log("Query Run Complete");
   const data = result.rows;
   client.release();
   return data;
