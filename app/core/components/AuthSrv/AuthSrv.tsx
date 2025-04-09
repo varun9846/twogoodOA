@@ -6,7 +6,11 @@ import {  Select, MenuItem, FormControl, InputLabel } from "@mui/material";
 const FILTERS = ["Today", "3Days", "Week", "Month"];
 
 export default function AuthSrvDashboard() {
-  const [otpStats, setOtpStats] = useState({});
+  const [otpStats, setOtpStats] = useState({
+    totalOtps: 0,
+    successfulOtps: 0,
+    failedOtps: 0
+  });
   const [historyData, setHistoryData] = useState([]);
   const [selectedFilter, setSelectedFilter] = useState("Month");
 
