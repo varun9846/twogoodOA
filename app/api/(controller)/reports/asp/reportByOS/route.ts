@@ -26,8 +26,8 @@ export async function POST(
 
     // ####### params with sessionStartDateTimeStart ###############
     let params = {
-      startDate: "2024-08-01",
-      endDate: "2024-10-12"
+      startDate: "2025-04-01",
+      endDate: "2025-05-12"
     };
 
     let report = await getReportByOS(params);
@@ -49,7 +49,7 @@ export async function POST(
         // }
       ]
     }
-    
+
     let resultInCSV = await writeCsv(report, options);
 
     let date = moment.utc().format("YYYY-MM-DD HH:mm");
@@ -61,7 +61,7 @@ export async function POST(
       moment(stillUtc).format("MMM"),
       moment(stillUtc).format("MMM").toUpperCase()
     );
-  
+
     let finalFileNameWithDate = `LASt_24_HOUR_BY_OS_${formatedDateTime}.csv`;
     const localDirNameWindows = path.join("D:\\Projects\\testCSVReports", finalFileNameWithDate);
     const productionDirNameLinux = path.join(

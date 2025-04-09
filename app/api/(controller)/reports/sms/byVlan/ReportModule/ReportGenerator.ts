@@ -17,7 +17,7 @@ async function getVlanById(id) {
   return foundObject ? foundObject.vlanName : "";
 }
 function findByCountryAndUpdate(rawReportJson, countryName, failedCount) {
-  let isFoundFlag = false;  
+  let isFoundFlag = false;
   rawReportJson.map(d => {
     if (d.Country_Name == countryName) {
         isFoundFlag = true;
@@ -247,7 +247,7 @@ function generateEmailTables(data, vlanName, vlanId) {
           <!-- Header Row Ends-->
 
           <!-- Item Row -->
-            ${itemRows}          
+            ${itemRows}
           <!-- Item Row Ends-->
 
           <!-- Total Row -->
@@ -349,7 +349,7 @@ function generateEmailTables(data, vlanName, vlanId) {
                                 <p class="" style="margin: 0in;">
                                     <span class="font" style="font-family:Aptos, sans-serif">
                                         <span class="size" style="font-size: 12pt; margin: 0in;">
-                                            ${vlanId} ${vlanName} 
+                                            ${vlanId} ${vlanName}
                                         </span>
                                     </span>
                                     <br>
@@ -419,7 +419,11 @@ export async function SMSReportGenerate({
 
         // // Fetching Data From Senquick DB
         const outboxCount = await getCountryWiseCountOfOutbox({formattedStartTime, formattedEndTime, vlanId: vlanId, countryCodesJson: JSON.stringify(countryCodesJson) });
+        console.log("Outbox count ready");
+        console.log(outboxCount);
         const unsentCount = await getCountryWiseCountOfUnsent({formattedStartTime, formattedEndTime, vlanId: vlanId, countryCodesJson: JSON.stringify(countryCodesJson) });
+        console.log("Unsent count ready");
+        console.log(unsentCount);
 
         const rawReportJson = [];
 
@@ -443,7 +447,7 @@ export async function SMSReportGenerate({
                 findByCountryAndUpdate(rawReportJson, countryName, failedCount);
             });
         }
-        
+
         const rawHtml = generateEmailTables(rawReportJson, vlanName, vlanId);
         ListOfReports += `
             <br>
@@ -457,7 +461,7 @@ export async function SMSReportGenerate({
 
     return ListOfReports;
 
-  } catch (error) {    
+  } catch (error) {
 
     throw error;
 
