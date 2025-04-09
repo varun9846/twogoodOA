@@ -5,7 +5,7 @@ import datetime
 # Constants
 API_ENDPOINT = "http://localhost:3000/api/asp/sessions/sync"
 START_DATE = "2024-09-01 00:00:00"
-END_DATE = "2024-10-01 23:59:59"
+END_DATE = "2024-09-30 23:59:59"
 MAX_RECORDS = 10000
 INITIAL_INTERVAL_HOURS = 24
 
@@ -18,18 +18,30 @@ def fetch_data(from_datetime, to_datetime):
         "page": 0,
         "pageSize": MAX_RECORDS,
         "vlan": [
-            648 # PDO Marmul Camp
-            # 623,   #Mall of Oman
-            # 234,    #City Centre Seeb
-            # 233,    #City Centre Qurum
-            # 518,    #City Centre Sohar
+
+            # 656    #PDO Fahud Camp
+            # ,648    #PDO Marmul Camp
+            # ,649    #PDO Nimr Camp
+            # ,655    #PDO Rima Camp
+            # ,660    #PDO - Bhaja - Camp
+            # ,670    #PDO - Kawther - Camp
+            # ,658    #PDO - Lekhwair - Camp
+            # ,661    #PDO - Qran - Alam - Camp
+            # ,659    #PDO - Yabil - Camp
+
+            # 648 # PDO Marmul Camp
+
+            623,   #Mall of Oman
+            234,    #City Centre Seeb
+            233,    #City Centre Qurum
+            518,    #City Centre Sohar
+
             # 642, 643, 644, 662,  #Salalah Khareef
             # 601, 604  #LNG
         ]
-
     }
 
-    response = requests.post(API_ENDPOINT, json=payload)
+    response = requests.post(API_ENDPOINT, json=payload, verify=False)
     return response.json()
 
 # Function to sync data
