@@ -10,8 +10,14 @@ import { useSession } from "next-auth/react";
 import { updateAccount } from "@/app/(ui)/_api/accounts";
 import { confirmAlert } from "react-confirm-alert";
 import { sendsms } from "@/app/(ui)/_api/sendquick";
+import GetAccount from "@/app/api/(controller)/vsg/Types/GetAccountType";
 
-const Form = ({ onCancel, userData }) => {
+interface props {
+  userData: GetAccount,
+  onCancel: () => void
+}
+
+const Form: React.FC<props> = ({ onCancel, userData }) => {
 
   const [isSubmitting, setIsSubmmitting] = useState(false);
   

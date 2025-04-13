@@ -13,10 +13,8 @@ interface props {
 const Form: React.FC<props> = ({
   data
 }) => {
-  const desParsed = JSON.parse(data.description);
-  
-  
 
+  
   return (
         <>
         {!data && (
@@ -89,7 +87,7 @@ const Form: React.FC<props> = ({
                     variant="filled"
                     size={"small"}
                     disabled
-                    value={desParsed.password}
+                    value={data.password}
                 />
 
                 <TextField
@@ -107,7 +105,7 @@ const Form: React.FC<props> = ({
                     fullWidth
                     variant="filled"
                     size={"small"}
-                    value={desParsed.phone}
+                    value={data.phone}
                     disabled
                 />
 
@@ -121,7 +119,7 @@ const Form: React.FC<props> = ({
                     size={"small"}
                     multiline
                     rows={4}
-                    value={desParsed.description}
+                    value={data.description}
                     disabled
                 />
             </div>
