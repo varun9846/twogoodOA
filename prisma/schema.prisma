@@ -27,6 +27,7 @@ model User {
 
   vlans Vlan[] @relation("userVlans")
   plans Plan[] @relation("userPlans")
+  exports ExportJobs[] @relation("userExports")
 
   organization String? @default("")
 
@@ -125,7 +126,6 @@ enum ExportType {
 
 model ExportJobs {
   id           String     @id @default(uuid())
-  userId       String
   name         String
   type         ExportType @default(session_csv)
   status       Status     @default(pending) // 'pending' | 'in_progress' | 'completed' | 'failed'
@@ -137,6 +137,8 @@ model ExportJobs {
   exported     Int? // how many rows exported so far
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
+  User           User?    @relation("userExports", fields: [userId], references: [id])
+  userId         String?
 }
 
 // ############# Prisma cli comamnds ##########################

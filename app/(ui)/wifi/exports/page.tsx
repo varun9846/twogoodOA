@@ -37,7 +37,7 @@ export default function Page() {
         isLoading: true
       }));
       let data = await queryAll({
-        userId: session.data.user.id,
+        userId: (session.data.user.role == "admin" ? null : session.data.user.id),
         page: req.page,
         pageSize: req.pageSize
       });
@@ -72,6 +72,28 @@ export default function Page() {
           1 +
           params.api.state.pagination.paginationModel.page *
             params.api.state.pagination.paginationModel.pageSize
+        );
+      }
+    },
+    {
+      field: "User",
+      headerName: "User",
+      width: 150,
+      sortable: false,
+      renderCell: (params: GridRenderCellParams) => {
+        const user = params.row.User;
+        if (!user) return "—";
+    
+        return (
+          <div className="flex items-center gap-3 w-full">
+            <div className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-100">
+              <Icon icon="mdi:account-circle" className="text-gray-500 text-2xl" />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-sm font-semibold text-gray-900">{user.name}</span>
+              <span className="text-xs text-gray-500">{user.organization}</span>
+            </div>
+          </div>
         );
       }
     },

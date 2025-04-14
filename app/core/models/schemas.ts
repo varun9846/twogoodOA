@@ -77,9 +77,12 @@ export const InitilizeAPISchema = z.object({
     pass: z.number()
 });
 
-export const SessionSearchSchema = z.object({
+export const PaginationSchema = z.object({
     page: z.number({ invalid_type_error: "Page must be a number" }).min(0, "Page must be 0 or greater").optional().default(1),
     pageSize: z.number({ invalid_type_error: "Page size must be a number" }).min(1, "Page size must be at least 1").optional().default(10),
+});
+
+export const SessionSearchSchema = PaginationSchema.extend({
     fromDate: z.string({ required_error: "From date is required" }).min(1, "From date cannot be empty").optional(),
     toDate: z.string({ required_error: "To date is required" }).min(1, "To date cannot be empty").optional(),
 
@@ -138,7 +141,7 @@ export const AccountDeleteSchema = z.object({
 });
 export type AccountDeleteSchemaType = z.infer<typeof AccountDeleteSchema>;
 
-export const ExportSearchSchema = z.object({
-    userId: z.any()
+export const ExportSearchSchema = PaginationSchema.extend({
+    userId: z.any().optional()
 });
 export type ExportSearchSchemaType = z.infer<typeof ExportSearchSchema>;
