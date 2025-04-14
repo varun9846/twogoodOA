@@ -93,7 +93,7 @@ export default function Page() {
     {
       field: "status",
       headerName: "Status",
-      width: 130,
+      width: 100,
       renderCell: (params: GridRenderCellParams) => {
         let color: "default" | "error" | "success" | "warning" | "info" =
           "default";
@@ -140,7 +140,7 @@ export default function Page() {
     {
       field: "filePath",
       headerName: "Download",
-      width: 120,
+      width: 100,
       renderCell: (params: GridRenderCellParams) => {
         return params.row.status === "completed" ? (
           <Button
@@ -166,11 +166,20 @@ export default function Page() {
       }
     },
     {
+      field: "createdAt",
+      headerName: "Started At",
+      width: 140,
+      renderCell: (params: GridRenderCellParams) => {
+        const date = params.value && moment(params.value).format("YYYY-MM-DD HH:mm:ss");
+        return <span>{date}</span>;
+      }
+    },
+    {
       field: "finishedAt",
       headerName: "Finished At",
-      width: 180,
+      width: 140,
       renderCell: (params: GridRenderCellParams) => {
-        const date = moment(params.value).format("YYYY-MM-DD HH:mm:ss");
+        const date = params.value && moment(params.value).format("YYYY-MM-DD HH:mm:ss");
         return <span>{date}</span>;
       }
     },

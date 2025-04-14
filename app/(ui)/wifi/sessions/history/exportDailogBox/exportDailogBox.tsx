@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
   Dialog,
@@ -8,11 +8,17 @@ import {
   TextField,
   Button
 } from "@mui/material";
+import { Icon } from "@iconify/react/dist/iconify.js";
+import { LoadingButton } from "@mui/lab";
 
-let ExportDailog = ({ open, onClose, onSubmit }) => {
+let ExportDailog = ({ open, onClose, onSubmit, defaultValues }) => {
+
+  const [isSubmitting, setIsSubmmitting] = useState(false);
+
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors }
   } = useForm({
     defaultValues: {
@@ -21,9 +27,18 @@ let ExportDailog = ({ open, onClose, onSubmit }) => {
     }
   });
 
+  // Set default values whenever dialog opens or defaultValues change
+  useEffect(() => {
+    if (open && defaultValues) {
+      reset(defaultValues);
+    }
+  }, [open, defaultValues, reset]);
+
   // Form submission handler
   const handleFormSubmit = async (data) => {
+    setIsSubmmitting(true);
     await onSubmit(data); // This is the callback to handle submission logic (e.g., API call)
+    setIsSubmmitting(false);
     onClose(); // Close dialog after submission
   };
 
@@ -57,12 +72,21 @@ let ExportDailog = ({ open, onClose, onSubmit }) => {
         </DialogContent>
 
         <DialogActions>
-          <Button onClick={onClose} color="secondary">
+          <Button onClick={onClose} color="error" variant="text"
+            size="small">
             Cancel
           </Button>
-          <Button type="submit" color="primary" variant="contained">
-            Export
-          </Button>
+          <LoadingButton
+            type="submit"
+            variant="outlined"
+            loading={isSubmitting}
+            disabled={isSubmitting}
+            size="small"
+            color="success"
+            startIcon={<Icon icon="line-md:download-loop" />}
+          >
+            Start Exporting
+          </LoadingButton>
         </DialogActions>
       </form>
     </Dialog>

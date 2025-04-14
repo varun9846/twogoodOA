@@ -16,8 +16,6 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
     const requestBody = ExtendedSessionSearchSchema.parse(await request.json());
     const {
 
-      page,
-      pageSize,
       fromDate,
       toDate,
 
@@ -34,8 +32,6 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
     } = requestBody;
 
     const params = {
-      page,
-      limit: pageSize,
       sessionStartDateTimeStart: fromDate,
       sessionStopDateTimeStart: fromDate,
       sessionStartDateTimeEnd: toDate,
@@ -59,13 +55,12 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
     });
 
     // Start background export
-    spawnExportJob(task.id, userId, fromDate, toDate);
+    spawnExportJob(task.id, userId, params);
 
     response.setData({ success: true, taskId: task.id });
 
   } catch (error) {
       response.handleError(error, request);
-      console.log(error);
   } finally {
     await db.$disconnect();
   }

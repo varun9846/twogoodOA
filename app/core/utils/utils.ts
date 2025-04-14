@@ -1,5 +1,6 @@
 import { HttpStatusCode } from "axios";
 import { array } from "zod";
+import prettyBytes from 'pretty-bytes';
 
 // Function to generate a random color in hexadecimal format
 export function getRandomColor() {
@@ -69,4 +70,36 @@ export function keyValueToUrlParams(params) {
     .join('&');
   }
   return null;
+}
+
+export function formatDuration(seconds) {
+  const duration = parseInt(seconds, 10);
+
+  // Validate the input
+  if (isNaN(duration) || duration < 0) {
+    return "---";
+  }
+
+  const h = Math.floor(duration / 3600);
+  const m = Math.floor((duration % 3600) / 60);
+  const s = duration % 60;
+
+  return [h, m, s]
+    .map(unit => String(unit).padStart(2, '0'))
+    .join(":"); // returns something like "00:40:06"
+}
+
+export function bytesToHumanReadable(sizeInBytes: any) {
+  try {
+    const value = Number(sizeInBytes);
+
+    if (isNaN(value) || value < 0) {
+      return "---";
+    }
+
+    return prettyBytes(value);
+  } catch (error) {
+    console.error("Error formatting byte size:", error);
+    return "---";
+  }
 }

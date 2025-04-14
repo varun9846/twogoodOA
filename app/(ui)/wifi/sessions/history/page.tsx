@@ -20,8 +20,18 @@ import ShowToast from "@/app/core/components/ToastProvider/ShowToast";
 import ExportDailog from "./exportDailogBox/exportDailogBox";
 import { startSessionsExport } from "@/app/(ui)/_api/exports";
 import { confirmAlert } from "react-confirm-alert";
+import { bytesToHumanReadable, formatDuration } from "@/app/core/utils/utils";
+
+const defaultExportDailogState = {
+  isOpen: false,
+  data: {
+    name: "",
+    description: ""
+  }
+}
 
 export default function Page() {
+
   const session = useSession();
 
   const [pageState, setPageState] = useState({
@@ -39,9 +49,12 @@ export default function Page() {
       os: "",
       source: "",
       vlan: "",
-      localId: ""
+      localId: "",
+      vlanName: ""
     }
   });
+
+  const [exportDailog, setExportDailog] = useState({...defaultExportDailogState});
 
   useEffect(() => {
     loadData();
@@ -140,17 +153,27 @@ export default function Page() {
     {
       field: "duration",
       headerName: "Duration",
-      width: 100
+      width: 100,
+      renderCell: (params: GridRenderCellParams) => {
+        const durationInHours = formatDuration(params.row.duration);
+        return <span>{durationInHours}</span>;
+      }
     },
     {
       field: "download",
       headerName: "Download",
-      width: 100
+      width: 100,
+      renderCell: (params: GridRenderCellParams) => {
+        return <span>{bytesToHumanReadable(params.row.download)}</span>;
+      }
     },
     {
       field: "upload",
       headerName: "Upload",
-      width: 100
+      width: 100,
+      renderCell: (params: GridRenderCellParams) => {
+        return <span>{bytesToHumanReadable(params.row.upload)}</span>;
+      }
     },
     {
       field: "terminateCause",
@@ -188,51 +211,88 @@ export default function Page() {
       width: 100
     },
     {
-      field: "sessionStartDatetime",
-      headerName: "Start Date",
-      width: 155,
+      field: "sessionStartDatetimeLocal",
+      headerName: "Start Date (Local)",
+      width: 180,
       renderCell: (params: GridRenderCellParams) => {
-        let date = params.row.sessionStartDatetime.timestamp;
-        if (date) {
-          date = moment(date).format("YYYY-MM-DD HH:mm:SS");
-        }
-        return (
-          <Readmore
-            id="sessionStartDatetime"
-            text={date || ""}
-            amountOfWords={2}
-          />
-        );
+        const date = params.row.sessionStartDatetimeLocal?.date;
+        const formatted = date ? moment(date).format("YYYY-MM-DD HH:mm:ss") : "";
+        return <Readmore id="sessionStartDatetimeLocal" text={formatted} amountOfWords={2} />;
       }
     },
     {
       field: "sessionStopDatetime",
-      headerName: "Start Date",
-      width: 155,
+      headerName: "Stop Date (UTC)",
+      width: 180,
       renderCell: (params: GridRenderCellParams) => {
-        const date = params.row.sessionStopDatetime.timestamp;
-        return (
-          <Readmore
-            id="sessionStopDatetime"
-            text={date || ""}
-            amountOfWords={2}
-          />
-        );
+        let date = params.row.sessionStopDatetime?.timestamp;
+        if (date) {
+          date = moment.unix(date).utc().format("YYYY-MM-DD HH:mm:ss");
+        }
+        return <Readmore id="sessionStopDatetime" text={date || ""} amountOfWords={2} />;
+      }
+    },
+    {
+      field: "sessionUpdatedDatetime",
+      headerName: "Updated At (UTC)",
+      width: 180,
+      renderCell: (params: GridRenderCellParams) => {
+        let date = params.row.sessionUpdatedDatetime?.timestamp;
+        if (date) {
+          date = moment.unix(date).utc().format("YYYY-MM-DD HH:mm:ss");
+        }
+        return <Readmore id="sessionUpdatedDatetime" text={date || ""} amountOfWords={2} />;
       }
     }
+    // {
+    //   field: "sessionStartDatetime",
+    //   headerName: "Start Date",
+    //   width: 155,
+    //   renderCell: (params: GridRenderCellParams) => {
+    //     let date = params.row.sessionStartDatetime.timestamp;
+    //     if (date) {
+    //       date = moment(date).format("YYYY-MM-DD HH:mm:SS");
+    //     }
+    //     return (
+    //       <Readmore
+    //         id="sessionStartDatetime"
+    //         text={date || ""}
+    //         amountOfWords={2}
+    //       />
+    //     );
+    //   }
+    // },
+    // {
+    //   field: "sessionStopDatetime",
+    //   headerName: "Start Date",
+    //   width: 155,
+    //   renderCell: (params: GridRenderCellParams) => {
+    //     const date = params.row.sessionStopDatetime.timestamp;
+    //     return (
+    //       <Readmore
+    //         id="sessionStopDatetime"
+    //         text={date || ""}
+    //         amountOfWords={2}
+    //       />
+    //     );
+    //   }
+    // }
   ];
 
   const submitFilter = (d) => {
     let vlan = "";
+    let vlanName = "";
     if (d.selectedVlan && d.selectedVlan.vlan) {
       vlan = d.selectedVlan.vlan;
+      vlanName = d.selectedVlan.vlanName;
     }
 
     const filter = {
       ...d.data,
       fromDate: d.dateRange.startDate + " 00:00",
       toDate: d.dateRange.endDate + " 23:59",
-      vlan
+      vlan,
+      vlanName
     };
 
     setPageState((prev) => {
@@ -243,12 +303,35 @@ export default function Page() {
     });
   };
 
+  const onExportClick = async () => {
+
+    if (pageState.filter != null && !pageState.isLoading && pageState.total > 0) {
+
+      let description = "Sessions export ";
+      if (pageState.filter.vlan != null) {
+        description += ` of ${pageState.filter.vlan} ${pageState.filter.vlanName}`;
+      }
+      description += ` from ${pageState.filter.fromDate} to ${pageState.filter.toDate}`;
+
+      setExportDailog({
+        isOpen: true,
+        data: {
+          name: "",
+          description
+        }
+      })
+
+    }
+  }
+
   const handleExport = async (exportData) => {
     if (session && session.data && session.data.user && session.data.user.id) {
       let data = await startSessionsExport({
+        userId: session.data.user.id,
         ...exportData,
         ...pageState.filter
       });
+      console.log("Exported", data);
       if (data) {
         confirmAlert({
           title: "Export Started",
@@ -267,7 +350,6 @@ export default function Page() {
             }
           ]
         });
-      } else {
       }
     } else {
       ShowToast("info", "Export Failed: User Id not found.");
@@ -295,7 +377,7 @@ export default function Page() {
             <AccordionDetails>
               <FilterForm
                 onSubmit={submitFilter}
-                onExport={handleExport}
+                onExport={onExportClick}
                 canExport={pageState.total > 0}
               />
             </AccordionDetails>
@@ -321,10 +403,10 @@ export default function Page() {
         <ExportDailog
           open={exportDailog.isOpen}
           onClose={() => {
-            setExportDailog({ isOpen: false });
+            setExportDailog({...defaultExportDailogState});
           }}
-          description={`Session export for vlan `}
-          onSubmit={submitExportData}
+          defaultValues={{...exportDailog.data}}
+          onSubmit={handleExport}
         />
       </DefaultLayout>
     </>
