@@ -1,4 +1,5 @@
 import { AuthenticationTypes, Role } from "@prisma/client";
+import { describe } from "node:test";
 import { z } from "zod";
 
 export const LoginSchema = z.object({
@@ -88,10 +89,17 @@ export const SessionSearchSchema = z.object({
     macAddress: z.string().optional(),
     ipAddress: z.string().optional(),
     localId: z.string().optional()
-
 });
 
 export type SessionSearchType = z.infer<typeof SessionSearchSchema>;
+
+export const ExtendedSessionSearchSchema = SessionSearchSchema.extend({
+    userId: z.string().min(1),
+    name: z.string(),
+    description: z.string().optional()
+  });
+
+export type ExtendedSessionSearchSchemaType = z.infer<typeof ExtendedSessionSearchSchema>;
 
 export const AccountCreateSchema = z.object({
     userid: z.string().min(1).max(30),
@@ -129,3 +137,8 @@ export const AccountDeleteSchema = z.object({
     userid: z.any().optional()
 });
 export type AccountDeleteSchemaType = z.infer<typeof AccountDeleteSchema>;
+
+export const ExportSearchSchema = z.object({
+    userId: z.any()
+});
+export type ExportSearchSchemaType = z.infer<typeof ExportSearchSchema>;
