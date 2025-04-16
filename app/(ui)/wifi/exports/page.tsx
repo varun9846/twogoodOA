@@ -169,7 +169,7 @@ export default function Page() {
             variant="text"
             color="primary"
             size="small"
-            href={`file://${params.value}`}
+            href={`${params.value}`}
             target="_blank"
           >
             <Icon

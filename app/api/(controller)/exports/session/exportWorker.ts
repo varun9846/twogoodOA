@@ -20,9 +20,15 @@ export async function spawnExportJob(taskId: string, userId: string, params: obj
         let total = 0;
         let exported = 0;
         const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
+
         const EXPORT_DIR = process.env.EXPORT_DIR;
-        if (!EXPORT_DIR) throw new Error("EXPORT_DIR env variable is not set!");
-        const outputPath = path.join(EXPORT_DIR, `${userId}_${taskId}.csv`)
+        const EXPORT_DOWNLAOD_URL = process.env.EXPORT_DOWNLAOD_URL;
+        if (!EXPORT_DIR) throw new StopError("EXPORT_DIR env variable is not set!");
+        if (!EXPORT_DOWNLAOD_URL) throw new StopError("EXPORT_DOWNLAOD_URL env variable is not set!");
+
+        const FILE_NAME = `${userId}_${taskId}.csv`;
+        const EXPORT_DOWNLAOD_URL_FILE_NAME = EXPORT_DOWNLAOD_URL + FILE_NAME;
+        const outputPath = path.join(EXPORT_DIR, FILE_NAME)
 
         console.log("Exporting Started Task id:"+taskId, {userId, ...params});
 
@@ -30,7 +36,7 @@ export async function spawnExportJob(taskId: string, userId: string, params: obj
         where: { id: taskId },
         data: {
             status: Status.in_progress,
-            filePath: outputPath
+            filePath: EXPORT_DOWNLAOD_URL_FILE_NAME
         },
         });
 
