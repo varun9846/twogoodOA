@@ -10,9 +10,9 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
   try {
 
     const requestBody = SessionSearchSchema.parse(await request.json());
-    const { 
+    const {
 
-      page, 
+      page,
       pageSize,
       fromDate,
       toDate,
@@ -70,5 +70,5 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
   } catch (error) {
       response.handleError(error, request);
   }
-  return NextResponse.json(response, { status: response.statusCode });    
+  return NextResponse.json(response, { status: response.statusCode });
 }

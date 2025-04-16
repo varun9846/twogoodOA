@@ -31,6 +31,8 @@ export default class ResponseDTO {
         }
         else this.message = error;
 
+        console.log(this);
+
         this.data = null;
         // logger.error(this.message);
     }
