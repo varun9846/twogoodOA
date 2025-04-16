@@ -10,7 +10,7 @@ export default function accountParser(inputData) {
   
       for (const [key, value] of Object.entries(data)) {
         // Check if the field is shared (delimited by "|")
-        if (value.includes("|")) {
+        if ( value != null && (typeof value) != "object" && value.includes("|")) {
           const valuesArray = value.split("|").filter((v) => v); // Split and remove empty entries
           if (sharedFields.includes(key)) {
             // Keep as array for shared fields

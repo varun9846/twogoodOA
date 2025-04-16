@@ -1,0 +1,2122 @@
+[
+  { "key": 1001, "value": "park 1" },
+  { "key": 1002, "value": "park 2" },
+  { "key": 102, "value": "Al Wadi Kabeer Park-Testing" },
+  { "key": 103, "value": "Park-3" },
+  { "key": 620, "value": "Khoula Hospital" },
+  { "key": 621, "value": "Khoula Staff" },
+  { "key": 584, "value": "Ministry of Health" },
+  { "key": 585, "value": "Ministry of Health" },
+  { "key": 586, "value": "Ministry of Health" },
+  { "key": 587, "value": "Ministry of Health" },
+  { "key": 588, "value": "Ministry of Health" },
+  { "key": 589, "value": "Ministry of Health" },
+  { "key": 590, "value": "Ministry of Health" },
+  { "key": 591, "value": "Ministry of Health" },
+  { "key": 592, "value": "Ministry of Health" },
+  { "key": 593, "value": "Ministry of Health" },
+  { "key": 594, "value": "Ministry of Health" },
+  { "key": 595, "value": "Ministry of Health" },
+  { "key": 596, "value": "Ministry of Health" },
+  { "key": 597, "value": "Ministry of Health" },
+  { "key": 598, "value": "Ministry of Health" },
+  { "key": 599, "value": "Ministry of Health" },
+  { "key": 606, "value": "Ministry of Health" },
+  { "key": 607, "value": "Ministry of Health" },
+  { "key": 273, "value": "Royal Hospital" },
+  { "key": 634, "value": "SQCCC-GUEST" },
+  { "key": 600, "value": "Ministry of Health" },
+  { "key": 623, "value": "Mall of Oman" },
+  { "key": 231, "value": "Bausher Stadium" },
+  { "key": 105, "value": "Khoula Hospital" },
+  { "key": 104, "value": "Park-4" },
+  { "key": 638, "value": "Bank Nizwa" },
+  { "key": 346, "value": "Oman Convention and Exhibition Centre" },
+  { "key": 625, "value": "PDO MAF CAMP WiFi" },
+  { "key": 628, "value": "Salalah Garden Mall" },
+  { "key": 151, "value": "Nissan" },
+  { "key": 241, "value": "Ministry Of Higher Education" },
+  { "key": 166, "value": "Bank Muscat MBD" },
+  { "key": 167, "value": "Bank Muscat Al Khoudh" },
+  { "key": 168, "value": "Bank Muscat Sohar" },
+  { "key": 169, "value": "Bank Muscat Royal Opera" },
+  { "key": 170, "value": "Bank Muscat SQU" },
+  { "key": 171, "value": "Bank Muscat Barkha" },
+  { "key": 172, "value": "Bank Muscat Bait Al reem" },
+  { "key": 173, "value": "Bank Muscat Sur" },
+  { "key": 174, "value": "Bank Muscat Salalah" },
+  { "key": 175, "value": "Bank Muscat Firq" },
+  { "key": 176, "value": "Bank Muscat City Center" },
+  { "key": 177, "value": "Bank Muscat Ibri" },
+  { "key": 180, "value": "Bank Muscat Alkhuwair" },
+  { "key": 181, "value": "Bank Muscat Falaj Al Qabail" },
+  { "key": 336, "value": "Burjeel Hospital" },
+  { "key": 801, "value": "Mwasalat" },
+  { "key": 802, "value": "Mwasalat" },
+  { "key": 803, "value": "Mwasalat" },
+  { "key": 804, "value": "Mwasalat" },
+  { "key": 805, "value": "Mwasalat" },
+  { "key": 806, "value": "Mwasalat" },
+  { "key": 807, "value": "Mwasalat" },
+  { "key": 808, "value": "Mwasalat" },
+  { "key": 809, "value": "Mwasalat" },
+  { "key": 810, "value": "Mwasalat" },
+  { "key": 811, "value": "Mwasalat" },
+  { "key": 812, "value": "Mwasalat" },
+  { "key": 813, "value": "Mwasalat" },
+  { "key": 814, "value": "Mwasalat" },
+  { "key": 815, "value": "Mwasalat" },
+  { "key": 816, "value": "Mwasalat" },
+  { "key": 817, "value": "Mwasalat" },
+  { "key": 818, "value": "Mwasalat" },
+  { "key": 819, "value": "Mwasalat" },
+  { "key": 820, "value": "Mwasalat" },
+  { "key": 821, "value": "Mwasalat" },
+  { "key": 822, "value": "Mwasalat" },
+  { "key": 823, "value": "Mwasalat" },
+  { "key": 824, "value": "Mwasalat" },
+  { "key": 825, "value": "Mwasalat" },
+  { "key": 826, "value": "Mwasalat" },
+  { "key": 827, "value": "Mwasalat" },
+  { "key": 828, "value": "Mwasalat" },
+  { "key": 829, "value": "Mwasalat" },
+  { "key": 830, "value": "Mwasalat" },
+  { "key": 831, "value": "Mwasalat" },
+  { "key": 832, "value": "Mwasalat" },
+  { "key": 833, "value": "Mwasalat" },
+  { "key": 834, "value": "Mwasalat" },
+  { "key": 835, "value": "Mwasalat" },
+  { "key": 836, "value": "Mwasalat" },
+  { "key": 837, "value": "Mwasalat" },
+  { "key": 838, "value": "Mwasalat" },
+  { "key": 839, "value": "Mwasalat" },
+  { "key": 840, "value": "Mwasalat" },
+  { "key": 841, "value": "Mwasalat" },
+  { "key": 842, "value": "Mwasalat" },
+  { "key": 843, "value": "Mwasalat" },
+  { "key": 844, "value": "Mwasalat" },
+  { "key": 845, "value": "Mwasalat" },
+  { "key": 846, "value": "Mwasalat" },
+  { "key": 847, "value": "Mwasalat" },
+  { "key": 848, "value": "Mwasalat" },
+  { "key": 849, "value": "Mwasalat" },
+  { "key": 850, "value": "Mwasalat" },
+  { "key": 851, "value": "Mwasalat" },
+  { "key": 852, "value": "Mwasalat" },
+  { "key": 853, "value": "Mwasalat" },
+  { "key": 854, "value": "Mwasalat" },
+  { "key": 855, "value": "Mwasalat" },
+  { "key": 856, "value": "Mwasalat" },
+  { "key": 857, "value": "Mwasalat" },
+  { "key": 858, "value": "Mwasalat" },
+  { "key": 859, "value": "Mwasalat" },
+  { "key": 860, "value": "Mwasalat" },
+  { "key": 861, "value": "Mwasalat" },
+  { "key": 862, "value": "Mwasalat" },
+  { "key": 863, "value": "Mwasalat" },
+  { "key": 864, "value": "Mwasalat" },
+  { "key": 865, "value": "Mwasalat" },
+  { "key": 866, "value": "Mwasalat" },
+  { "key": 867, "value": "Mwasalat" },
+  { "key": 868, "value": "Mwasalat" },
+  { "key": 869, "value": "Mwasalat" },
+  { "key": 870, "value": "Mwasalat" },
+  { "key": 871, "value": "Mwasalat" },
+  { "key": 872, "value": "Mwasalat" },
+  { "key": 873, "value": "Mwasalat" },
+  { "key": 874, "value": "Mwasalat" },
+  { "key": 875, "value": "Mwasalat" },
+  { "key": 876, "value": "Mwasalat" },
+  { "key": 877, "value": "Mwasalat" },
+  { "key": 878, "value": "Mwasalat" },
+  { "key": 879, "value": "Mwasalat" },
+  { "key": 880, "value": "Mwasalat" },
+  { "key": 881, "value": "Mwasalat" },
+  { "key": 882, "value": "Mwasalat" },
+  { "key": 883, "value": "Mwasalat" },
+  { "key": 884, "value": "Mwasalat" },
+  { "key": 885, "value": "Mwasalat" },
+  { "key": 886, "value": "Mwasalat" },
+  { "key": 887, "value": "Mwasalat" },
+  { "key": 888, "value": "Mwasalat" },
+  { "key": 889, "value": "Mwasalat" },
+  { "key": 890, "value": "Mwasalat" },
+  { "key": 891, "value": "Mwasalat" },
+  { "key": 892, "value": "Mwasalat" },
+  { "key": 893, "value": "Mwasalat" },
+  { "key": 894, "value": "Mwasalat" },
+  { "key": 895, "value": "Mwasalat" },
+  { "key": 896, "value": "Mwasalat" },
+  { "key": 897, "value": "Mwasalat" },
+  { "key": 898, "value": "Mwasalat" },
+  { "key": 899, "value": "Mwasalat" },
+  { "key": 900, "value": "Mwasalat" },
+  { "key": 901, "value": "Mwasalat" },
+  { "key": 902, "value": "Mwasalat" },
+  { "key": 903, "value": "Mwasalat" },
+  { "key": 904, "value": "Mwasalat" },
+  { "key": 905, "value": "Mwasalat" },
+  { "key": 906, "value": "Mwasalat" },
+  { "key": 907, "value": "Mwasalat" },
+  { "key": 908, "value": "Mwasalat" },
+  { "key": 909, "value": "Mwasalat" },
+  { "key": 910, "value": "Mwasalat" },
+  { "key": 911, "value": "Mwasalat" },
+  { "key": 912, "value": "Mwasalat" },
+  { "key": 913, "value": "Mwasalat" },
+  { "key": 914, "value": "Mwasalat" },
+  { "key": 915, "value": "Mwasalat" },
+  { "key": 916, "value": "Mwasalat" },
+  { "key": 917, "value": "Mwasalat" },
+  { "key": 918, "value": "Mwasalat" },
+  { "key": 919, "value": "Mwasalat" },
+  { "key": 920, "value": "Mwasalat" },
+  { "key": 921, "value": "Mwasalat" },
+  { "key": 922, "value": "Mwasalat" },
+  { "key": 923, "value": "Mwasalat" },
+  { "key": 924, "value": "Mwasalat" },
+  { "key": 925, "value": "Mwasalat" },
+  { "key": 926, "value": "Mwasalat" },
+  { "key": 927, "value": "Mwasalat" },
+  { "key": 928, "value": "Mwasalat" },
+  { "key": 929, "value": "Mwasalat" },
+  { "key": 930, "value": "Mwasalat" },
+  { "key": 931, "value": "Mwasalat" },
+  { "key": 932, "value": "Mwasalat" },
+  { "key": 933, "value": "Mwasalat" },
+  { "key": 934, "value": "Mwasalat" },
+  { "key": 935, "value": "Mwasalat" },
+  { "key": 936, "value": "Mwasalat" },
+  { "key": 937, "value": "Mwasalat" },
+  { "key": 938, "value": "Mwasalat" },
+  { "key": 939, "value": "Mwasalat" },
+  { "key": 940, "value": "Mwasalat" },
+  { "key": 941, "value": "Mwasalat" },
+  { "key": 942, "value": "Mwasalat" },
+  { "key": 943, "value": "Mwasalat" },
+  { "key": 944, "value": "Mwasalat" },
+  { "key": 945, "value": "Mwasalat" },
+  { "key": 946, "value": "Mwasalat" },
+  { "key": 947, "value": "Mwasalat" },
+  { "key": 948, "value": "Mwasalat" },
+  { "key": 949, "value": "Mwasalat" },
+  { "key": 950, "value": "Mwasalat" },
+  { "key": 951, "value": "Mwasalat" },
+  { "key": 952, "value": "Mwasalat" },
+  { "key": 953, "value": "Mwasalat" },
+  { "key": 954, "value": "Mwasalat" },
+  { "key": 955, "value": "Mwasalat" },
+  { "key": 956, "value": "Mwasalat" },
+  { "key": 957, "value": "Mwasalat" },
+  { "key": 958, "value": "Mwasalat" },
+  { "key": 959, "value": "Mwasalat" },
+  { "key": 960, "value": "Mwasalat" },
+  { "key": 961, "value": "Mwasalat" },
+  { "key": 962, "value": "Mwasalat" },
+  { "key": 963, "value": "Mwasalat" },
+  { "key": 964, "value": "Mwasalat" },
+  { "key": 965, "value": "Mwasalat" },
+  { "key": 966, "value": "Mwasalat" },
+  { "key": 967, "value": "Mwasalat" },
+  { "key": 968, "value": "Mwasalat" },
+  { "key": 969, "value": "Mwasalat" },
+  { "key": 970, "value": "Mwasalat" },
+  { "key": 971, "value": "Mwasalat" },
+  { "key": 972, "value": "Mwasalat" },
+  { "key": 973, "value": "Mwasalat" },
+  { "key": 974, "value": "Mwasalat" },
+  { "key": 975, "value": "Mwasalat" },
+  { "key": 976, "value": "Mwasalat" },
+  { "key": 977, "value": "Mwasalat" },
+  { "key": 978, "value": "Mwasalat" },
+  { "key": 979, "value": "Mwasalat" },
+  { "key": 980, "value": "Mwasalat" },
+  { "key": 981, "value": "Mwasalat" },
+  { "key": 982, "value": "Mwasalat" },
+  { "key": 983, "value": "Mwasalat" },
+  { "key": 984, "value": "Mwasalat" },
+  { "key": 985, "value": "Mwasalat" },
+  { "key": 986, "value": "Mwasalat" },
+  { "key": 987, "value": "Mwasalat" },
+  { "key": 988, "value": "Mwasalat" },
+  { "key": 989, "value": "Mwasalat" },
+  { "key": 990, "value": "Mwasalat" },
+  { "key": 991, "value": "Mwasalat" },
+  { "key": 992, "value": "Mwasalat" },
+  { "key": 993, "value": "Mwasalat" },
+  { "key": 994, "value": "Mwasalat" },
+  { "key": 995, "value": "Mwasalat" },
+  { "key": 996, "value": "Mwasalat" },
+  { "key": 997, "value": "Mwasalat" },
+  { "key": 998, "value": "Mwasalat" },
+  { "key": 999, "value": "Mwasalat" },
+  { "key": 1000, "value": "Mwasalat" },
+  { "key": 1001, "value": "Mwasalat" },
+  { "key": 1002, "value": "Mwasalat" },
+  { "key": 1003, "value": "Mwasalat" },
+  { "key": 1004, "value": "Mwasalat" },
+  { "key": 1005, "value": "Mwasalat" },
+  { "key": 1006, "value": "Mwasalat" },
+  { "key": 1007, "value": "Mwasalat" },
+  { "key": 1008, "value": "Mwasalat" },
+  { "key": 1009, "value": "Mwasalat" },
+  { "key": 1010, "value": "Mwasalat" },
+  { "key": 1011, "value": "Mwasalat" },
+  { "key": 1012, "value": "Mwasalat" },
+  { "key": 1013, "value": "Mwasalat" },
+  { "key": 1014, "value": "Mwasalat" },
+  { "key": 1015, "value": "Mwasalat" },
+  { "key": 1016, "value": "Mwasalat" },
+  { "key": 1017, "value": "Mwasalat" },
+  { "key": 1018, "value": "Mwasalat" },
+  { "key": 1019, "value": "Mwasalat" },
+  { "key": 1020, "value": "Mwasalat" },
+  { "key": 1021, "value": "Mwasalat" },
+  { "key": 1022, "value": "Mwasalat" },
+  { "key": 1023, "value": "Mwasalat" },
+  { "key": 1024, "value": "Mwasalat" },
+  { "key": 1025, "value": "Mwasalat" },
+  { "key": 1026, "value": "Mwasalat" },
+  { "key": 1027, "value": "Mwasalat" },
+  { "key": 1028, "value": "Mwasalat" },
+  { "key": 1029, "value": "Mwasalat" },
+  { "key": 1030, "value": "Mwasalat" },
+  { "key": 1031, "value": "Mwasalat" },
+  { "key": 1032, "value": "Mwasalat" },
+  { "key": 1033, "value": "Mwasalat" },
+  { "key": 1034, "value": "Mwasalat" },
+  { "key": 1035, "value": "Mwasalat" },
+  { "key": 1036, "value": "Mwasalat" },
+  { "key": 1037, "value": "Mwasalat" },
+  { "key": 1038, "value": "Mwasalat" },
+  { "key": 1039, "value": "Mwasalat" },
+  { "key": 1040, "value": "Mwasalat" },
+  { "key": 1041, "value": "Mwasalat" },
+  { "key": 1042, "value": "Mwasalat" },
+  { "key": 1043, "value": "Mwasalat" },
+  { "key": 1044, "value": "Mwasalat" },
+  { "key": 1045, "value": "Mwasalat" },
+  { "key": 1046, "value": "Mwasalat" },
+  { "key": 1047, "value": "Mwasalat" },
+  { "key": 1048, "value": "Mwasalat" },
+  { "key": 1049, "value": "Mwasalat" },
+  { "key": 1050, "value": "Mwasalat" },
+  { "key": 1051, "value": "Mwasalat" },
+  { "key": 1052, "value": "Mwasalat" },
+  { "key": 1053, "value": "Mwasalat" },
+  { "key": 1054, "value": "Mwasalat" },
+  { "key": 1055, "value": "Mwasalat" },
+  { "key": 1056, "value": "Mwasalat" },
+  { "key": 1057, "value": "Mwasalat" },
+  { "key": 1058, "value": "Mwasalat" },
+  { "key": 1059, "value": "Mwasalat" },
+  { "key": 296, "value": "Salalah Port" },
+  { "key": 233, "value": "City Centre Qurum" },
+  { "key": 234, "value": "City Centre Seeb" },
+  { "key": 518, "value": "City Centre Sohar" },
+  { "key": 520, "value": "Oman Avenue Mall" },
+  { "key": 119, "value": "Grand Hyatt" },
+  { "key": 189, "value": "BMW" },
+  { "key": 190, "value": "Crown Plaza" },
+  { "key": 191, "value": "Bank Sohar" },
+  { "key": 256, "value": "Sohar Fort" },
+  { "key": 257, "value": "Nizwa Fort" },
+  { "key": 618, "value": "Saih Rawl Camp" },
+  { "key": 331, "value": "Ahli Bank" },
+  { "key": 525, "value": "Bank Dhofar" },
+  { "key": 303, "value": "Panorama Mall" },
+  { "key": 583, "value": "Harweel" },
+  { "key": 128, "value": "Bank Muscat" },
+  { "key": 132, "value": "Kaldi Coffee" },
+  { "key": 135, "value": "Kaldi Coffee" },
+  { "key": 136, "value": "Kaldi Coffee" },
+  { "key": 139, "value": "Kaldi Coffee" },
+  { "key": 141, "value": "Kaldi Coffee" },
+  { "key": 159, "value": "Kaldi Coffee" },
+  { "key": 164, "value": "Kaldi Coffee" },
+  { "key": 192, "value": "Kaldi Coffee" },
+  { "key": 193, "value": "Kaldi Coffee" },
+  { "key": 194, "value": "Kaldi Coffee" },
+  { "key": 314, "value": "Kaldi Coffee" },
+  { "key": 154, "value": "Royal Opera House Muscat" },
+  { "key": 244, "value": "Daleel Petroleum" },
+  { "key": 316, "value": "Landmark Oasis Mall" },
+  { "key": 544, "value": "Landmark Oasis Mall" },
+  { "key": 212, "value": "Markaz-Al-Bhaja" },
+  { "key": 393, "value": "Sablat Matrah" },
+  { "key": 315, "value": "Mercedes" },
+  { "key": 351, "value": "Sheraton Hotel" },
+  { "key": 379, "value": "Toyota Service" },
+  { "key": 377, "value": "Toyota Service" },
+  { "key": 376, "value": "Toyota Service" },
+  { "key": 380, "value": "Toyota Service" },
+  { "key": 383, "value": "Toyota Service" },
+  { "key": 378, "value": "Toyota Service" },
+  { "key": 381, "value": "Toyota Service" },
+  { "key": 539, "value": "LULU Al Lawami" },
+  { "key": 615, "value": "LULU Ruwi" },
+  { "key": 538, "value": "Nujum Al Aremat Mall" },
+  { "key": 211, "value": "Muscat Grand Mall" },
+  { "key": 341, "value": "Ahli Bank" },
+  { "key": 342, "value": "Ahli Bank" },
+  { "key": 631, "value": "Omantel" },
+  { "key": 259, "value": "Fun-Zone" },
+  { "key": 601, "value": "Oman LNG HAS" },
+  { "key": 604, "value": "Oman LNG HAS" },
+  { "key": 274, "value": "KIA Service" },
+  { "key": 552, "value": "Bank Dhofar" },
+  { "key": 553, "value": "Bank Dhofar" },
+  { "key": 554, "value": "Bank Dhofar" },
+  { "key": 555, "value": "Bank Dhofar" },
+  { "key": 559, "value": "Bank Dhofar" },
+  { "key": 271, "value": "KIA Service" },
+  { "key": 610, "value": "KIA Service" },
+  { "key": 392, "value": "Buffalo Wild Wings" },
+  { "key": 611, "value": "TBA Services" },
+  { "key": 310, "value": "Ford Services" },
+  { "key": 612, "value": "Ford Services" },
+  { "key": 613, "value": "Lexus Services" },
+  { "key": 542, "value": "Crown Plaza Duqm" },
+  { "key": 609, "value": "Toyota Service" },
+  { "key": 195, "value": "Crown Plaza" },
+  { "key": 109, "value": "Kalbou Park" },
+  { "key": 471, "value": "AFANDINA" },
+  { "key": 517, "value": "Caribou Coffee" },
+  { "key": 453, "value": "Omantel" },
+  { "key": 488, "value": "Carrefour" },
+  { "key": 541, "value": "Crowne Plaza Salalah" },
+  { "key": 361, "value": "Bait Al Luban" },
+  { "key": 557, "value": "Bank Dhofar" },
+  { "key": 360, "value": "Burger King" },
+  { "key": 642, "value": "Omantel" },
+  { "key": 550, "value": "Bank Dhofar" },
+  { "key": 551, "value": "Bank Dhofar" },
+  { "key": 556, "value": "Bank Dhofar" },
+  { "key": 558, "value": "Bank Dhofar" },
+  { "key": 475, "value": "Carrefour" },
+  { "key": 489, "value": "Carrefour" },
+  { "key": 504, "value": "Carrefour" },
+  { "key": 505, "value": "Carrefour" },
+  { "key": 506, "value": "Carrefour" },
+  { "key": 507, "value": "Carrefour" },
+  { "key": 527, "value": "Carrefour" },
+  { "key": 528, "value": "Carrefour" },
+  { "key": 529, "value": "Carrefour" },
+  { "key": 530, "value": "Carrefour" },
+  { "key": 531, "value": "Carrefour" },
+  { "key": 622, "value": "Carrefour" },
+  { "key": 329, "value": "Toyota Service" },
+  { "key": 382, "value": "Toyota Service" },
+  { "key": 384, "value": "Toyota Service" },
+  { "key": 536, "value": "Crown Plaza Sohar" },
+  { "key": 537, "value": "CPMuscat OCEC" },
+  { "key": 515, "value": "McDonalds WiFi" },
+  { "key": 560, "value": "McDonalds WiFi" },
+  { "key": 561, "value": "McDonalds WiFi" },
+  { "key": 562, "value": "McDonalds WiFi" },
+  { "key": 563, "value": "McDonalds WiFi" },
+  { "key": 564, "value": "McDonalds WiFi" },
+  { "key": 565, "value": "McDonalds WiFi" },
+  { "key": 566, "value": "McDonalds WiFi" },
+  { "key": 567, "value": "McDonalds WiFi" },
+  { "key": 568, "value": "McDonalds WiFi" },
+  { "key": 569, "value": "McDonalds WiFi" },
+  { "key": 570, "value": "McDonalds WiFi" },
+  { "key": 571, "value": "McDonalds WiFi" },
+  { "key": 572, "value": "McDonalds WiFi" },
+  { "key": 573, "value": "McDonalds WiFi" },
+  { "key": 574, "value": "McDonalds WiFi" },
+  { "key": 575, "value": "McDonalds WiFi" },
+  { "key": 576, "value": "McDonalds WiFi" },
+  { "key": 577, "value": "McDonalds WiFi" },
+  { "key": 578, "value": "McDonalds WiFi" },
+  { "key": 579, "value": "McDonalds WiFi" },
+  { "key": 580, "value": "McDonalds WiFi" },
+  { "key": 608, "value": "McDonalds WiFi" },
+  { "key": 626, "value": "McDonalds WiFi" },
+  { "key": 627, "value": "McDonalds WiFi" },
+  { "key": 639, "value": "McDonalds WiFi" },
+  { "key": 389, "value": "Muscat Airport" },
+  { "key": 213, "value": "Salalah Airport" },
+  { "key": 545, "value": "Duqm Airport" },
+  { "key": 375, "value": "Mustafa Sultan Enterprises L.L.C" },
+  { "key": 581, "value": "Oasis Mall Salalah" },
+  { "key": 649, "value": "PDO Nimr Camp" },
+  { "key": 648, "value": "PDO Marmul Camp" },
+  { "key": 649, "value": "PDO Nimr Camp" },
+  { "key": 648, "value": "PDO Marmul Camp" },
+  { "key": 650, "value": "Kaldi AL Muzan Mall" },
+  { "key": 651, "value": "Kaldi Coffee" },
+  { "key": 652, "value": "PDO TAC Lekhwair Halliburton" },
+  { "key": 653, "value": "PDO TAC Lekhwair IFM" },
+  { "key": 654, "value": "PDO TAC Fahud Offsat-1" },
+  { "key": 655, "value": "PDO Rima Camp" },
+  {
+    "value": "Omantel HQ",
+    "key": 22
+  },
+  {
+    "value": "OEC",
+    "key": 32
+  },
+  {
+    "value": "CISCO POC",
+    "key": 98
+  },
+  {
+    "value": "NFC",
+    "key": 101
+  },
+  {
+    "value": "Al Khwair Park",
+    "key": 106
+  },
+  {
+    "value": "Ghubra Lake Park",
+    "key": 107
+  },
+  {
+    "value": "Wadi Kabeer Park",
+    "key": 108
+  },
+  {
+    "value": "Al Makan Cafe",
+    "key": 110
+  },
+  {
+    "value": "Address cafe",
+    "key": 111
+  },
+  {
+    "value": "Darcy kitchen MQ",
+    "key": 112
+  },
+  {
+    "value": "Mood Cafe MQ",
+    "key": 114
+  },
+  {
+    "value": "Toot Cafe",
+    "key": 116
+  },
+  {
+    "value": "Second Cup Shati",
+    "key": 117
+  },
+  {
+    "value": "Second Cup CCC",
+    "key": 118
+  },
+  {
+    "value": "Tche-Tche Cafe",
+    "key": 120
+  },
+  {
+    "value": "Qurum CC",
+    "key": 121
+  },
+  {
+    "value": "Starbucks Al Shatti",
+    "key": 122
+  },
+  {
+    "value": "Starbucks MQ",
+    "key": 123
+  },
+  {
+    "value": "Starbucks Fortune",
+    "key": 124
+  },
+  {
+    "value": "Starbucks Seeb CC",
+    "key": 125
+  },
+  {
+    "value": "Star Bucks Beach",
+    "key": 127
+  },
+  {
+    "value": "Tche Tche Cafe Wave",
+    "key": 129
+  },
+  {
+    "value": "Muscat Airport",
+    "key": 130
+  },
+  {
+    "value": "Costa Qurum CC",
+    "key": 131
+  },
+  {
+    "value": "Costa Seeb City Center",
+    "key": 133
+  },
+  {
+    "value": "Costa_Bareq Shati",
+    "key": 134
+  },
+  {
+    "value": "Costa LULU",
+    "key": 137
+  },
+  {
+    "value": "Costa Wave",
+    "key": 138
+  },
+  {
+    "value": "Starbucks Wave",
+    "key": 144
+  },
+  {
+    "value": "Titanic Cafe",
+    "key": 147
+  },
+  {
+    "value": "Darcy kitchen Shatti",
+    "key": 148
+  },
+  {
+    "value": "ROP FERRY",
+    "key": 149
+  },
+  {
+    "value": "Omantel  MGM Store",
+    "key": 155
+  },
+  {
+    "value": "Costa November Street",
+    "key": 160
+  },
+  {
+    "value": "Costa MGM",
+    "key": 161
+  },
+  {
+    "value": "Costa_Al Khoud",
+    "key": 162
+  },
+  {
+    "value": "Costa Al Araimi",
+    "key": 165
+  },
+  {
+    "value": "BANK MUSCAT HQ GUEST",
+    "key": 179
+  },
+  {
+    "value": "AK-1",
+    "key": 182
+  },
+  {
+    "value": "AK-2",
+    "key": 183
+  },
+  {
+    "value": "AK-3",
+    "key": 184
+  },
+  {
+    "value": "AL FARDHAN",
+    "key": 185
+  },
+  {
+    "value": "AK-33",
+    "key": 186
+  },
+  {
+    "value": "Omran",
+    "key": 188
+  },
+  {
+    "value": "Moca More",
+    "key": 199
+  },
+  {
+    "value": "Coppa Cafe",
+    "key": 200
+  },
+  {
+    "value": "KIOSK AIRPORT",
+    "key": 203
+  },
+  {
+    "value": "Lulu-Darsait",
+    "key": 206
+  },
+  {
+    "value": "Lulu Boushar - Ibhar",
+    "key": 207
+  },
+  {
+    "value": "Seeb Stadium",
+    "key": 210
+  },
+  {
+    "value": "Salalah kiosk",
+    "key": 225
+  },
+  {
+    "value": "Sultan Qaboos University Hall",
+    "key": 226
+  },
+  {
+    "value": "Choclate Cafe",
+    "key": 235
+  },
+  {
+    "value": "Muscat-airport-new",
+    "key": 236
+  },
+  {
+    "value": "Bank Muscat 1x",
+    "key": 237
+  },
+  {
+    "value": "MoreCafe",
+    "key": 239
+  },
+  {
+    "value": "HSBC HQ",
+    "key": 240
+  },
+  {
+    "value": "HM Sultan Qaboos Award",
+    "key": 243
+  },
+  {
+    "value": "Cornice Cafe",
+    "key": 245
+  },
+  {
+    "value": "ONTC",
+    "key": 246
+  },
+  {
+    "value": "Costa Coffee Ghala Heights",
+    "key": 247
+  },
+  {
+    "value": "Symposium",
+    "key": 249
+  },
+  {
+    "value": "Aamas Cafe",
+    "key": 250
+  },
+  {
+    "value": "Browniz cafe",
+    "key": 251
+  },
+  {
+    "value": "HFCC",
+    "key": 252
+  },
+  {
+    "value": "SQU FOSS 2015",
+    "key": 253
+  },
+  {
+    "value": "Hormuz",
+    "key": 254
+  },
+  {
+    "value": "second cup al hail",
+    "key": 255
+  },
+  {
+    "value": "Salalah Frankincense Land Museum Location",
+    "key": 258
+  },
+  {
+    "value": "omantel155",
+    "key": 260
+  },
+  {
+    "value": "training test",
+    "key": 261
+  },
+  {
+    "value": "Al_Bustan",
+    "key": 262
+  },
+  {
+    "value": "Bariq Al Shati Ibhar",
+    "key": 263
+  },
+  {
+    "value": "Sabco Center Ibhar",
+    "key": 264
+  },
+  {
+    "value": "Al Bustan Palace",
+    "key": 265
+  },
+  {
+    "value": "UM-Hakeem-School",
+    "key": 266
+  },
+  {
+    "value": "Al Sukariya Cafe Ibhar",
+    "key": 267
+  },
+  {
+    "value": "Al-Hajeer-Village",
+    "key": 268
+  },
+  {
+    "value": "E oman Comex",
+    "key": 269
+  },
+  {
+    "value": "Barka-Mall",
+    "key": 270
+  },
+  {
+    "value": "Sur Stadium",
+    "key": 272
+  },
+  {
+    "value": "Nizwa Grand Mall",
+    "key": 275
+  },
+  {
+    "value": "Sas for Entreprenuership",
+    "key": 276
+  },
+  {
+    "value": "Festival Camp Salalah",
+    "key": 277
+  },
+  {
+    "value": "Kiosk And Grill",
+    "key": 278
+  },
+  {
+    "value": "Old Garash Restaurant",
+    "key": 279
+  },
+  {
+    "value": "Al Sham Palace",
+    "key": 280
+  },
+  {
+    "value": "Maestro-Cafe",
+    "key": 281
+  },
+  {
+    "value": "New Garash",
+    "key": 282
+  },
+  {
+    "value": "Vinisia Cafe",
+    "key": 283
+  },
+  {
+    "value": "Sport Cafe",
+    "key": 284
+  },
+  {
+    "value": "ArabVilla Restaurant",
+    "key": 285
+  },
+  {
+    "value": "Al Masa Mall",
+    "key": 286
+  },
+  {
+    "value": "Costa Al Khoud",
+    "key": 287
+  },
+  {
+    "value": "traveller oasis",
+    "key": 288
+  },
+  {
+    "value": "Advertising Testing",
+    "key": 289
+  },
+  {
+    "value": "Love Street Free Ibhar",
+    "key": 290
+  },
+  {
+    "value": "Al-Khoud Street",
+    "key": 291
+  },
+  {
+    "value": "Beirut Cafe Free Ibhar",
+    "key": 292
+  },
+  {
+    "value": "Jawar-Al-Shatti Free Ibhar",
+    "key": 293
+  },
+  {
+    "value": "Oscar Cafe Free Ibhar",
+    "key": 294
+  },
+  {
+    "value": "Oasis House",
+    "key": 295
+  },
+  {
+    "value": "SAS-48 Hotel Crowne Plaza Sohar",
+    "key": 297
+  },
+  {
+    "value": "KOM 5",
+    "key": 298
+  },
+  {
+    "value": "Civil Aviation Club",
+    "key": 299
+  },
+  {
+    "value": "PDO",
+    "key": 300
+  },
+  {
+    "value": "Friendi Shop",
+    "key": 304
+  },
+  {
+    "value": "Baith Al Maha",
+    "key": 305
+  },
+  {
+    "value": "Shatti  Cinema",
+    "key": 306
+  },
+  {
+    "value": "Shiraz-Cafe",
+    "key": 307
+  },
+  {
+    "value": "Rakan-Cafe",
+    "key": 311
+  },
+  {
+    "value": "Barka Grand Center",
+    "key": 312
+  },
+  {
+    "value": "Country Club",
+    "key": 313
+  },
+  {
+    "value": "Panorama Mall City Cinema",
+    "key": 317
+  },
+  {
+    "value": "Al-Madina Logistic",
+    "key": 318
+  },
+  {
+    "value": "Bank Muscat Mabela",
+    "key": 320
+  },
+  {
+    "value": "Red Bull Event",
+    "key": 321
+  },
+  {
+    "value": "Costa walk Mall",
+    "key": 322
+  },
+  {
+    "value": "China Mall Barka",
+    "key": 324
+  },
+  {
+    "value": "Wave Golf Club",
+    "key": 325
+  },
+  {
+    "value": "Sun Country Cafe",
+    "key": 326
+  },
+  {
+    "value": "OMAN TECH AWARDS",
+    "key": 327
+  },
+  {
+    "value": "SGRF",
+    "key": 328
+  },
+  {
+    "value": "ROH ADMIN",
+    "key": 330
+  },
+  {
+    "value": "Tanfeedh",
+    "key": 333
+  },
+  {
+    "value": "MOS TANFEEDH",
+    "key": 335
+  },
+  {
+    "value": "DRAGON MART BARKHA",
+    "key": 337
+  },
+  {
+    "value": "Oman Oil",
+    "key": 338
+  },
+  {
+    "value": "NBO Golf Event",
+    "key": 340
+  },
+  {
+    "value": "KIMS HOSPITAL RUWI",
+    "key": 343
+  },
+  {
+    "value": "Hotel Desert Night Camp",
+    "key": 344
+  },
+  {
+    "value": "Red Bull Event Muttrah Port",
+    "key": 345
+  },
+  {
+    "value": "Red Bull Event-Public",
+    "key": 347
+  },
+  {
+    "value": "Moorish Cafe",
+    "key": 348
+  },
+  {
+    "value": "Wattayah Stadium",
+    "key": 349
+  },
+  {
+    "value": "Al Mouj",
+    "key": 350
+  },
+  {
+    "value": "Mars Hypermarket Al-khoud",
+    "key": 352
+  },
+  {
+    "value": "Lulu Darsait",
+    "key": 353
+  },
+  {
+    "value": "Lulu Bousher",
+    "key": 354
+  },
+  {
+    "value": "Hotel Shangrila",
+    "key": 355
+  },
+  {
+    "value": "National Museum",
+    "key": 356
+  },
+  {
+    "value": "Grand Millennium OSHRM",
+    "key": 357
+  },
+  {
+    "value": "Airport Kiosk",
+    "key": 358
+  },
+  {
+    "value": "Deli Cafe Mawallaha",
+    "key": 359
+  },
+  {
+    "value": "Texas Chicken Al-Khuwair",
+    "key": 362
+  },
+  {
+    "value": "Deli Cafe Mina Al Fahal",
+    "key": 363
+  },
+  {
+    "value": "Marina Bandar",
+    "key": 364
+  },
+  {
+    "value": "Omantel ICT Event Hotel Grand Hyatt",
+    "key": 365
+  },
+  {
+    "value": "NBO-Golf-Event",
+    "key": 366
+  },
+  {
+    "value": "MOE",
+    "key": 367
+  },
+  {
+    "value": "Omantel Matrah Event",
+    "key": 368
+  },
+  {
+    "value": "Arbal Event",
+    "key": 369
+  },
+  {
+    "value": "al mazaar",
+    "key": 370
+  },
+  {
+    "value": "e.oman PACA ITA Event",
+    "key": 371
+  },
+  {
+    "value": "Automatic Restaurant Al-Khuwair",
+    "key": 373
+  },
+  {
+    "value": "Al Mouj Marina Area",
+    "key": 374
+  },
+  {
+    "value": "Al Mouj Walk Mall",
+    "key": 385
+  },
+  {
+    "value": "New Muscat Airport_EVI-1",
+    "key": 386
+  },
+  {
+    "value": "New Muscat Airport_EVI-2",
+    "key": 387
+  },
+  {
+    "value": "New Muscat Airport_EVI-3",
+    "key": 388
+  },
+  {
+    "value": "Automatic Restaurant Gobrah",
+    "key": 394
+  },
+  {
+    "value": "Automatic Restaurant Seeb",
+    "key": 395
+  },
+  {
+    "value": "Khasab Castle Fort",
+    "key": 396
+  },
+  {
+    "value": "Bait Al Noman Castle",
+    "key": 397
+  },
+  {
+    "value": "Nakhal Fort",
+    "key": 398
+  },
+  {
+    "value": "Jabreen Castle",
+    "key": 399
+  },
+  {
+    "value": "Al Hillah Castle",
+    "key": 400
+  },
+  {
+    "value": "Bariq Al Shati qurum",
+    "key": 401
+  },
+  {
+    "value": "Oman club Al Khwair",
+    "key": 402
+  },
+  {
+    "value": "Oasis House shatti",
+    "key": 403
+  },
+  {
+    "value": "Sabco Qurum",
+    "key": 404
+  },
+  {
+    "value": "Al Masa Mall Qurum",
+    "key": 405
+  },
+  {
+    "value": "Al Baladna Cafe",
+    "key": 406
+  },
+  {
+    "value": "AL Fishwai Resturant",
+    "key": 407
+  },
+  {
+    "value": "Tche Tche Cafe wave",
+    "key": 408
+  },
+  {
+    "value": "Jawharat Al-Shati",
+    "key": 409
+  },
+  {
+    "value": "Beirot Cafe qurum",
+    "key": 410
+  },
+  {
+    "value": "Panorama Cafe",
+    "key": 411
+  },
+  {
+    "value": "Al Barza Cafe",
+    "key": 412
+  },
+  {
+    "value": "Al Mukhtar Restaurant",
+    "key": 413
+  },
+  {
+    "value": "AL Dar Cafe",
+    "key": 414
+  },
+  {
+    "value": "Fun Zone",
+    "key": 415
+  },
+  {
+    "value": "Baith AL maha",
+    "key": 416
+  },
+  {
+    "value": "Rawasco",
+    "key": 417
+  },
+  {
+    "value": "Turkey restaurant",
+    "key": 418
+  },
+  {
+    "value": "Istanbul Restaurant",
+    "key": 419
+  },
+  {
+    "value": "Dar Al Sada",
+    "key": 422
+  },
+  {
+    "value": "Oscars",
+    "key": 423
+  },
+  {
+    "value": "Shiraz Qafe",
+    "key": 424
+  },
+  {
+    "value": "Markaz Al Bahja",
+    "key": 426
+  },
+  {
+    "value": "AL Shukriya",
+    "key": 427
+  },
+  {
+    "value": "Qurum Park 802.1x",
+    "key": 428
+  },
+  {
+    "value": "Amerat Park",
+    "key": 429
+  },
+  {
+    "value": "Wadi Kabeer Park",
+    "key": 430
+  },
+  {
+    "value": "Kalbouh Park",
+    "key": 431
+  },
+  {
+    "value": "Riyam Park",
+    "key": 432
+  },
+  {
+    "value": "Al Khwair Park",
+    "key": 433
+  },
+  {
+    "value": "Naseem Park",
+    "key": 434
+  },
+  {
+    "value": "Royal Opera",
+    "key": 435
+  },
+  {
+    "value": "Al khoudh Street",
+    "key": 436
+  },
+  {
+    "value": "Lulu Baousher",
+    "key": 437
+  },
+  {
+    "value": "Lulu Darsait",
+    "key": 438
+  },
+  {
+    "value": "Muscat Grand Mall",
+    "key": 439
+  },
+  {
+    "value": "Love street",
+    "key": 443
+  },
+  {
+    "value": "Qurum City Center",
+    "key": 444
+  },
+  {
+    "value": "Muscat  City Center",
+    "key": 445
+  },
+  {
+    "value": "AL Muruj Cafe",
+    "key": 447
+  },
+  {
+    "value": "Ghobra_park",
+    "key": 448
+  },
+  {
+    "value": "Omantel Al Khoud",
+    "key": 451
+  },
+  {
+    "value": "Omantel SQU",
+    "key": 452
+  },
+  {
+    "value": "Omantel QCC",
+    "key": 454
+  },
+  {
+    "value": "Omantel Zakher",
+    "key": 455
+  },
+  {
+    "value": "Omantel Al Qurum",
+    "key": 456
+  },
+  {
+    "value": "Seeb_Stadium",
+    "key": 457
+  },
+  {
+    "value": "Rakan Cafe",
+    "key": 458
+  },
+  {
+    "value": "Sun Country Cafe",
+    "key": 459
+  },
+  {
+    "value": "Oman Bowling Club",
+    "key": 460
+  },
+  {
+    "value": "Symposium-SQU",
+    "key": 463
+  },
+  {
+    "value": "Browniz cafe",
+    "key": 465
+  },
+  {
+    "value": "SQU FOSS 2015",
+    "key": 466
+  },
+  {
+    "value": "Sur Stadium",
+    "key": 467
+  },
+  {
+    "value": "Mauryas Restaurant",
+    "key": 468
+  },
+  {
+    "value": "Al Mouj Promenade",
+    "key": 469
+  },
+  {
+    "value": "Spar Supermarket Al-khuwair",
+    "key": 470
+  },
+  {
+    "value": "Spar Supermarket Ruwi-MBD",
+    "key": 472
+  },
+  {
+    "value": "Saada Sport Complex Salalah Oman Handball Event",
+    "key": 473
+  },
+  {
+    "value": "Atina Land Salalah",
+    "key": 474
+  },
+  {
+    "value": "Al Baleed Restaurant",
+    "key": 476
+  },
+  {
+    "value": "Blad Sur Castle",
+    "key": 477
+  },
+  {
+    "value": "Mutrah Fort",
+    "key": 478
+  },
+  {
+    "value": "Quriyat Castle",
+    "key": 479
+  },
+  {
+    "value": "Bahla Fort",
+    "key": 480
+  },
+  {
+    "value": "AlAija Castle",
+    "key": 481
+  },
+  {
+    "value": "RMS Ruwi",
+    "key": 482
+  },
+  {
+    "value": "Emax",
+    "key": 483
+  },
+  {
+    "value": "Dominos Barka",
+    "key": 484
+  },
+  {
+    "value": "MAM Camp",
+    "key": 485
+  },
+  {
+    "value": "Shafa Camp",
+    "key": 486
+  },
+  {
+    "value": "Mahut Camp",
+    "key": 487
+  },
+  {
+    "value": "Travel Oasis",
+    "key": 490
+  },
+  {
+    "value": "Global Village",
+    "key": 491
+  },
+  {
+    "value": "Festival Camp",
+    "key": 492
+  },
+  {
+    "value": "Central Market",
+    "key": 493
+  },
+  {
+    "value": "Kiosk  and  Grill Slalalah",
+    "key": 494
+  },
+  {
+    "value": "Gharash Restaurant Slalah",
+    "key": 495
+  },
+  {
+    "value": "Al-Sham-Palace",
+    "key": 496
+  },
+  {
+    "value": "Maestro-Cafe",
+    "key": 497
+  },
+  {
+    "value": "New-Garash",
+    "key": 498
+  },
+  {
+    "value": "Vinisia-Cafe",
+    "key": 499
+  },
+  {
+    "value": "Sport Cafe",
+    "key": 500
+  },
+  {
+    "value": "ArabVilla Restaurant",
+    "key": 501
+  },
+  {
+    "value": "Reem-Al-Jajeera",
+    "key": 502
+  },
+  {
+    "value": "Cornice Cafe",
+    "key": 503
+  },
+  {
+    "value": "China Mall Sohar",
+    "key": 508
+  },
+  {
+    "value": "ICT Summit",
+    "key": 509
+  },
+  {
+    "value": "Muscat City Center",
+    "key": 510
+  },
+  {
+    "value": "Qurum City Center",
+    "key": 511
+  },
+  {
+    "value": "Amerat Cricket Club",
+    "key": 512
+  },
+  {
+    "value": "Caribou Coffee Bariq Al Shatti",
+    "key": 514
+  },
+  {
+    "value": "ALARIMI Mall",
+    "key": 516
+  },
+  {
+    "value": "Sombrero Cafe",
+    "key": 519
+  },
+  {
+    "value": "Oman Golf Event",
+    "key": 521
+  },
+  {
+    "value": "OTTC",
+    "key": 522
+  },
+  {
+    "value": "Muscat Mall",
+    "key": 523
+  },
+  {
+    "value": "Oman Aquarium",
+    "key": 524
+  },
+  {
+    "value": "Cafe Vergnano",
+    "key": 526
+  },
+  {
+    "value": "BGP",
+    "key": 532
+  },
+  {
+    "value": "BGP",
+    "key": 533
+  },
+  {
+    "value": "Arjeela Cafe",
+    "key": 534
+  },
+  {
+    "value": "Oman Aviation PACA",
+    "key": 535
+  },
+  {
+    "value": "Omantel Tennis Event",
+    "key": 540
+  },
+  {
+    "value": "INTERCONTINENTAL MUSCAT",
+    "key": 543
+  },
+  {
+    "value": "Hotel Hoiliday Inn Muscat",
+    "key": 546
+  },
+  {
+    "value": "Amare Cafe",
+    "key": 547
+  },
+  {
+    "value": "NIssan service",
+    "key": 548
+  },
+  {
+    "value": "Caribou Coffe alMouj",
+    "key": 549
+  },
+  {
+    "value": "PDO staff",
+    "key": 582
+  },
+  {
+    "value": "Aryaas Al-Khuwair",
+    "key": 602
+  },
+  {
+    "value": "MOH-Field-Hospital",
+    "key": 605
+  },
+  {
+    "value": "Al Noman Mall Barka",
+    "key": 614
+  },
+  {
+    "value": "Hail Square Guest",
+    "key": 616
+  },
+  {
+    "value": "Hail Square Tenant",
+    "key": 617
+  },
+  {
+    "value": "PDO-SRL-Staff",
+    "key": 619
+  },
+  {
+    "value": "Oman Cricket Amarat",
+    "key": 624
+  },
+  {
+    "value": "PDO Energy Development Oman",
+    "key": 632
+  },
+  {
+    "value": "PDO Energy Development Oman",
+    "key": 633
+  },
+  {
+    "value": "Omantel TRA",
+    "key": 635
+  },
+  {
+    "value": "AMAD Public WiFi",
+    "key": 636
+  },
+  {
+    "value": "Muscat EAT",
+    "key": 637
+  },
+  {
+    "value": "Jumeirah Muscat Bay",
+    "key": 640
+  },
+  {
+    "value": "Al Ansab",
+    "key": 645
+  },
+  {
+    "value": "Gala",
+    "key": 657
+  },
+  {
+    "value": "Bhaja",
+    "key": 660
+  },
+  {
+    "value": "Gold Test",
+    "key": 699
+  },
+  {
+    "value": "Bariq-Al-Shati Socifi",
+    "key": 700
+  },
+  {
+    "value": "Sabco center Socifi",
+    "key": 701
+  },
+  {
+    "value": "Lulu Darsait Socifi",
+    "key": 702
+  },
+  {
+    "value": "Lulu Bousher Socifi",
+    "key": 703
+  },
+  {
+    "value": "Royal Hospital",
+    "key": 704
+  },
+  {
+    "value": "Al Mouj",
+    "key": 705
+  },
+  {
+    "value": "Mwasalat Testing VLAN for Omantel",
+    "key": 800
+  },
+  {
+    "value": "Saih Rawl PDO",
+    "key": 2001
+  },
+  { "key": 1001, "value": "park 1" },
+  { "key": 1002, "value": "park 2" },
+  { "key": 102, "value": "Al Wadi Kabeer Park-Testing" },
+  { "key": 103, "value": "Park-3" },
+  { "key": 620, "value": "Khoula Hospital" },
+  { "key": 621, "value": "Khoula Staff" },
+  { "key": 584, "value": "Ministry of Health" },
+  { "key": 585, "value": "Ministry of Health" },
+  { "key": 586, "value": "Ministry of Health" },
+  { "key": 587, "value": "Ministry of Health" },
+  { "key": 588, "value": "Ministry of Health" },
+  { "key": 589, "value": "Ministry of Health" },
+  { "key": 590, "value": "Ministry of Health" },
+  { "key": 591, "value": "Ministry of Health" },
+  { "key": 592, "value": "Ministry of Health" },
+  { "key": 593, "value": "Ministry of Health" },
+  { "key": 594, "value": "Ministry of Health" },
+  { "key": 595, "value": "Ministry of Health" },
+  { "key": 596, "value": "Ministry of Health" },
+  { "key": 597, "value": "Ministry of Health" },
+  { "key": 598, "value": "Ministry of Health" },
+  { "key": 599, "value": "Ministry of Health" },
+  { "key": 606, "value": "Ministry of Health" },
+  { "key": 607, "value": "Ministry of Health" },
+  { "key": 273, "value": "Royal Hospital" },
+  { "key": 634, "value": "SQCCC-GUEST" },
+  { "key": 600, "value": "Ministry of Health" },
+  { "key": 623, "value": "Mall of Oman" },
+  { "key": 231, "value": "Bausher Stadium" },
+  { "key": 105, "value": "Khoula Hospital" },
+  { "key": 104, "value": "Park-4" },
+  { "key": 638, "value": "Bank Nizwa" },
+  { "key": 346, "value": "Oman Convention and Exhibition Centre" },
+  { "key": 625, "value": "PDO MAF CAMP WiFi" },
+  { "key": 628, "value": "Salalah Garden Mall" },
+  { "key": 151, "value": "Nissan" },
+  { "key": 241, "value": "Ministry Of Higher Education" },
+  { "key": 166, "value": "Bank Muscat MBD" },
+  { "key": 167, "value": "Bank Muscat Al Khoudh" },
+  { "key": 168, "value": "Bank Muscat Sohar" },
+  { "key": 169, "value": "Bank Muscat Royal Opera" },
+  { "key": 170, "value": "Bank Muscat SQU" },
+  { "key": 171, "value": "Bank Muscat Barkha" },
+  { "key": 172, "value": "Bank Muscat Bait Al reem" },
+  { "key": 173, "value": "Bank Muscat Sur" },
+  { "key": 174, "value": "Bank Muscat Salalah" },
+  { "key": 175, "value": "Bank Muscat Firq" },
+  { "key": 176, "value": "Bank Muscat City Center" },
+  { "key": 177, "value": "Bank Muscat Ibri" },
+  { "key": 180, "value": "Bank Muscat Alkhuwair" },
+  { "key": 181, "value": "Bank Muscat Falaj Al Qabail" },
+  { "key": 336, "value": "Burjeel Hospital" },
+  { "key": 801, "value": "Mwasalat" },
+  { "key": 802, "value": "Mwasalat" },
+  { "key": 803, "value": "Mwasalat" },
+  { "key": 804, "value": "Mwasalat" },
+  { "key": 805, "value": "Mwasalat" },
+  { "key": 806, "value": "Mwasalat" },
+  { "key": 807, "value": "Mwasalat" },
+  { "key": 808, "value": "Mwasalat" },
+  { "key": 809, "value": "Mwasalat" },
+  { "key": 810, "value": "Mwasalat" },
+  { "key": 811, "value": "Mwasalat" },
+  { "key": 812, "value": "Mwasalat" },
+  { "key": 813, "value": "Mwasalat" },
+  { "key": 814, "value": "Mwasalat" },
+  { "key": 815, "value": "Mwasalat" },
+  { "key": 816, "value": "Mwasalat" },
+  { "key": 817, "value": "Mwasalat" },
+  { "key": 818, "value": "Mwasalat" },
+  { "key": 819, "value": "Mwasalat" },
+  { "key": 820, "value": "Mwasalat" },
+  { "key": 821, "value": "Mwasalat" },
+  { "key": 822, "value": "Mwasalat" },
+  { "key": 823, "value": "Mwasalat" },
+  { "key": 824, "value": "Mwasalat" },
+  { "key": 825, "value": "Mwasalat" },
+  { "key": 826, "value": "Mwasalat" },
+  { "key": 827, "value": "Mwasalat" },
+  { "key": 828, "value": "Mwasalat" },
+  { "key": 829, "value": "Mwasalat" },
+  { "key": 830, "value": "Mwasalat" },
+  { "key": 831, "value": "Mwasalat" },
+  { "key": 832, "value": "Mwasalat" },
+  { "key": 833, "value": "Mwasalat" },
+  { "key": 834, "value": "Mwasalat" },
+  { "key": 835, "value": "Mwasalat" },
+  { "key": 836, "value": "Mwasalat" },
+  { "key": 837, "value": "Mwasalat" },
+  { "key": 838, "value": "Mwasalat" },
+  { "key": 839, "value": "Mwasalat" },
+  { "key": 840, "value": "Mwasalat" },
+  { "key": 841, "value": "Mwasalat" },
+  { "key": 842, "value": "Mwasalat" },
+  { "key": 843, "value": "Mwasalat" },
+  { "key": 844, "value": "Mwasalat" },
+  { "key": 845, "value": "Mwasalat" },
+  { "key": 846, "value": "Mwasalat" },
+  { "key": 847, "value": "Mwasalat" },
+  { "key": 848, "value": "Mwasalat" },
+  { "key": 849, "value": "Mwasalat" },
+  { "key": 850, "value": "Mwasalat" },
+  { "key": 851, "value": "Mwasalat" },
+  { "key": 852, "value": "Mwasalat" },
+  { "key": 853, "value": "Mwasalat" },
+  { "key": 854, "value": "Mwasalat" },
+  { "key": 855, "value": "Mwasalat" },
+  { "key": 856, "value": "Mwasalat" },
+  { "key": 857, "value": "Mwasalat" },
+  { "key": 858, "value": "Mwasalat" },
+  { "key": 859, "value": "Mwasalat" },
+  { "key": 860, "value": "Mwasalat" },
+  { "key": 861, "value": "Mwasalat" },
+  { "key": 862, "value": "Mwasalat" },
+  { "key": 863, "value": "Mwasalat" },
+  { "key": 864, "value": "Mwasalat" },
+  { "key": 865, "value": "Mwasalat" },
+  { "key": 866, "value": "Mwasalat" },
+  { "key": 867, "value": "Mwasalat" },
+  { "key": 868, "value": "Mwasalat" },
+  { "key": 869, "value": "Mwasalat" },
+  { "key": 870, "value": "Mwasalat" },
+  { "key": 871, "value": "Mwasalat" },
+  { "key": 872, "value": "Mwasalat" },
+  { "key": 873, "value": "Mwasalat" },
+  { "key": 874, "value": "Mwasalat" },
+  { "key": 875, "value": "Mwasalat" },
+  { "key": 876, "value": "Mwasalat" },
+  { "key": 877, "value": "Mwasalat" },
+  { "key": 878, "value": "Mwasalat" },
+  { "key": 879, "value": "Mwasalat" },
+  { "key": 880, "value": "Mwasalat" },
+  { "key": 881, "value": "Mwasalat" },
+  { "key": 882, "value": "Mwasalat" },
+  { "key": 883, "value": "Mwasalat" },
+  { "key": 884, "value": "Mwasalat" },
+  { "key": 885, "value": "Mwasalat" },
+  { "key": 886, "value": "Mwasalat" },
+  { "key": 887, "value": "Mwasalat" },
+  { "key": 888, "value": "Mwasalat" },
+  { "key": 889, "value": "Mwasalat" },
+  { "key": 890, "value": "Mwasalat" },
+  { "key": 891, "value": "Mwasalat" },
+  { "key": 892, "value": "Mwasalat" },
+  { "key": 893, "value": "Mwasalat" },
+  { "key": 894, "value": "Mwasalat" },
+  { "key": 895, "value": "Mwasalat" },
+  { "key": 896, "value": "Mwasalat" },
+  { "key": 897, "value": "Mwasalat" },
+  { "key": 898, "value": "Mwasalat" },
+  { "key": 899, "value": "Mwasalat" },
+  { "key": 900, "value": "Mwasalat" },
+  { "key": 901, "value": "Mwasalat" },
+  { "key": 902, "value": "Mwasalat" },
+  { "key": 903, "value": "Mwasalat" },
+  { "key": 904, "value": "Mwasalat" },
+  { "key": 905, "value": "Mwasalat" },
+  { "key": 906, "value": "Mwasalat" },
+  { "key": 907, "value": "Mwasalat" },
+  { "key": 908, "value": "Mwasalat" },
+  { "key": 909, "value": "Mwasalat" },
+  { "key": 910, "value": "Mwasalat" },
+  { "key": 911, "value": "Mwasalat" },
+  { "key": 912, "value": "Mwasalat" },
+  { "key": 913, "value": "Mwasalat" },
+  { "key": 914, "value": "Mwasalat" },
+  { "key": 915, "value": "Mwasalat" },
+  { "key": 916, "value": "Mwasalat" },
+  { "key": 917, "value": "Mwasalat" },
+  { "key": 918, "value": "Mwasalat" },
+  { "key": 919, "value": "Mwasalat" },
+  { "key": 920, "value": "Mwasalat" },
+  { "key": 921, "value": "Mwasalat" },
+  { "key": 922, "value": "Mwasalat" },
+  { "key": 923, "value": "Mwasalat" },
+  { "key": 924, "value": "Mwasalat" },
+  { "key": 925, "value": "Mwasalat" },
+  { "key": 926, "value": "Mwasalat" },
+  { "key": 927, "value": "Mwasalat" },
+  { "key": 928, "value": "Mwasalat" },
+  { "key": 929, "value": "Mwasalat" },
+  { "key": 930, "value": "Mwasalat" },
+  { "key": 931, "value": "Mwasalat" },
+  { "key": 932, "value": "Mwasalat" },
+  { "key": 933, "value": "Mwasalat" },
+  { "key": 934, "value": "Mwasalat" },
+  { "key": 935, "value": "Mwasalat" },
+  { "key": 936, "value": "Mwasalat" },
+  { "key": 937, "value": "Mwasalat" },
+  { "key": 938, "value": "Mwasalat" },
+  { "key": 939, "value": "Mwasalat" },
+  { "key": 940, "value": "Mwasalat" },
+  { "key": 941, "value": "Mwasalat" },
+  { "key": 942, "value": "Mwasalat" },
+  { "key": 943, "value": "Mwasalat" },
+  { "key": 944, "value": "Mwasalat" },
+  { "key": 945, "value": "Mwasalat" },
+  { "key": 946, "value": "Mwasalat" },
+  { "key": 947, "value": "Mwasalat" },
+  { "key": 948, "value": "Mwasalat" },
+  { "key": 949, "value": "Mwasalat" },
+  { "key": 950, "value": "Mwasalat" },
+  { "key": 951, "value": "Mwasalat" },
+  { "key": 952, "value": "Mwasalat" },
+  { "key": 953, "value": "Mwasalat" },
+  { "key": 954, "value": "Mwasalat" },
+  { "key": 955, "value": "Mwasalat" },
+  { "key": 956, "value": "Mwasalat" },
+  { "key": 957, "value": "Mwasalat" },
+  { "key": 958, "value": "Mwasalat" },
+  { "key": 959, "value": "Mwasalat" },
+  { "key": 960, "value": "Mwasalat" },
+  { "key": 961, "value": "Mwasalat" },
+  { "key": 962, "value": "Mwasalat" },
+  { "key": 963, "value": "Mwasalat" },
+  { "key": 964, "value": "Mwasalat" },
+  { "key": 965, "value": "Mwasalat" },
+  { "key": 966, "value": "Mwasalat" },
+  { "key": 967, "value": "Mwasalat" },
+  { "key": 968, "value": "Mwasalat" },
+  { "key": 969, "value": "Mwasalat" },
+  { "key": 970, "value": "Mwasalat" },
+  { "key": 971, "value": "Mwasalat" },
+  { "key": 972, "value": "Mwasalat" },
+  { "key": 973, "value": "Mwasalat" },
+  { "key": 974, "value": "Mwasalat" },
+  { "key": 975, "value": "Mwasalat" },
+  { "key": 976, "value": "Mwasalat" },
+  { "key": 977, "value": "Mwasalat" },
+  { "key": 978, "value": "Mwasalat" },
+  { "key": 979, "value": "Mwasalat" },
+  { "key": 980, "value": "Mwasalat" },
+  { "key": 981, "value": "Mwasalat" },
+  { "key": 982, "value": "Mwasalat" },
+  { "key": 983, "value": "Mwasalat" },
+  { "key": 984, "value": "Mwasalat" },
+  { "key": 985, "value": "Mwasalat" },
+  { "key": 986, "value": "Mwasalat" },
+  { "key": 987, "value": "Mwasalat" },
+  { "key": 988, "value": "Mwasalat" },
+  { "key": 989, "value": "Mwasalat" },
+  { "key": 990, "value": "Mwasalat" },
+  { "key": 991, "value": "Mwasalat" },
+  { "key": 992, "value": "Mwasalat" },
+  { "key": 993, "value": "Mwasalat" },
+  { "key": 994, "value": "Mwasalat" },
+  { "key": 995, "value": "Mwasalat" },
+  { "key": 996, "value": "Mwasalat" },
+  { "key": 997, "value": "Mwasalat" },
+  { "key": 998, "value": "Mwasalat" },
+  { "key": 999, "value": "Mwasalat" },
+  { "key": 1000, "value": "Mwasalat" },
+  { "key": 1001, "value": "Mwasalat" },
+  { "key": 1002, "value": "Mwasalat" },
+  { "key": 1003, "value": "Mwasalat" },
+  { "key": 1004, "value": "Mwasalat" },
+  { "key": 1005, "value": "Mwasalat" },
+  { "key": 1006, "value": "Mwasalat" },
+  { "key": 1007, "value": "Mwasalat" },
+  { "key": 1008, "value": "Mwasalat" },
+  { "key": 1009, "value": "Mwasalat" },
+  { "key": 1010, "value": "Mwasalat" },
+  { "key": 1011, "value": "Mwasalat" },
+  { "key": 1012, "value": "Mwasalat" },
+  { "key": 1013, "value": "Mwasalat" },
+  { "key": 1014, "value": "Mwasalat" },
+  { "key": 1015, "value": "Mwasalat" },
+  { "key": 1016, "value": "Mwasalat" },
+  { "key": 1017, "value": "Mwasalat" },
+  { "key": 1018, "value": "Mwasalat" },
+  { "key": 1019, "value": "Mwasalat" },
+  { "key": 1020, "value": "Mwasalat" },
+  { "key": 1021, "value": "Mwasalat" },
+  { "key": 1022, "value": "Mwasalat" },
+  { "key": 1023, "value": "Mwasalat" },
+  { "key": 1024, "value": "Mwasalat" },
+  { "key": 1025, "value": "Mwasalat" },
+  { "key": 1026, "value": "Mwasalat" },
+  { "key": 1027, "value": "Mwasalat" },
+  { "key": 1028, "value": "Mwasalat" },
+  { "key": 1029, "value": "Mwasalat" },
+  { "key": 1030, "value": "Mwasalat" },
+  { "key": 1031, "value": "Mwasalat" },
+  { "key": 1032, "value": "Mwasalat" },
+  { "key": 1033, "value": "Mwasalat" },
+  { "key": 1034, "value": "Mwasalat" },
+  { "key": 1035, "value": "Mwasalat" },
+  { "key": 1036, "value": "Mwasalat" },
+  { "key": 1037, "value": "Mwasalat" },
+  { "key": 1038, "value": "Mwasalat" },
+  { "key": 1039, "value": "Mwasalat" },
+  { "key": 1040, "value": "Mwasalat" },
+  { "key": 1041, "value": "Mwasalat" },
+  { "key": 1042, "value": "Mwasalat" },
+  { "key": 1043, "value": "Mwasalat" },
+  { "key": 1044, "value": "Mwasalat" },
+  { "key": 1045, "value": "Mwasalat" },
+  { "key": 1046, "value": "Mwasalat" },
+  { "key": 1047, "value": "Mwasalat" },
+  { "key": 1048, "value": "Mwasalat" },
+  { "key": 1049, "value": "Mwasalat" },
+  { "key": 1050, "value": "Mwasalat" },
+  { "key": 1051, "value": "Mwasalat" },
+  { "key": 1052, "value": "Mwasalat" },
+  { "key": 1053, "value": "Mwasalat" },
+  { "key": 1054, "value": "Mwasalat" },
+  { "key": 1055, "value": "Mwasalat" },
+  { "key": 1056, "value": "Mwasalat" },
+  { "key": 1057, "value": "Mwasalat" },
+  { "key": 1058, "value": "Mwasalat" },
+  { "key": 1059, "value": "Mwasalat" },
+  { "key": 296, "value": "Salalah Port" },
+  { "key": 233, "value": "City Centre Qurum" },
+  { "key": 234, "value": "City Centre Seeb" },
+  { "key": 518, "value": "City Centre Sohar" },
+  { "key": 520, "value": "Oman Avenue Mall" },
+  { "key": 119, "value": "Grand Hyatt" },
+  { "key": 189, "value": "BMW" },
+  { "key": 190, "value": "Crown Plaza" },
+  { "key": 191, "value": "Bank Sohar" },
+  { "key": 256, "value": "Sohar Fort" },
+  { "key": 257, "value": "Nizwa Fort" },
+  { "key": 618, "value": "Saih Rawl Camp" },
+  { "key": 331, "value": "Ahli Bank" },
+  { "key": 525, "value": "Bank Dhofar" },
+  { "key": 303, "value": "Panorama Mall" },
+  { "key": 583, "value": "Harweel" },
+  { "key": 128, "value": "Bank Muscat" },
+  { "key": 132, "value": "Kaldi Coffee" },
+  { "key": 135, "value": "Kaldi Coffee" },
+  { "key": 136, "value": "Kaldi Coffee" },
+  { "key": 139, "value": "Kaldi Coffee" },
+  { "key": 141, "value": "Kaldi Coffee" },
+  { "key": 159, "value": "Kaldi Coffee" },
+  { "key": 164, "value": "Kaldi Coffee" },
+  { "key": 192, "value": "Kaldi Coffee" },
+  { "key": 193, "value": "Kaldi Coffee" },
+  { "key": 194, "value": "Kaldi Coffee" },
+  { "key": 314, "value": "Kaldi Coffee" },
+  { "key": 154, "value": "Royal Opera House Muscat" },
+  { "key": 244, "value": "Daleel Petroleum" },
+  { "key": 316, "value": "Landmark Oasis Mall" },
+  { "key": 544, "value": "Landmark Oasis Mall" },
+  { "key": 212, "value": "Markaz-Al-Bhaja" },
+  { "key": 393, "value": "Sablat Matrah" },
+  { "key": 315, "value": "Mercedes" },
+  { "key": 351, "value": "Sheraton Hotel" },
+  { "key": 379, "value": "Toyota Service" },
+  { "key": 377, "value": "Toyota Service" },
+  { "key": 376, "value": "Toyota Service" },
+  { "key": 380, "value": "Toyota Service" },
+  { "key": 383, "value": "Toyota Service" },
+  { "key": 378, "value": "Toyota Service" },
+  { "key": 381, "value": "Toyota Service" },
+  { "key": 539, "value": "LULU Al Lawami" },
+  { "key": 615, "value": "LULU Ruwi" },
+  { "key": 538, "value": "Nujum Al Aremat Mall" },
+  { "key": 211, "value": "Muscat Grand Mall" },
+  { "key": 341, "value": "Ahli Bank" },
+  { "key": 342, "value": "Ahli Bank" },
+  { "key": 631, "value": "Omantel" },
+  { "key": 259, "value": "Fun-Zone" },
+  { "key": 601, "value": "Oman LNG HAS" },
+  { "key": 604, "value": "Oman LNG HAS" },
+  { "key": 274, "value": "KIA Service" },
+  { "key": 552, "value": "Bank Dhofar" },
+  { "key": 553, "value": "Bank Dhofar" },
+  { "key": 554, "value": "Bank Dhofar" },
+  { "key": 555, "value": "Bank Dhofar" },
+  { "key": 559, "value": "Bank Dhofar" },
+  { "key": 271, "value": "KIA Service" },
+  { "key": 610, "value": "KIA Service" },
+  { "key": 392, "value": "Buffalo Wild Wings" },
+  { "key": 611, "value": "TBA Services" },
+  { "key": 310, "value": "Ford Services" },
+  { "key": 612, "value": "Ford Services" },
+  { "key": 613, "value": "Lexus Services" },
+  { "key": 542, "value": "Crown Plaza Duqm" },
+  { "key": 609, "value": "Toyota Service" },
+  { "key": 195, "value": "Crown Plaza" },
+  { "key": 109, "value": "Kalbou Park" },
+  { "key": 471, "value": "AFANDINA" },
+  { "key": 517, "value": "Caribou Coffee" },
+  { "key": 453, "value": "Omantel" },
+  { "key": 488, "value": "Carrefour" },
+  { "key": 541, "value": "Crowne Plaza Salalah" },
+  { "key": 361, "value": "Bait Al Luban" },
+  { "key": 557, "value": "Bank Dhofar" },
+  { "key": 360, "value": "Burger King" },
+  { "key": 642, "value": "Omantel" },
+  { "key": 550, "value": "Bank Dhofar" },
+  { "key": 551, "value": "Bank Dhofar" },
+  { "key": 556, "value": "Bank Dhofar" },
+  { "key": 558, "value": "Bank Dhofar" },
+  { "key": 475, "value": "Carrefour" },
+  { "key": 489, "value": "Carrefour" },
+  { "key": 504, "value": "Carrefour" },
+  { "key": 505, "value": "Carrefour" },
+  { "key": 506, "value": "Carrefour" },
+  { "key": 507, "value": "Carrefour" },
+  { "key": 527, "value": "Carrefour" },
+  { "key": 528, "value": "Carrefour" },
+  { "key": 529, "value": "Carrefour" },
+  { "key": 530, "value": "Carrefour" },
+  { "key": 531, "value": "Carrefour" },
+  { "key": 622, "value": "Carrefour" },
+  { "key": 329, "value": "Toyota Service" },
+  { "key": 382, "value": "Toyota Service" },
+  { "key": 384, "value": "Toyota Service" },
+  { "key": 536, "value": "Crown Plaza Sohar" },
+  { "key": 537, "value": "CPMuscat OCEC" },
+  { "key": 515, "value": "McDonalds WiFi" },
+  { "key": 560, "value": "McDonalds WiFi" },
+  { "key": 561, "value": "McDonalds WiFi" },
+  { "key": 562, "value": "McDonalds WiFi" },
+  { "key": 563, "value": "McDonalds WiFi" },
+  { "key": 564, "value": "McDonalds WiFi" },
+  { "key": 565, "value": "McDonalds WiFi" },
+  { "key": 566, "value": "McDonalds WiFi" },
+  { "key": 567, "value": "McDonalds WiFi" },
+  { "key": 568, "value": "McDonalds WiFi" },
+  { "key": 569, "value": "McDonalds WiFi" },
+  { "key": 570, "value": "McDonalds WiFi" },
+  { "key": 571, "value": "McDonalds WiFi" },
+  { "key": 572, "value": "McDonalds WiFi" },
+  { "key": 573, "value": "McDonalds WiFi" },
+  { "key": 574, "value": "McDonalds WiFi" },
+  { "key": 575, "value": "McDonalds WiFi" },
+  { "key": 576, "value": "McDonalds WiFi" },
+  { "key": 577, "value": "McDonalds WiFi" },
+  { "key": 578, "value": "McDonalds WiFi" },
+  { "key": 579, "value": "McDonalds WiFi" },
+  { "key": 580, "value": "McDonalds WiFi" },
+  { "key": 608, "value": "McDonalds WiFi" },
+  { "key": 626, "value": "McDonalds WiFi" },
+  { "key": 627, "value": "McDonalds WiFi" },
+  { "key": 639, "value": "McDonalds WiFi" },
+  { "key": 389, "value": "Muscat Airport" },
+  { "key": 213, "value": "Salalah Airport" },
+  { "key": 545, "value": "Duqm Airport" },
+  { "key": 375, "value": "MSE" },
+  { "key": 649, "value": "PDO Nimr Camp" },
+  { "key": 648, "value": "PDO Marmul Camp" },
+  { "key": 650, "value": "Kaldi AL Muzan Mall" },
+  { "key": 651, "value": "Kaldi Coffee" },
+  { "key": 652, "value": "PDO TAC Lekhwair Halliburton" },
+  { "key": 653, "value": "PDO TAC Lekhwair IFM" },
+  { "key": 654, "value": "PDO TAC Fahud Offsat-1" },
+  { "key": 655, "value": "PDO Rima Camp" },
+  { "key": 656, "value": "PDO Fahud Camp" },
+  { "key": 658, "value": "PDO Lekhwair Camp" },
+  { "key": 659, "value": "PDO Yabil Camp" },
+  { "key": 631, "value": "Omantel HQ" },
+  { "key": 642, "value": "Omantel-Salalah-ITIN" },
+  { "key": 643, "value": "Omantel-Salalah-Awqad-Park" },
+  { "key": 661, "value": "PDO Qran Alam Camp" },
+  { "key": 662, "value": "Omantel ITIN Park New" },
+  { "key": 663, "value": "Omantel Hafa Beach" },
+  { "key": 644, "value": "Omantel Saada Festival" },
+  { "key": 646, "value": "PDO Saih Rawl Staff Al Mouj" }
+]

@@ -15,7 +15,6 @@ const Form: React.FC<props> = ({
 }) => {
 
   
-
   return (
         <>
         {!data && (
@@ -25,6 +24,7 @@ const Form: React.FC<props> = ({
         )}
         {data && (
           <>
+          
             <div className="grid grid-cols-1 gap-1 md:grid-cols-2" >
                 
                 <TextField
@@ -87,7 +87,7 @@ const Form: React.FC<props> = ({
                     variant="filled"
                     size={"small"}
                     disabled
-                    value={(data && data.password) || ""}
+                    value={data.password}
                 />
 
                 <TextField
@@ -105,7 +105,7 @@ const Form: React.FC<props> = ({
                     fullWidth
                     variant="filled"
                     size={"small"}
-                    value={(data && data.phone) || ""}
+                    value={data.phone}
                     disabled
                 />
 
@@ -119,7 +119,7 @@ const Form: React.FC<props> = ({
                     size={"small"}
                     multiline
                     rows={4}
-                    value={(data && data.description) || ""}
+                    value={data.description}
                     disabled
                 />
             </div>

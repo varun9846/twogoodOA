@@ -48,6 +48,7 @@ export default function Page() {
     if (selectPlanState.selected) {
       loadData();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageState.filter, selectPlanState.selected]);
   
   const loadData = async (req = pageState, selectedPlan = selectPlanState.selected) => {
@@ -85,6 +86,7 @@ export default function Page() {
         getActions: (params) => {        
             return [
 
+              // eslint-disable-next-line react/jsx-key
               <Link
                 href={`/wifi/accounts/show?userId=${params.row.userid}&code=${params.row.code}`}
               >

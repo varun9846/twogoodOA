@@ -201,6 +201,25 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                     </li>
                   )
                 }
+
+                {
+                  isAdmin && (
+                    <li>
+                      <Link
+                        href="/authsrv"
+                        className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                          pathname == "/authsrv" && "bg-graydark dark:bg-meta-4"
+                        }`}
+                        
+                      >
+                        <>
+                          <Icon icon="mdi:shield-key-outline" width={18} />
+                          Auth Server States
+                        </>
+                      </Link>
+                    </li>
+                  )
+                }
   
                   {/* <SidebarLinkGroup
                     activeCondition={
@@ -476,6 +495,21 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                   <>
                                     <Icon icon="simple-icons:stagetimer" width={15} />
                                     Sessions Management
+                                  </>
+                                </Link>
+                              </li>
+
+                              <li>
+                                <Link
+                                  href="/wifi/exports"
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                                    pathname == "/wifi/exports" && "bg-graydark dark:bg-meta-4"
+                                  }`}
+                                  
+                                >
+                                  <>
+                                    <Icon icon="game-icons:files" width={15} />
+                                    Exports Management
                                   </>
                                 </Link>
                               </li>

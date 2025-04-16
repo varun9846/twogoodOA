@@ -58,8 +58,8 @@ export default function Page() {
       id: userId,
       code: code
     });
+    
     if (data && data.result == "ok") {
-
       let userData: GetAccount = data;
       if (userData) {
         try {
