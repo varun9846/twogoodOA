@@ -1201,7 +1201,7 @@ export async function getCountryWiseCountOfOutbox({formattedStartTime, formatted
         ORDER BY count_msgs;
     `;
 
-    console.log(query);
+    // console.log(query);
 
     return await runQuery(query);
 }
@@ -1300,7 +1300,7 @@ export async function getCountryWiseCountOfUnsent({formattedStartTime, formatted
         ORDER BY count_msgs;
     `;
 
-    console.log(query);
+    // console.log(query);
 
     return await runQuery(query);
 }
@@ -1320,9 +1320,9 @@ export async function getSMSSummaryUnsent({formattedStartTime, formattedEndTime,
                 ${vlanId != null ? `AND l.vlan_id = 'eth0.${vlanId}'` : ''}
     `;
 
-    console.log("------------------------------------------------------------------------------------------------------------------------------");
-    console.log(query);
-    console.log("------------------------------------------------------------------------------------------------------------------------------");
+    // console.log("------------------------------------------------------------------------------------------------------------------------------");
+    // console.log(query);
+    // console.log("------------------------------------------------------------------------------------------------------------------------------");
 
     return await runQuery(query);
 }
@@ -1342,9 +1342,9 @@ export async function getSMSSummaryOutbox({formattedStartTime, formattedEndTime,
                 ${vlanId != null ? `AND l.vlan_id = 'eth0.${vlanId}'` : ''}
     `;
 
-    console.log("------------------------------------------------------------------------------------------------------------------------------");
-    console.log(query);
-    console.log("------------------------------------------------------------------------------------------------------------------------------");
+    // console.log("------------------------------------------------------------------------------------------------------------------------------");
+    // console.log(query);
+    // console.log("------------------------------------------------------------------------------------------------------------------------------");
 
     return await runQuery(query);
 }

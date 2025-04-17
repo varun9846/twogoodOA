@@ -18,6 +18,9 @@ export async function POST(
   request: NextRequest,
   response: NextResponse
 ) {
+
+        console.log('SMS Report request generated.');
+
         let requestData = await request.json();
 
         let browser;
@@ -37,8 +40,10 @@ export async function POST(
         const fileNameDate = startTime.format('MMMM_DD_YYYY');
         let fileName = `SMS_DAILY_REPORT_${fileNameDate}_@.pdf`;
 
-        // const pdfPath = "//data//appReports//"; // Prod
-        let pdfPath = "D:\\Projects\\Omantel Reports\\Generated"; //Dev
+        const SMS_REPORT_DIR = process.env.SMS_REPORT_DIR;
+        if (!SMS_REPORT_DIR) throw new StopError("SMS_REPORT_DIR env variable is not set!");
+
+        let pdfPath = SMS_REPORT_DIR;
 
         try {
 
@@ -63,7 +68,7 @@ export async function POST(
             fileName = fileName.replace("@", vlans.join(","));
             pdfPath = pdfPath+fileName;
 
-            console.log('Generating SMS Report', vlans);
+            console.log('Generating SMS Report', {vlans, startTime, endTime});
             const htmlContent = await SMSReportGenerate({
                 vlans,
                 startTime,
@@ -100,9 +105,9 @@ export async function POST(
                 ]
             };
     
-            // console.log('Sending email...');
-            // await sendMailWithAttachment(mailOptions);
-            // console.log('Email sent successfully');
+            console.log('Sending email...');
+            await sendMailWithAttachment(mailOptions);
+            console.log('Email sent successfully');
     
             return new NextResponse(
                 htmlContent,
@@ -116,15 +121,15 @@ export async function POST(
             let maillist = [
                 "salman@simpra.om",
                 "rajesh@simpra.om",
-                "abdulhadi@simpra.om",
+                "athira@simpra.om",
                 "manu@simpra.om"
             ];
         
-            // await sendMail(
-            //     "FAILED: SMS 24hr Daily Report",
-            //     maillist,
-            //     `Eror ${error}`
-            // );
+            await sendMail(
+                "FAILED: SMS 24hr Daily Report",
+                maillist,
+                `Eror ${error}`
+            );
     
             return NextResponse.json({
                 message: "something went wrong",
