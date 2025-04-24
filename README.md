@@ -32,3 +32,67 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+
+# IMAGE UPLOAD MODULE
+
+To manage all image assets used in the CMS, especially for WiFi Captive Portals. It provides a centralized UI to upload, browse, select, and organize images which are then pushed to the Captive Portal Server for public serving.
+
+### 📈 Image Flow Diagram
+
+```text
+1. User Clicks "Add/Select Image"
+             │
+             ▼
+ 2. Image Manager Popup Opens (Gallery + Upload)
+             │
+ ┌───────────┼─────────────────────────────────────┐
+ │           ▼                                     ▼
+ │   a. Select Existing                     b. Upload New Image
+ │       (from DB)                                │
+ │           │                                     ▼
+ │           ▼                             Upload via FTP to VM2
+ │   Image Selected                               │
+ └────────────┐                                   ▼
+              ▼                          Save metadata to Postgres
+      Return image URL                (filename, size, path, etc.)
+       for portal form                          │
+             │                                   ▼
+             └────────► Attach to Portal Config (UI & DB)
+```
+
+#### TO Enable FTP server on local windows
+
+💻 Option A: Setup Local FTP Server (Easiest for Windows)
+🔧 Step-by-Step (Windows 10/11 Pro or Enterprise)
+Enable IIS + FTP Features
+
+Go to:
+Control Panel → Programs → Turn Windows features on or off
+✅ Check:
+Internet Information Services (IIS)
+
+FTP Server → FTP Service
+Web Management Tools
+Configure FTP Site:
+Open IIS Manager
+Right-click “Sites” → Add FTP Site
+
+Name: VM2FTP,
+Path: D:\vm2-images (or any folder you want to simulate VM2’s /portal/images)
+Set IP: 127.0.0.1, Port: 2121 (avoid conflict with existing services)
+
+Set FTP Authentication + Permissions
+Enable Basic Auth
+Allow access to specific user (YourWindowsUsername)
+Grant Read/Write permissions on D:\vm2-images
+Allow Firewall Access
+Open Windows Firewall settings
+Allow inbound rules for port 2121 (or whatever port you chose)
+
+Test it
+Open FileZilla or use terminal:
+ftp 127.0.0.1 2121
+
+#### FTP Setup On Simpra Office Servers
+
+sudo dnf install nano -y
