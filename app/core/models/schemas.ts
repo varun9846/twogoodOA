@@ -24,9 +24,14 @@ export const UserCreateSchema = z.object({
 
 export type UserCreateType = z.infer<typeof UserCreateSchema>;
 
-export const SearchSchema = z.object({
+export const PaginationSchema = z.object({
     page: z.number().min(0).optional().default(1),
     pageSize: z.number().min(1).optional().default(10),
+});
+
+export type PaginationType = z.infer<typeof PaginationSchema>;
+
+export const SearchSchema = PaginationSchema.extend({
     keyword: z.string().min(0).optional().default(""),
     id: z.any().optional(),
     code: z.any().optional(),
@@ -77,9 +82,7 @@ export const InitilizeAPISchema = z.object({
     pass: z.number()
 });
 
-export const SessionSearchSchema = z.object({
-    page: z.number().min(0).optional().default(1),
-    pageSize: z.number().min(1).optional().default(10),
+export const SessionSearchSchema = PaginationSchema.extend({
     fromDate: z.string().min(1).optional(),
     toDate: z.string().min(1).optional(),
 
@@ -138,7 +141,8 @@ export const AccountDeleteSchema = z.object({
 });
 export type AccountDeleteSchemaType = z.infer<typeof AccountDeleteSchema>;
 
-export const ExportSearchSchema = z.object({
+export const ExportSearchSchema = PaginationSchema.extend({
     userId: z.any()
 });
 export type ExportSearchSchemaType = z.infer<typeof ExportSearchSchema>;
+
