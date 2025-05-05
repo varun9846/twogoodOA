@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import SidebarLinkGroup from "./SidebarLinkGroup";
-import { Icon } from '@iconify/react';
+import { Icon } from "@iconify/react";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
 
@@ -14,7 +14,6 @@ interface SidebarProps {
 }
 
 const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
-
   const session = useSession();
   const [isAdmin, setIsAdmin] = useState(false);
   const [isLoadingSession, setIsLoadingSession] = useState(true);
@@ -36,7 +35,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
   let storedSidebarExpanded = "true";
 
   const [sidebarExpanded, setSidebarExpanded] = useState(
-    storedSidebarExpanded === null ? false : storedSidebarExpanded === "true",
+    storedSidebarExpanded === null ? false : storedSidebarExpanded === "true"
   );
 
   // close on click outside
@@ -77,18 +76,13 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
   return (
     <aside
       ref={sidebar}
-      className={`absolute left-0 top-0 z-9999 flex h-screen w-60 flex-col overflow-y-hidden bg-black duration-300 ease-linear dark:bg-boxdark lg:static lg:translate-x-0 ${
+      className={`absolute left-0 top-0 z-999 flex h-screen w-60 flex-col overflow-y-hidden bg-black duration-300 ease-linear dark:bg-boxdark lg:static lg:translate-x-0 ${
         sidebarOpen ? "translate-x-0" : "-translate-x-full"
       }`}
     >
       {/* <!-- SIDEBAR HEADER --> */}
       <div className="flex items-center justify-between gap-2 px-6 py-5.5 lg:py-6.5">
-          <Image
-            height={80}
-            width={150}
-            src={"/logo.png"}
-            alt="Logo"
-          />
+        <Image height={80} width={150} src={"/logo.png"} alt="Logo" />
 
         <button
           ref={trigger}
@@ -122,34 +116,29 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
             <h3 className="mb-4 ml-4 text-xs font-semibold text-bodydark2">
               MENU
             </h3>
-            {
-              isLoadingSession && (
-                <h2 className="mb-4 ml-4 text-xs font-semibold text-bodydark2">
-                  Loading...
-                </h2>  
-              )
-            }
-            {
-              !isLoadingSession && (
-                <ul className="mb-4 flex flex-col gap-1">
+            {isLoadingSession && (
+              <h2 className="mb-4 ml-4 text-xs font-semibold text-bodydark2">
+                Loading...
+              </h2>
+            )}
+            {!isLoadingSession && (
+              <ul className="mb-4 flex flex-col gap-1">
                 {/* <!-- Menu Item Dasboard --> */}
                 <li>
                   <Link
                     href="/"
                     className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                      pathname == "/" &&
-                      "bg-graydark dark:bg-meta-4"
+                      pathname == "/" && "bg-graydark dark:bg-meta-4"
                     }`}
-                    
                   >
                     <>
-                      <Icon icon="carbon:dashboard" width={15}/>
+                      <Icon icon="carbon:dashboard" width={15} />
                       Dashboard
                     </>
                   </Link>
                 </li>
                 {/* <!-- Menu Item Calendar --> */}
-  
+
                 {/* <!-- Menu Item Profile --> */}
                 {/* <li>
                   <Link
@@ -181,47 +170,41 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                   </Link>
                 </li> */}
                 {/* <!-- Menu Item Profile --> */}
-  
-                {/* <!-- Menu Item Users --> */}
-                {
-                  isAdmin && (
-                    <li>
-                      <Link
-                        href="/users"
-                        className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                          pathname == "/users" && "bg-graydark dark:bg-meta-4"
-                        }`}
-                        
-                      >
-                        <>
-                          <Icon icon="wpf:usershield" width={18}/>
-                          Users
-                        </>
-                      </Link>
-                    </li>
-                  )
-                }
 
-                {
-                  isAdmin && (
-                    <li>
-                      <Link
-                        href="/authsrv"
-                        className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                          pathname == "/authsrv" && "bg-graydark dark:bg-meta-4"
-                        }`}
-                        
-                      >
-                        <>
-                          <Icon icon="mdi:shield-key-outline" width={18} />
-                          Auth Server States
-                        </>
-                      </Link>
-                    </li>
-                  )
-                }
-  
-                  {/* <SidebarLinkGroup
+                {/* <!-- Menu Item Users --> */}
+                {isAdmin && (
+                  <li>
+                    <Link
+                      href="/users"
+                      className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                        pathname == "/users" && "bg-graydark dark:bg-meta-4"
+                      }`}
+                    >
+                      <>
+                        <Icon icon="wpf:usershield" width={18} />
+                        Users
+                      </>
+                    </Link>
+                  </li>
+                )}
+
+                {isAdmin && (
+                  <li>
+                    <Link
+                      href="/authsrv"
+                      className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                        pathname == "/authsrv" && "bg-graydark dark:bg-meta-4"
+                      }`}
+                    >
+                      <>
+                        <Icon icon="mdi:shield-key-outline" width={18} />
+                        Auth Server States
+                      </>
+                    </Link>
+                  </li>
+                )}
+
+                {/* <SidebarLinkGroup
                     activeCondition={
                       pathname === "/users" || pathname.includes("users")
                     }
@@ -242,7 +225,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                 ? handleClick()
                                 : setSidebarExpanded(true);
                             }}
-                            
+
                           >
                             <>
                               <Icon icon="wpf:usershield" width={18}/>
@@ -278,7 +261,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                   className={`group relative flex items-center gap-1.5 rounded-md px-4 font-medium text-bodydark2 duration-300 ease-in-out hover:text-white ${
                                     pathname === "/" && "text-white"
                                   }`}
-                                  
+
                                 >
                                   <>
                                     <Icon icon="basil:add-solid" />
@@ -292,7 +275,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                   className={`group relative flex items-center gap-1.5 rounded-md px-4 font-medium text-bodydark2 duration-300 ease-in-out hover:text-white ${
                                     pathname === "/" && "text-white"
                                   }`}
-                                  
+
                                 >
                                   <>
                                     <Icon icon="line-md:list-3-twotone" />
@@ -306,7 +289,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                   className={`group relative flex items-center gap-1.5 rounded-md px-4 font-medium text-bodydark2 duration-300 ease-in-out hover:text-white ${
                                     pathname === "/" && "text-white"
                                   }`}
-                                  
+
                                 >
                                   <>
                                     <Icon icon="line-md:search-twotone" />
@@ -314,7 +297,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                   </>
                                 </Link>
                               </li>
-  
+
                             </ul>
                           </div>
                         </React.Fragment>
@@ -322,104 +305,12 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                     }}
                   </SidebarLinkGroup> */}
                 {/* <!-- Menu Item Users --> */}
-  
+
                 {/* <!-- Menu Item Network --> */}
-                {
-                  isAdmin && (
-                    <SidebarLinkGroup
-                        activeCondition={
-                          pathname === "/network" || pathname.includes("network")
-                        }
-                      >
-                        {(handleClick, open) => {
-                          return (
-                            <React.Fragment>
-                              <Link
-                                href="#"
-                                className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                  (pathname === "/network" ||
-                                    pathname.includes("/network")) &&
-                                  "bg-graydark dark:bg-meta-4"
-                                }`}
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  sidebarExpanded
-                                    ? handleClick()
-                                    : setSidebarExpanded(true);
-                                }}
-                                
-                              >
-                                <>
-                                  <Icon icon="gis:earth-network-o" />
-                                  Network
-                                  <svg
-                                    className={`absolute right-4 top-1/2 -translate-y-1/2 fill-current ${
-                                      open && "rotate-180"
-                                    }`}
-                                    width="20"
-                                    height="20"
-                                    viewBox="0 0 20 20"
-                                    fill="none"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                  >
-                                    <path
-                                      fillRule="evenodd"
-                                      clipRule="evenodd"
-                                      d="M4.41107 6.9107C4.73651 6.58527 5.26414 6.58527 5.58958 6.9107L10.0003 11.3214L14.4111 6.91071C14.7365 6.58527 15.2641 6.58527 15.5896 6.91071C15.915 7.23614 15.915 7.76378 15.5896 8.08922L10.5896 13.0892C10.2641 13.4147 9.73651 13.4147 9.41107 13.0892L4.41107 8.08922C4.08563 7.76378 4.08563 7.23614 4.41107 6.9107Z"
-                                      fill=""
-                                    />
-                                  </svg>
-                                </>
-                              </Link>
-                              <div
-                                className={`translate transform overflow-hidden ${
-                                  !open && "hidden"
-                                }`}
-                              >
-                                <ul className="mb-2 mt-2 flex flex-col gap-1 pl-5">
-                                  <li>
-                                    <Link
-                                      href="/network/vlans"
-                                      className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                        pathname == "/network/vlans" && "bg-graydark dark:bg-meta-4"
-                                      }`}
-                                      
-                                    >
-                                      <>
-                                      <Icon icon="mdi:router-network-wireless" width={15} />
-                                        Vlan Management
-                                      </>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      href="/network/plan"
-                                      className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                        pathname == "/network/plan" && "bg-graydark dark:bg-meta-4"
-                                      }`}
-                                      
-                                    >
-                                      <>
-                                      <Icon icon="fluent-mdl2:diet-plan-notebook" width={15} />
-                                        Plan Management
-                                      </>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </React.Fragment>
-                          );
-                        }}
-                    </SidebarLinkGroup>
-                  )
-                }
-                {/* <!-- Menu Item Users --> */}
-  
-  
-                {/* <!-- Menu Item Users --> */}
-                <SidebarLinkGroup
+                {isAdmin && (
+                  <SidebarLinkGroup
                     activeCondition={
-                      pathname === "/wifi" || pathname.includes("wifi")
+                      pathname === "/network" || pathname.includes("network")
                     }
                   >
                     {(handleClick, open) => {
@@ -428,8 +319,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                           <Link
                             href="#"
                             className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                              (pathname === "/wifi" ||
-                                pathname.includes("/wifi")) &&
+                              (pathname === "/network" ||
+                                pathname.includes("/network")) &&
                               "bg-graydark dark:bg-meta-4"
                             }`}
                             onClick={(e) => {
@@ -438,11 +329,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                 ? handleClick()
                                 : setSidebarExpanded(true);
                             }}
-                            
                           >
                             <>
-                              <Icon icon="material-symbols:network-manage" /> 
-                              WiFi
+                              <Icon icon="gis:earth-network-o" />
+                              Network
                               <svg
                                 className={`absolute right-4 top-1/2 -translate-y-1/2 fill-current ${
                                   open && "rotate-180"
@@ -467,46 +357,141 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                               !open && "hidden"
                             }`}
                           >
-                            <ul className="mb-3 mt-2 flex flex-col gap-1.5 pl-6">
-  
+                            <ul className="mb-2 mt-2 flex flex-col gap-1 pl-5">
                               <li>
                                 <Link
-                                  href="/wifi/accounts"
+                                  href="/network/vlans"
                                   className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    pathname == "/wifi/accounts" && "bg-graydark dark:bg-meta-4"
+                                    pathname == "/network/vlans" &&
+                                    "bg-graydark dark:bg-meta-4"
                                   }`}
-                                  
                                 >
                                   <>
-                                  <Icon icon="arcticons:wifiman" width={15} />
-                                    Accounts Management
+                                    <Icon
+                                      icon="mdi:router-network-wireless"
+                                      width={15}
+                                    />
+                                    Vlan Management
                                   </>
                                 </Link>
                               </li>
-  
                               <li>
                                 <Link
-                                  href="/wifi/sessions"
+                                  href="/network/plan"
                                   className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    pathname == "/wifi/sessions" && "bg-graydark dark:bg-meta-4"
+                                    pathname == "/network/plan" &&
+                                    "bg-graydark dark:bg-meta-4"
                                   }`}
-                                  
                                 >
                                   <>
-                                    <Icon icon="simple-icons:stagetimer" width={15} />
-                                    Sessions Management
+                                    <Icon
+                                      icon="fluent-mdl2:diet-plan-notebook"
+                                      width={15}
+                                    />
+                                    Plan Management
                                   </>
                                 </Link>
                               </li>
-  
                             </ul>
                           </div>
                         </React.Fragment>
                       );
                     }}
+                  </SidebarLinkGroup>
+                )}
+                {/* <!-- Menu Item Users --> */}
+
+                {/* <!-- Menu Item Users --> */}
+                <SidebarLinkGroup
+                  activeCondition={
+                    pathname === "/wifi" || pathname.includes("wifi")
+                  }
+                >
+                  {(handleClick, open) => {
+                    return (
+                      <React.Fragment>
+                        <Link
+                          href="#"
+                          className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                            (pathname === "/wifi" ||
+                              pathname.includes("/wifi")) &&
+                            "bg-graydark dark:bg-meta-4"
+                          }`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            sidebarExpanded
+                              ? handleClick()
+                              : setSidebarExpanded(true);
+                          }}
+                        >
+                          <>
+                            <Icon icon="material-symbols:network-manage" />
+                            WiFi
+                            <svg
+                              className={`absolute right-4 top-1/2 -translate-y-1/2 fill-current ${
+                                open && "rotate-180"
+                              }`}
+                              width="20"
+                              height="20"
+                              viewBox="0 0 20 20"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                            >
+                              <path
+                                fillRule="evenodd"
+                                clipRule="evenodd"
+                                d="M4.41107 6.9107C4.73651 6.58527 5.26414 6.58527 5.58958 6.9107L10.0003 11.3214L14.4111 6.91071C14.7365 6.58527 15.2641 6.58527 15.5896 6.91071C15.915 7.23614 15.915 7.76378 15.5896 8.08922L10.5896 13.0892C10.2641 13.4147 9.73651 13.4147 9.41107 13.0892L4.41107 8.08922C4.08563 7.76378 4.08563 7.23614 4.41107 6.9107Z"
+                                fill=""
+                              />
+                            </svg>
+                          </>
+                        </Link>
+                        <div
+                          className={`translate transform overflow-hidden ${
+                            !open && "hidden"
+                          }`}
+                        >
+                          <ul className="mb-3 mt-2 flex flex-col gap-1.5 pl-6">
+                            <li>
+                              <Link
+                                href="/wifi/accounts"
+                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                                  pathname == "/wifi/accounts" &&
+                                  "bg-graydark dark:bg-meta-4"
+                                }`}
+                              >
+                                <>
+                                  <Icon icon="arcticons:wifiman" width={15} />
+                                  Accounts Management
+                                </>
+                              </Link>
+                            </li>
+
+                            <li>
+                              <Link
+                                href="/wifi/sessions"
+                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                                  pathname == "/wifi/sessions" &&
+                                  "bg-graydark dark:bg-meta-4"
+                                }`}
+                              >
+                                <>
+                                  <Icon
+                                    icon="simple-icons:stagetimer"
+                                    width={15}
+                                  />
+                                  Sessions Management
+                                </>
+                              </Link>
+                            </li>
+                          </ul>
+                        </div>
+                      </React.Fragment>
+                    );
+                  }}
                 </SidebarLinkGroup>
                 {/* <!-- Menu Item Users --> */}
-  
+
                 {/* <!-- Menu Item Settings --> */}
                 {/* <li>
                   <Link
@@ -515,7 +500,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                       pathname.includes("settings") &&
                       "bg-graydark dark:bg-meta-4"
                     }`}
-                    
+
                   >
                     <>
                       <svg
@@ -552,9 +537,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                   </Link>
                 </li> */}
                 {/* <!-- Menu Item Settings --> */}
-                </ul>  
-              )
-            }
+              </ul>
+            )}
           </div>
 
           {/* <!-- Others Group --> */}
@@ -570,7 +554,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                   className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
                     pathname.includes("Sessions") && "bg-graydark dark:bg-meta-4"
                   }`}
-                  
+
                 >
                   <>
                     <Icon icon="mdi:report-scatter-plot-hexbin" />
@@ -587,7 +571,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                   className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
                     pathname.includes("devices") && "bg-graydark dark:bg-meta-4"
                   }`}
-                  
+
                 >
                   <>
                     <Icon icon="material-symbols:devices-other-outline-rounded" />
@@ -604,7 +588,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                   className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
                     pathname.includes("summery") && "bg-graydark dark:bg-meta-4"
                   }`}
-                  
+
                 >
                   <>
                     <Icon icon="line-md:document-report-twotone" />
