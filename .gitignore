@@ -55,3 +55,6 @@ yarn-error.log*
 next-env.d.ts
 
 certificates
+
+#images
+public/images/uploads/

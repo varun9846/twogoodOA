@@ -146,3 +146,92 @@ export const ExportSearchSchema = PaginationSchema.extend({
 });
 export type ExportSearchSchemaType = z.infer<typeof ExportSearchSchema>;
 
+
+//Schemas Of CP
+export const CPSchema = z.object({
+  logo: z.string().min(1, { message: "Logo is required" }),
+  bgType: z.enum(["image", "color"], {
+    errorMap: () => ({ message: "Background type must be either 'image' or 'color'" }),
+  }),
+  bg: z.string().min(1, { message: "Background is required" }),
+  favicon: z.string().min(1, { message: "Favicon is required" }),
+
+  uae: z.object({
+    isBlocked: z.boolean(),
+  }),
+
+  accessCode: z.object({
+    isEnabled: z.boolean(),
+  }),
+
+  otp: z.object({
+    otpLength: z
+      .number()
+      .min(4, { message: "OTP length must be at least 4 digits" })
+      .max(10, { message: "OTP length must be at most 10 digits" }),
+    rateLimitationOTP: z.object({
+      enabled: z.boolean(),
+      cooldownSeconds: z
+        .number()
+        .min(10, { message: "Cooldown must be at least 10 seconds" })
+        .max(600, { message: "Cooldown must be at most 600 seconds" }),
+    }),
+  }),
+
+  slider: z.object({
+    enabled: z.boolean(),
+    height: z.string().regex(/^\d+px$/, { message: "Height must be like '200px'" }),
+    images: z
+      .array(z.string().min(1, { message: "Image path cannot be empty" }))
+      .min(1, { message: "At least one image is required" }),
+    interval: z
+      .number()
+      .min(1000, { message: "Interval must be at least 1000 ms" })
+      .max(60000, { message: "Interval must be at most 60000 ms" }),
+    touch: z.boolean(),
+  }),
+
+  txt: z.object({
+    eng: z.object({
+      title: z.string().min(1, { message: "English title is required" }),
+      secondaryTitle: z.string(),
+      mobileNoFieldTitle: z.string(),
+      getOtpBtnTxt: z.string(),
+      otpnConfirmationBtnTxt: z.string(),
+      alertMsgUAEBlocked: z.string(),
+      accessCodeBtnText: z.string(),
+      otpAlertMessage: z.string(),
+      cooldownMessage: z.string(),
+      errorEnterValidMobileNumer: z.string(),
+      msgAfterOTPSent: z.string(),
+      errorMsgIfOTPFailedToSend: z.string(),
+      otpFieldPlaceHolder: z.string(),
+      successPageTitle: z.string(),
+      failPageTitle: z.string(),
+      failePageDeaultErrorMsg: z.string(),
+      failePageBtnTxt: z.string(),
+    }),
+    ar: z.object({
+      title: z.string(),
+      secondaryTitle: z.string(),
+      mobileNoFieldTitle: z.string(),
+      getOtpBtnTxt: z.string(),
+      otpnConfirmationBtnTxt: z.string(),
+      alertMsgUAEBlocked: z.string(),
+      accessCodeBtnText: z.string(),
+      otpAlertMessage: z.string(),
+      cooldownMessage: z.string(),
+      errorEnterValidMobileNumer: z.string(),
+      msgAfterOTPSent: z.string(),
+      errorMsgIfOTPFailedToSend: z.string(),
+      otpFieldPlaceHolder: z.string(),
+      successPageTitle: z.string(),
+      failPageTitle: z.string(),
+      failePageDeaultErrorMsg: z.string(),
+      failePageBtnTxt: z.string(),
+    }),
+  }),
+});
+
+export type CPSchemaType = z.infer<typeof CPSchema>;
+
