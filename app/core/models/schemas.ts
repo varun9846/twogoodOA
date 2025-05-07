@@ -1,6 +1,10 @@
-import { AuthenticationTypes, Role } from "@prisma/client";
+import { AuthenticationTypes, Role, Images, User  } from "@prisma/client";
 import { describe } from "node:test";
 import { z } from "zod";
+
+export type MediaType = Images & {
+  User: User; // or `User: User | null` if it's optional
+};
 
 export const LoginSchema = z.object({
     email: z.string().email(),
@@ -180,15 +184,41 @@ export const CPSchema = z.object({
 
   slider: z.object({
     enabled: z.boolean(),
-    height: z.string().regex(/^\d+px$/, { message: "Height must be like '200px'" }),
-    images: z
-      .array(z.string().min(1, { message: "Image path cannot be empty" }))
-      .min(1, { message: "At least one image is required" }),
-    interval: z
-      .number()
-      .min(1000, { message: "Interval must be at least 1000 ms" })
-      .max(60000, { message: "Interval must be at most 60000 ms" }),
-    touch: z.boolean(),
+    height: z.string().regex(/^\d+px$/, { message: "Height must be like '200px'" }).optional(),
+    images: z.array(z.string().min(1, { message: "Slider Images cannot be empty" })).optional(),
+    interval: z.number().min(1000, { message: "Interval must be at least 1000 ms" }).max(60000, { message: "Interval must be at most 60000 ms" }).optional(),
+    touch: z.boolean().optional(),
+  }).superRefine((data, ctx) => {
+    if (data.enabled) {
+      if (!data.height) {
+        ctx.addIssue({
+          path: ["height"],
+          code: z.ZodIssueCode.custom,
+          message: "Height is required when slider is enabled",
+        });
+      }
+      if (!data.images || data.images.length === 0) {
+        ctx.addIssue({
+          path: ["images"],
+          code: z.ZodIssueCode.custom,
+          message: "At least one slider image is required when slider is enabled",
+        });
+      }
+      if (data.interval === undefined) {
+        ctx.addIssue({
+          path: ["interval"],
+          code: z.ZodIssueCode.custom,
+          message: "Interval is required when slider is enabled",
+        });
+      }
+      if (data.touch === undefined) {
+        ctx.addIssue({
+          path: ["touch"],
+          code: z.ZodIssueCode.custom,
+          message: "Touch option is required when slider is enabled",
+        });
+      }
+    }
   }),
 
   txt: z.object({
