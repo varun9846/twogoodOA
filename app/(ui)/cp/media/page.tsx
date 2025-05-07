@@ -79,7 +79,7 @@ import "yet-another-react-lightbox/styles.css";
 type ImageCardProps = {
   img: MediaType;
   onSelect?: (img: MediaType) => void;
-  isSelected: boolean
+  isSelected?: boolean
 };
 
 export const ImageCard = ({ img, onSelect = null, isSelected = false }: ImageCardProps) => {

@@ -157,7 +157,10 @@ export const CPSchema = z.object({
   bgType: z.enum(["image", "color"], {
     errorMap: () => ({ message: "Background type must be either 'image' or 'color'" }),
   }),
-  bg: z.string().min(1, { message: "Background is required" }),
+
+  bgColor: z.string().optional(),
+  bgImage: z.string().optional(),
+
   favicon: z.string().min(1, { message: "Favicon is required" }),
 
   uae: z.object({
@@ -261,7 +264,23 @@ export const CPSchema = z.object({
       failePageBtnTxt: z.string(),
     }),
   }),
-});
+}).superRefine((data, ctx) => {
+  if (data.bgType === "color" && (!data.bgColor || data.bgColor.trim() === "")) {
+    ctx.addIssue({
+      path: ["bgColor"],
+      code: z.ZodIssueCode.custom,
+      message: "Background Color is required when background type is 'color'",
+    });
+  }
+
+  if (data.bgType === "image" && (!data.bgImage || data.bgImage.trim() === "")) {
+    ctx.addIssue({
+      path: ["bgImage"],
+      code: z.ZodIssueCode.custom,
+      message: "Background Image is required when background type is 'image'",
+    });
+  }
+});;
 
 export type CPSchemaType = z.infer<typeof CPSchema>;
 
