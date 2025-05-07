@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { Controller } from "react-hook-form";
 import { Popover, Paper, Button, Typography } from "@mui/material";
 import { HexColorPicker } from "react-colorful";
+import { Icon } from "@iconify/react/dist/iconify.js";
 
 interface Props {
   name: string;
@@ -37,7 +38,12 @@ export const ColorSelector = ({ name, control, label, error }: Props) => {
             <div className="flex flex-row items-center justify-between">
               <div className="text-sm">{label && <label>{label}</label>}</div>
               <div>
-                <Button variant="outlined" size="small" onClick={handleOpen}>
+                <Button
+                  startIcon={<Icon icon="ic:baseline-color-lens" />}
+                  variant="text"
+                  size="small"
+                  onClick={handleOpen}
+                >
                   {value ? "Change Color" : "Pick Color"}
                 </Button>
               </div>
@@ -45,7 +51,7 @@ export const ColorSelector = ({ name, control, label, error }: Props) => {
 
             <div className="flex items-center">
               <div
-                className="flex-1 h-50 rounded"
+                className="flex-1 h-20 rounded"
                 style={{ backgroundColor: value || "#ffffff" }}
               ></div>
             </div>

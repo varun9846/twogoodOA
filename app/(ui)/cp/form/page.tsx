@@ -1,5 +1,5 @@
-"use client";
 // @ts-nocheck
+"use client";
 import DefaultLayout from "@/app/core/components/Layouts/DefaultLayout";
 import { Icon } from "@iconify/react";
 import Breadcrumb from "@/app/core/components/Breadcrumbs/Breadcrumb";
@@ -9,7 +9,7 @@ import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CPSchema, CPSchemaType } from "@/app/core/models/schemas";
@@ -25,6 +25,7 @@ import {
   RadioGroup,
   TextField
 } from "@mui/material";
+import { SliderImagesManager } from "./componenets/SliderImagesManager";
 
 export default function CPForm() {
   const [selectedVlanList, setSelectedVlanList] = useState([]);
@@ -68,8 +69,8 @@ export default function CPForm() {
       slider: {
         enabled: true,
         height: "200px",
-        images: ["", "", ""],
-        interval: 5000,
+        images: [],
+        interval: 500,
         touch: true
       },
       txt: {
@@ -95,20 +96,25 @@ export default function CPForm() {
           failePageBtnTxt: "Retry"
         },
         ar: {
-          title: "",
-          secondaryTitle: "",
-          mobileNoFieldTitle: "",
-          alertMsgUAEBlocked: "",
-          accessCodeBtnText: "",
-          otpAlertMessage: "",
-          cooldownMessage: "",
-          errorEnterValidMobileNumer: "",
-          msgAfterOTPSent: "",
-          errorMsgIfOTPFailedToSend: "",
-          successPageTitle: "",
-          failPageTitle: "",
-          failePageDeaultErrorMsg: "",
-          failePageBtnTxt: ""
+          title: "Muscat Airport",
+          secondaryTitle: "Login using SMS",
+          mobileNoFieldTitle: "Mobile No",
+          getOtpBtnTxt: "Get OTP",
+          otpnConfirmationBtnTxt: "Enter",
+          alertMsgUAEBlocked:
+            "For UAE subscribers, we kindly request you to collect your authentication code from the KIOSK. We apologize for the inconvenience, which is due to a sudden increase in charges from UAE operators.",
+          accessCodeBtnText: "Existing Security Code / Login via OTP",
+          otpAlertMessage: "Please check your mobile phone for OTP SMS.",
+          cooldownMessage:
+            "OTP has been requested. Please wait {seconds} seconds before trying again.",
+          errorEnterValidMobileNumer: "Enter Valid Mobile No.",
+          msgAfterOTPSent: "Please check your mobile phone for OTP SMS.",
+          errorMsgIfOTPFailedToSend: "OTP Failed to send try again.",
+          otpFieldPlaceHolder: "Enter OTP",
+          successPageTitle: "Login Successful",
+          failPageTitle: "Login Failed",
+          failePageDeaultErrorMsg: "Error Here",
+          failePageBtnTxt: "Retry"
         }
       }
     }
@@ -129,12 +135,21 @@ export default function CPForm() {
     control,
     name: "slider.enabled"
   });
+  const texts = useWatch({
+    control,
+    name: "txt"
+  });
 
   const submitData = async (d) => {
     setIsSubmmitting(true);
     console.log(d);
     setIsSubmmitting(false);
   };
+
+  useEffect(() => {
+    let errors1 = errors;
+    console.log("errors1", errors1);
+  }, [errors]);
 
   return (
     <>
@@ -147,17 +162,19 @@ export default function CPForm() {
                 className="flex flex-1 flex-col justify-center"
                 onSubmit={handleSubmit(submitData)}
               >
-                <Accordion defaultExpanded>
+                <Accordion>
                   <AccordionSummary
                     expandIcon={
                       <Icon
                         icon="ic:round-expand-more"
                         width="24"
                         height="24"
+                        // color={"white"}
                       />
                     }
                     aria-controls="panel1-content"
                     id="panel1-header"
+                    // className="!bg-rose-800 !text-white"
                   >
                     <Typography component="span">General Settings</Typography>
                   </AccordionSummary>
@@ -493,7 +510,7 @@ export default function CPForm() {
                 </Accordion>
 
                 {isSliderEnabled && (
-                  <Accordion>
+                  <Accordion defaultExpanded>
                     <AccordionSummary
                       expandIcon={
                         <Icon
@@ -508,16 +525,6 @@ export default function CPForm() {
                       <Typography component="span">Slider Settings</Typography>
                     </AccordionSummary>
                     <AccordionDetails>
-                      {/* 4. Slider Toggle Slider Enabled Image Upload / Select
-                      (multiple) Set Image Height Set Interval Touch Swipe
-                      Support */}
-                      {/* slider: {
-                          enabled: true,
-                          height: "200px",
-                          images: ["", "", ""],
-                          interval: 5000,
-                          touch: true
-                        }, */}
                       <div className="flex flex-col p-2 gap-4">
                         <Paper variant="outlined" className="p-2">
                           <Controller
@@ -571,7 +578,9 @@ export default function CPForm() {
                             }}
                             error={!!errors.slider?.interval}
                             helperText={errors.slider?.interval?.message}
-                            {...register("slider.interval")}
+                            {...register("slider.interval", {
+                              valueAsNumber: true
+                            })}
                           />
                         </Paper>
                         <Paper
@@ -620,22 +629,12 @@ export default function CPForm() {
                             )}
                           </FormControl>
                         </Paper>
-
-                        <Paper
-                          variant="outlined"
-                          className="p-2 flex flex-col gap-2"
-                        >
-                          <Controller
-                            control={control}
-                            name="slider.touch"
-                            render={({ field }) => <></>}
-                          />
-                          {errors.slider?.touch && (
-                            <Typography fontSize={12} style={{ color: "red" }}>
-                              Required
-                            </Typography>
-                          )}
-                        </Paper>
+                        <SliderImagesManager
+                          control={control}
+                          name="slider.images"
+                          label="Slider Images"
+                          error={errors.slider?.images.message}
+                        />
                       </div>
                     </AccordionDetails>
                   </Accordion>
@@ -656,16 +655,64 @@ export default function CPForm() {
                     <Typography component="span">Text Customization</Typography>
                   </AccordionSummary>
                   <AccordionDetails>
-                    5. Text Customization Tabs for English | Arabic Inputs for
+                    {/* 5. Text Customization Tabs for English | Arabic Inputs for
                     each of the string options (can be grouped by section:
                     login, messages, OTP, etc.) Optional: rich-text editor (MUI
-                    WYSIWYG) for formatting support
+                    WYSIWYG) for formatting support */}
+                    <table className="min-w-full table-auto rounded-md overflow-hidden">
+                      <thead className="bg-fuchsia-800 text-white text-left">
+                        <tr>
+                          <th className="px-4 py-2 w-1/2">English</th>
+                          <th className="px-4 py-2 w-1/2 text-right">
+                            العربية
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="text-sm">
+                        {Object.entries(texts.eng).map(
+                          ([key, engVal], index) => (
+                            <tr
+                              key={key}
+                              className={
+                                index % 2 === 0 ? "bg-white" : "bg-gray-50"
+                              }
+                            >
+                              <td className="px-4 py-2 border-r border-gray-300">
+                                {`txt.eng.${key}`}
+                                <TextField
+                                  label={key}
+                                  fullWidth
+                                  variant="filled"
+                                  type="text"
+                                  size="medium"
+                                  sx={{ fontSize: "10px" }}
+                                  {...register(`txt.eng.${key}`)}
+                                  error={!!errors.txt?.eng}
+                                  helperText={errors.txt?.eng[key].message}
+                                />
+                              </td>
+                              <td className="px-4 py-2 text-right">
+                                {`txt.eng.${key}`}
+                                <TextField
+                                  label={key}
+                                  fullWidth
+                                  variant="filled"
+                                  type="text"
+                                  size="medium"
+                                  {...register(`txt.ar.${key}`)}
+                                  error={!!errors.txt?.ar[key]}
+                                  helperText={errors.txt?.ar[key].message}
+                                />
+                              </td>
+                            </tr>
+                          )
+                        )}
+                      </tbody>
+                    </table>
                   </AccordionDetails>
-                  <AccordionActions>
-                    <Button>Cancel</Button>
-                    <Button>Agree</Button>
-                  </AccordionActions>
                 </Accordion>
+
+                <Button type="submit">Submit</Button>
               </form>
             </div>
             <div>
