@@ -29,20 +29,25 @@ export const ColorSelector = ({ name, control, label, error }: Props) => {
       control={control}
       render={({ field: { value, onChange } }) => (
         <>
-          <Paper variant="outlined" className="p-3 flex flex-col gap-2">
-            {label && (
-              <Typography className="text-sm text-gray-700">{label}</Typography>
-            )}
+          <Paper
+            variant="elevation"
+            elevation={3}
+            className="p-3 flex flex-col gap-2"
+          >
+            <div className="flex flex-row items-center justify-between">
+              <div className="text-sm">{label && <label>{label}</label>}</div>
+              <div>
+                <Button variant="outlined" size="small" onClick={handleOpen}>
+                  {value ? "Change Color" : "Pick Color"}
+                </Button>
+              </div>
+            </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center">
               <div
-                className="w-8 h-8 rounded border shadow-inner"
+                className="flex-1 h-50 rounded"
                 style={{ backgroundColor: value || "#ffffff" }}
               ></div>
-
-              <Button variant="outlined" size="small" onClick={handleOpen}>
-                {value ? "Change Color" : "Pick Color"}
-              </Button>
             </div>
 
             {error && <p className="text-red-500 text-xs">{error}</p>}

@@ -10,11 +10,21 @@ import AccordionDetails from "@mui/material/AccordionDetails";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CPSchema, CPSchemaType } from "@/app/core/models/schemas";
 import { MediaSelector } from "./componenets/MediaSelector";
 import { BGPicker } from "./componenets/BGPicker";
+import {
+  FormControl,
+  FormControlLabel,
+  FormLabel,
+  InputAdornment,
+  Paper,
+  Radio,
+  RadioGroup,
+  TextField
+} from "@mui/material";
 
 export default function CPForm() {
   const [selectedVlanList, setSelectedVlanList] = useState([]);
@@ -58,11 +68,7 @@ export default function CPForm() {
       slider: {
         enabled: true,
         height: "200px",
-        images: [
-          "",
-          "",
-          ""
-        ],
+        images: ["", "", ""],
         interval: 5000,
         touch: true
       },
@@ -108,6 +114,22 @@ export default function CPForm() {
     }
   });
 
+  // Watchers
+  const isUAEBlocked = useWatch({ control, name: "uae.isBlocked" });
+  const isAccessCodeEnabled = useWatch({
+    control,
+    name: "accessCode.isEnabled"
+  });
+  const authMethod = "otp";
+  const isOTPRateLimitationOTPEnabled = useWatch({
+    control,
+    name: "otp.rateLimitationOTP.enabled"
+  });
+  const isSliderEnabled = useWatch({
+    control,
+    name: "slider.enabled"
+  });
+
   const submitData = async (d) => {
     setIsSubmmitting(true);
     console.log(d);
@@ -125,7 +147,6 @@ export default function CPForm() {
                 className="flex flex-1 flex-col justify-center"
                 onSubmit={handleSubmit(submitData)}
               >
-                {/* Captive Portal Configuration Form Goes here*/}
                 <Accordion defaultExpanded>
                   <AccordionSummary
                     expandIcon={
@@ -141,72 +162,139 @@ export default function CPForm() {
                     <Typography component="span">General Settings</Typography>
                   </AccordionSummary>
                   <AccordionDetails>
+                    <div className="flex flex-col gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <MediaSelector
+                          name="logo"
+                          label="Logo Image"
+                          control={control}
+                          error={errors.logo?.message}
+                        />
 
+                        <MediaSelector
+                          name="favicon"
+                          label="Site Favicon"
+                          control={control}
+                          error={errors.favicon?.message}
+                        />
 
-                    {/* 1. General Settings Upload Logo Upload Favicon Select
-                    Background Type (Image | Color) Upload/choose background
-                    image OR pick color */}
+                        <BGPicker
+                          BGType={{
+                            name: "bgType",
+                            label: "BG Type",
+                            error: errors.bgType?.message
+                          }}
+                          BGColor={{
+                            name: "bgColor",
+                            label: "BG Color",
+                            error: errors.bgColor?.message
+                          }}
+                          BGImage={{
+                            name: "bgImage",
+                            label: "BG Image",
+                            error: errors.bgImage?.message
+                          }}
+                          control={control}
+                        />
+                      </div>
+                      <Paper variant="outlined" className="p-2">
+                        <FormControl size="small">
+                          <label
+                            id="UAEAccessToggle"
+                            className="text-sm flex items-center gap-1"
+                          >
+                            {isUAEBlocked ? (
+                              <Icon icon="heroicons:lock-closed-solid" />
+                            ) : (
+                              <>
+                                <Icon icon="heroicons:lock-open-solid" />
+                              </>
+                            )}
+                            UAE Access
+                          </label>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" >
+                          <Controller
+                            control={control}
+                            name="uae.isBlocked"
+                            render={({ field }) => (
+                              <RadioGroup
+                                row
+                                value={field.value.toString()} // must be "true"/"false" for MUI
+                                onChange={(e) =>
+                                  field.onChange(e.target.value === "true")
+                                }
+                              >
+                                <FormControlLabel
+                                  value="true"
+                                  control={<Radio size="small" />}
+                                  label="Blocked"
+                                />
+                                <FormControlLabel
+                                  value="false"
+                                  control={<Radio size="small" />}
+                                  label="Allowed"
+                                />
+                              </RadioGroup>
+                            )}
+                          />
+                          {errors.uae?.isBlocked && (
+                            <Typography fontSize={12} style={{ color: "red" }}>
+                              Required
+                            </Typography>
+                          )}
+                        </FormControl>
+                      </Paper>
+                      <Paper variant="outlined" className="p-2">
+                        <FormControl>
+                          <label
+                            id="accessCodeToggle"
+                            className="text-sm flex items-center gap-1"
+                          >
+                            {isSliderEnabled ? (
+                              <Icon icon="openmoji:check-mark" />
+                            ) : (
+                              <>
+                                <Icon icon="openmoji:cross-mark" />
+                              </>
+                            )}
+                            Slider Status
+                          </label>
 
-                      <MediaSelector
-                        name="logo"
-                        label="Logo Image"
-                        control={control}
-                        error={errors.logo?.message}
-                      />
-
-                      <MediaSelector
-                        name="favicon"
-                        label="Site Favicon"
-                        control={control}
-                        error={errors.favicon?.message}
-                      />
-
-                      <BGPicker
-                        BGType={{
-                          name:"bgType",
-                          label:"BG Type",
-                          error: errors.bgType?.message
-                        }}
-                        BGColor={{
-                          name:"bgColor",
-                          label:"BG Color",
-                          error: errors.bgColor?.message
-                        }}
-                        BGImage={{
-                          name:"bgImage",
-                          label:"BG Image",
-                          error: errors.bgImage?.message
-                        }}
-                        control={control}
-                      />
-
+                          <Controller
+                            control={control}
+                            name="slider.enabled"
+                            render={({ field }) => (
+                              <RadioGroup
+                                row
+                                value={field.value.toString()} // must be "true"/"false" for MUI
+                                onChange={(e) =>
+                                  field.onChange(e.target.value === "true")
+                                }
+                              >
+                                <FormControlLabel
+                                  value="false"
+                                  control={<Radio size="small" />}
+                                  label="Disabled"
+                                />
+                                <FormControlLabel
+                                  value="true"
+                                  control={<Radio size="small" />}
+                                  label="Enabled"
+                                />
+                              </RadioGroup>
+                            )}
+                          />
+                          {errors.slider?.enabled && (
+                            <Typography fontSize={12} style={{ color: "red" }}>
+                              Required
+                            </Typography>
+                          )}
+                        </FormControl>
+                      </Paper>
                     </div>
-                    
                   </AccordionDetails>
                 </Accordion>
-
                 <Accordion>
-                  <AccordionSummary
-                    expandIcon={
-                      <Icon
-                        icon="ic:round-expand-more"
-                        width="24"
-                        height="24"
-                      />
-                    }
-                    aria-controls="panel2-content"
-                    id="panel2-header"
-                  >
-                    <Typography component="span">UAE Access</Typography>
-                  </AccordionSummary>
-                  <AccordionDetails>
-                    2. UAE Access Toggle: UAE Blocked Custom message (text
-                    input)
-                  </AccordionDetails>
-                </Accordion>
-                <Accordion >
                   <AccordionSummary
                     expandIcon={
                       <Icon
@@ -223,38 +311,337 @@ export default function CPForm() {
                     </Typography>
                   </AccordionSummary>
                   <AccordionDetails>
-                    3. Authentication Methods Toggle: Access Code Enabled OTP
-                    Settings: OTP Length Enable Rate Limitation Cooldown Seconds
+                    <div className="flex flex-col gap-2">
+                      <Paper variant="outlined" className="p-2">
+                        <FormControl size="small">
+                          <label
+                            id="authMethod"
+                            className="text-sm flex items-center gap-1"
+                          >
+                            Select Authentication Method
+                          </label>
+                          <RadioGroup
+                            value={"otp"} // must be "true"/"false" for MUI
+                          >
+                            <FormControlLabel
+                              value="otp"
+                              control={<Radio size="small" />}
+                              label="Mobile OTP"
+                            />
+                          </RadioGroup>
+                        </FormControl>
+                      </Paper>
+                      <Paper variant="outlined" className="p-2">
+                        <FormControl>
+                          <label
+                            id="accessCodeToggle"
+                            className="text-sm flex items-center gap-1"
+                          >
+                            {isAccessCodeEnabled ? (
+                              <Icon icon="openmoji:check-mark" />
+                            ) : (
+                              <>
+                                <Icon icon="openmoji:cross-mark" />
+                              </>
+                            )}
+                            Access Code Authentication
+                          </label>
+
+                          <Controller
+                            control={control}
+                            name="accessCode.isEnabled"
+                            render={({ field }) => (
+                              <RadioGroup
+                                row
+                                value={field.value.toString()} // must be "true"/"false" for MUI
+                                onChange={(e) =>
+                                  field.onChange(e.target.value === "true")
+                                }
+                              >
+                                <FormControlLabel
+                                  value="false"
+                                  control={<Radio size="small" />}
+                                  label="Disabled"
+                                />
+                                <FormControlLabel
+                                  value="true"
+                                  control={<Radio size="small" />}
+                                  label="Enabled"
+                                />
+                              </RadioGroup>
+                            )}
+                          />
+                          {errors.accessCode?.isEnabled && (
+                            <Typography fontSize={12} style={{ color: "red" }}>
+                              Required
+                            </Typography>
+                          )}
+                        </FormControl>
+                      </Paper>
+                      <Paper variant="outlined" className="p-2">
+                        <label className="text-sm"> OTP Authetication </label>
+
+                        <div className="flex flex-col m-2 mt-3 gap-4">
+                          <TextField
+                            label="OTP Length"
+                            fullWidth
+                            variant="outlined"
+                            type="number"
+                            size="small"
+                            {...register("otp.otpLength", {
+                              valueAsNumber: true
+                            })}
+                            error={!!errors.otp?.otpLength}
+                            helperText={errors.otp?.otpLength?.message}
+                            inputProps={{
+                              min: 3,
+                              max: 10
+                            }}
+                          />
+
+                          <Paper
+                            variant="outlined"
+                            className="p-2 flex flex-col gap-2"
+                          >
+                            <FormControl>
+                              <label
+                                id="accessCodeToggle"
+                                className="text-sm flex items-center gap-1"
+                              >
+                                {isOTPRateLimitationOTPEnabled ? (
+                                  <Icon icon="openmoji:check-mark" />
+                                ) : (
+                                  <>
+                                    <Icon icon="openmoji:cross-mark" />
+                                  </>
+                                )}
+                                OTP Rate Limitation
+                              </label>
+
+                              <Controller
+                                control={control}
+                                name="otp.rateLimitationOTP.enabled"
+                                render={({ field }) => (
+                                  <RadioGroup
+                                    row
+                                    value={field.value.toString()} // must be "true"/"false" for MUI
+                                    onChange={(e) =>
+                                      field.onChange(e.target.value === "true")
+                                    }
+                                  >
+                                    <FormControlLabel
+                                      value="false"
+                                      control={<Radio size="small" />}
+                                      label="Disabled"
+                                    />
+                                    <FormControlLabel
+                                      value="true"
+                                      control={<Radio size="small" />}
+                                      label="Enabled"
+                                    />
+                                  </RadioGroup>
+                                )}
+                              />
+                              {errors.otp?.rateLimitationOTP?.enabled && (
+                                <Typography
+                                  fontSize={12}
+                                  style={{ color: "red" }}
+                                >
+                                  Required
+                                </Typography>
+                              )}
+                            </FormControl>
+
+                            {isOTPRateLimitationOTPEnabled && (
+                              <TextField
+                                label="Cooldown Seconds"
+                                fullWidth
+                                variant="outlined"
+                                type="number"
+                                size="small"
+                                {...register(
+                                  "otp.rateLimitationOTP.cooldownSeconds",
+                                  {
+                                    valueAsNumber: true
+                                  }
+                                )}
+                                error={
+                                  !!errors.otp?.rateLimitationOTP
+                                    .cooldownSeconds
+                                }
+                                helperText={
+                                  errors.otp?.rateLimitationOTP?.cooldownSeconds
+                                    ?.message
+                                }
+                                InputProps={{
+                                  endAdornment: (
+                                    <InputAdornment position="end">
+                                      Seconds
+                                    </InputAdornment>
+                                  ),
+                                  inputProps: {
+                                    min: 10
+                                  }
+                                }}
+                              />
+                            )}
+                          </Paper>
+                        </div>
+                      </Paper>
+                    </div>
                   </AccordionDetails>
-                  <AccordionActions>
-                    <Button>Cancel</Button>
-                    <Button>Agree</Button>
-                  </AccordionActions>
                 </Accordion>
-                <Accordion >
-                  <AccordionSummary
-                    expandIcon={
-                      <Icon
-                        icon="ic:round-expand-more"
-                        width="24"
-                        height="24"
-                      />
-                    }
-                    aria-controls="panel3-content"
-                    id="panel3-header"
-                  >
-                    <Typography component="span">Slider</Typography>
-                  </AccordionSummary>
-                  <AccordionDetails>
-                    4. Slider Toggle Slider Enabled Image Upload / Select
-                    (multiple) Set Image Height Set Interval Touch Swipe Support
-                  </AccordionDetails>
-                  <AccordionActions>
-                    <Button>Cancel</Button>
-                    <Button>Agree</Button>
-                  </AccordionActions>
-                </Accordion>
-                <Accordion >
+
+                {isSliderEnabled && (
+                  <Accordion>
+                    <AccordionSummary
+                      expandIcon={
+                        <Icon
+                          icon="ic:round-expand-more"
+                          width="24"
+                          height="24"
+                        />
+                      }
+                      aria-controls="panel3-content"
+                      id="panel3-header"
+                    >
+                      <Typography component="span">Slider Settings</Typography>
+                    </AccordionSummary>
+                    <AccordionDetails>
+                      {/* 4. Slider Toggle Slider Enabled Image Upload / Select
+                      (multiple) Set Image Height Set Interval Touch Swipe
+                      Support */}
+                      {/* slider: {
+                          enabled: true,
+                          height: "200px",
+                          images: ["", "", ""],
+                          interval: 5000,
+                          touch: true
+                        }, */}
+                      <div className="flex flex-col p-2 gap-4">
+                        <Paper variant="outlined" className="p-2">
+                          <Controller
+                            name="slider.height"
+                            control={control}
+                            render={({ field }) => (
+                              <TextField
+                                label="Slider Height"
+                                fullWidth
+                                variant="outlined"
+                                size="small"
+                                type="number"
+                                value={field.value.replace("px", "")} // show numeric part only
+                                onChange={(e) =>
+                                  field.onChange(`${e.target.value}px`)
+                                } // store with px
+                                InputProps={{
+                                  endAdornment: (
+                                    <InputAdornment position="end">
+                                      px
+                                    </InputAdornment>
+                                  ),
+                                  inputProps: {
+                                    min: 10,
+                                    max: 1000
+                                  }
+                                }}
+                                error={!!errors.slider?.height}
+                                helperText={errors.slider?.height?.message}
+                              />
+                            )}
+                          />
+                        </Paper>
+                        <Paper variant="outlined" className="p-2">
+                          <TextField
+                            label="Slider Interval"
+                            fullWidth
+                            variant="outlined"
+                            size="small"
+                            type="number"
+                            InputProps={{
+                              endAdornment: (
+                                <InputAdornment position="end">
+                                  Seconds
+                                </InputAdornment>
+                              ),
+                              inputProps: {
+                                min: 1,
+                                max: 1000
+                              }
+                            }}
+                            error={!!errors.slider?.interval}
+                            helperText={errors.slider?.interval?.message}
+                            {...register("slider.interval")}
+                          />
+                        </Paper>
+                        <Paper
+                          variant="outlined"
+                          className="p-2 flex flex-col gap-2"
+                        >
+                          <FormControl>
+                            <label
+                              id="sliderTouch"
+                              className="text-sm flex items-center gap-1"
+                            >
+                              Can Slider be Touched
+                            </label>
+
+                            <Controller
+                              control={control}
+                              name="slider.touch"
+                              render={({ field }) => (
+                                <RadioGroup
+                                  row
+                                  value={field.value.toString()} // must be "true"/"false" for MUI
+                                  onChange={(e) =>
+                                    field.onChange(e.target.value === "true")
+                                  }
+                                >
+                                  <FormControlLabel
+                                    value="false"
+                                    control={<Radio size="small" />}
+                                    label="No"
+                                  />
+                                  <FormControlLabel
+                                    value="true"
+                                    control={<Radio size="small" />}
+                                    label="Yes"
+                                  />
+                                </RadioGroup>
+                              )}
+                            />
+                            {errors.slider?.touch && (
+                              <Typography
+                                fontSize={12}
+                                style={{ color: "red" }}
+                              >
+                                Required
+                              </Typography>
+                            )}
+                          </FormControl>
+                        </Paper>
+
+                        <Paper
+                          variant="outlined"
+                          className="p-2 flex flex-col gap-2"
+                        >
+                          <Controller
+                            control={control}
+                            name="slider.touch"
+                            render={({ field }) => <></>}
+                          />
+                          {errors.slider?.touch && (
+                            <Typography fontSize={12} style={{ color: "red" }}>
+                              Required
+                            </Typography>
+                          )}
+                        </Paper>
+                      </div>
+                    </AccordionDetails>
+                  </Accordion>
+                )}
+
+                <Accordion>
                   <AccordionSummary
                     expandIcon={
                       <Icon

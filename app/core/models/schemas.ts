@@ -151,17 +151,21 @@ export const ExportSearchSchema = PaginationSchema.extend({
 export type ExportSearchSchemaType = z.infer<typeof ExportSearchSchema>;
 
 
+const isNonEmpty = (val: any): boolean => {
+  return val !== null && val !== undefined && val !== '' && (!Array.isArray(val) || val.length > 0);
+};
+
 //Schemas Of CP
 export const CPSchema = z.object({
-  logo: z.string().min(1, { message: "Logo is required" }),
+  logo: z.any(),
   bgType: z.enum(["image", "color"], {
     errorMap: () => ({ message: "Background type must be either 'image' or 'color'" }),
   }),
 
-  bgColor: z.string().optional(),
-  bgImage: z.string().optional(),
+  bgColor: z.any().optional(),
+  bgImage: z.any().optional(),
 
-  favicon: z.string().min(1, { message: "Favicon is required" }),
+  favicon: z.any(),
 
   uae: z.object({
     isBlocked: z.boolean(),
@@ -181,15 +185,15 @@ export const CPSchema = z.object({
       cooldownSeconds: z
         .number()
         .min(10, { message: "Cooldown must be at least 10 seconds" })
-        .max(600, { message: "Cooldown must be at most 600 seconds" }),
+        .max(1000, { message: "Cooldown must be at most 1000 seconds" }),
     }),
   }),
 
   slider: z.object({
     enabled: z.boolean(),
     height: z.string().regex(/^\d+px$/, { message: "Height must be like '200px'" }).optional(),
-    images: z.array(z.string().min(1, { message: "Slider Images cannot be empty" })).optional(),
-    interval: z.number().min(1000, { message: "Interval must be at least 1000 ms" }).max(60000, { message: "Interval must be at most 60000 ms" }).optional(),
+    images: z.array(z.any()).nonempty({ message: "Slider Images cannot be empty" }).optional(),
+    interval: z.number().min(10, { message: "Interval must be at least 1000 ms" }).max(60000, { message: "Interval must be at most 60000 ms" }).optional(),
     touch: z.boolean().optional(),
   }).superRefine((data, ctx) => {
     if (data.enabled) {
@@ -265,6 +269,23 @@ export const CPSchema = z.object({
     }),
   }),
 }).superRefine((data, ctx) => {
+
+  if (!data.logo || !data.logo?.id) {
+    ctx.addIssue({
+      path: ["logo"],
+      code: z.ZodIssueCode.custom,
+      message: "Logo is required.",
+    });
+  }
+
+  if (!data.favicon || !data.favicon?.id) {
+    ctx.addIssue({
+      path: ["favicon"],
+      code: z.ZodIssueCode.custom,
+      message: "Favicon is required.",
+    });
+  }
+
   if (data.bgType === "color" && (!data.bgColor || data.bgColor.trim() === "")) {
     ctx.addIssue({
       path: ["bgColor"],
@@ -273,7 +294,7 @@ export const CPSchema = z.object({
     });
   }
 
-  if (data.bgType === "image" && (!data.bgImage || data.bgImage.trim() === "")) {
+  if (data.bgType === "image" && (!data.bgImage || !data.favicon?.id)) {
     ctx.addIssue({
       path: ["bgImage"],
       code: z.ZodIssueCode.custom,
