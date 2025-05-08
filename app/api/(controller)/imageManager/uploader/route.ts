@@ -34,9 +34,11 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
             throw new StopError("Image file is required.");
         }
 
-        const allowedTypes = ["image/jpeg", "image/jpg", "image/png"];
-        if (!allowedTypes.includes(image.type)) {
-            throw new StopError("Unsupported file type. Only JPG, JPEG, PNG are allowed.");
+        const ext = path.extname(image.name).toLowerCase();
+        const allowedExtensions = [".jpg", ".jpeg", ".png", ".ico"];
+
+        if (!allowedExtensions.includes(ext)) {
+        throw new StopError("Unsupported file type. Only JPG, JPEG, PNG and ICO are allowed.");
         }
 
         // Set initial database entry with "Pending" status

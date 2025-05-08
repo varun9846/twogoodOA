@@ -17,8 +17,8 @@ const schema = z.object({
     .any()
     .refine(
       (file) =>
-        file && ["image/jpeg", "image/png", "image/jpg"].includes(file.type),
-      "Only JPG, JPEG, or PNG files are allowed"
+        file && ["image/jpeg", "image/png", "image/jpg", "image/x-icon"].includes(file.type),
+      "Only JPG, JPEG, PNG or ICO files are allowed"
     )
 });
 
@@ -46,6 +46,7 @@ export default function UploadMediaForm({ onSubmit, onCancel }) {
   useEffect(() => {});
 
   const handleDrop = (acceptedFiles: File[]) => {
+    console.log("File seelected", acceptedFiles);
     if (acceptedFiles.length > 0) {
       const file = acceptedFiles[0];
       setValue("imageFile", file, { shouldValidate: true });
@@ -103,7 +104,8 @@ export default function UploadMediaForm({ onSubmit, onCancel }) {
     accept: {
       "image/jpeg": [],
       "image/png": [],
-      "image/jpg": []
+      "image/jpg": [],
+      "image/x-icon": []
     },
     multiple: false
   });
@@ -136,7 +138,7 @@ export default function UploadMediaForm({ onSubmit, onCancel }) {
                 <img
                   src={previewImage || ""}
                   alt="Preview"
-                  className="w-32 h-32 object-cover mb-2"
+                  className=" h-60 object-cover mb-2"
                 />
                 <p>{imageFile.name}</p>
               </div>
