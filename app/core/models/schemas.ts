@@ -29,8 +29,8 @@ export const UserCreateSchema = z.object({
 export type UserCreateType = z.infer<typeof UserCreateSchema>;
 
 export const PaginationSchema = z.object({
-    page: z.number().min(0).optional().default(1),
-    pageSize: z.number().min(1).optional().default(10),
+  page: z.number({ invalid_type_error: "Page must be a number" }).min(0, "Page must be 0 or greater").optional().default(1),
+  pageSize: z.number({ invalid_type_error: "Page size must be a number" }).min(1, "Page size must be at least 1").optional().default(10),
 });
 
 export type PaginationType = z.infer<typeof PaginationSchema>;
@@ -87,9 +87,8 @@ export const InitilizeAPISchema = z.object({
 });
 
 export const SessionSearchSchema = PaginationSchema.extend({
-    fromDate: z.string().min(1).optional(),
-    toDate: z.string().min(1).optional(),
-
+    fromDate: z.string({ required_error: "From date is required" }).min(1, "From date cannot be empty").optional(),
+    toDate: z.string({ required_error: "To date is required" }).min(1, "To date cannot be empty").optional(),
     vlan: z.any(),
     source: z.string().optional(),
     os: z.string().optional(),
@@ -97,14 +96,14 @@ export const SessionSearchSchema = PaginationSchema.extend({
     ipAddress: z.string().optional(),
     localId: z.string().optional()
 });
-
+  
 export type SessionSearchType = z.infer<typeof SessionSearchSchema>;
 
 export const ExtendedSessionSearchSchema = SessionSearchSchema.extend({
-    userId: z.string().min(1),
-    name: z.string(),
+    userId: z.string({ required_error: "User ID is required", invalid_type_error: "User ID must be a string" }).min(1, "User ID cannot be empty"),
+    name: z.string({ required_error: "Name is required", invalid_type_error: "Name must be a string" }).min(1, "Name cannot be empty"),
     description: z.string().optional()
-  });
+});
 
 export type ExtendedSessionSearchSchemaType = z.infer<typeof ExtendedSessionSearchSchema>;
 
@@ -146,7 +145,7 @@ export const AccountDeleteSchema = z.object({
 export type AccountDeleteSchemaType = z.infer<typeof AccountDeleteSchema>;
 
 export const ExportSearchSchema = PaginationSchema.extend({
-    userId: z.any()
+    userId: z.any().optional()
 });
 export type ExportSearchSchemaType = z.infer<typeof ExportSearchSchema>;
 

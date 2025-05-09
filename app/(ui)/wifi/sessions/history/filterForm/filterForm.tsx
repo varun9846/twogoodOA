@@ -24,9 +24,6 @@ export default ({ onSubmit, onExport, canExport }) => {
     options: [],
     isLoading: true
   });
-  const [exportDailog, setExportDailog] = useState({
-    isOpen: false
-  });
 
   const {
     register,

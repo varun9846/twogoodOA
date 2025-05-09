@@ -420,10 +420,10 @@ export async function SMSReportGenerate({
         // // Fetching Data From Senquick DB
         const outboxCount = await getCountryWiseCountOfOutbox({formattedStartTime, formattedEndTime, vlanId: vlanId, countryCodesJson: JSON.stringify(countryCodesJson) });
         console.log("Outbox count ready");
-        console.log(outboxCount);
+        // console.log(outboxCount);
         const unsentCount = await getCountryWiseCountOfUnsent({formattedStartTime, formattedEndTime, vlanId: vlanId, countryCodesJson: JSON.stringify(countryCodesJson) });
         console.log("Unsent count ready");
-        console.log(unsentCount);
+        // console.log(unsentCount);
 
         const rawReportJson = [];
 
