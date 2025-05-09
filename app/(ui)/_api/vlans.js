@@ -38,3 +38,21 @@ export const createVlan = async (reqData) => {
     return null;
     
 }
+
+export const updateVlan = async (reqData) => {
+
+    let res = await request({
+        url: '/api/vlan/update',
+        method: "post",
+        data: { 
+            ...reqData
+        }
+    });
+
+    if (res && res.data) {
+        ShowToast("success", "Saved");
+        return res.data;
+    }
+    return null;
+    
+}
