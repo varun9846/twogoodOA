@@ -11,21 +11,7 @@ import { Drawer } from "@mui/material";
 import Form from "./form/form";
 import { GridActionsCellItem, GridDeleteIcon, GridRenderCellParams, GridAlignment  } from "@mui/x-data-grid";
 import Readmore from "@/app/core/components/Readmore";
-import { createVlan, vlansQueryAll } from "../../_api/vlans";
-
-const ActionComp = () => {
-  return (
-    <div className="flex flex-1 flex-row justify-center items-center h-full" >
-      <div>
-        <Icon icon="ic:baseline-edit-note" width={20} className="text-graydark hover:text-orange-500 dark:text-white cursor-pointer" />
-      </div>
-      <div>
-        <Icon icon="ic:baseline-delete" width={20} className="text-graydark hover:text-orange-500 cursor-pointer" />
-      </div>
-    </div>
-  )
-}
-
+import { createVlan, updateVlan, vlansQueryAll } from "../../_api/vlans";
 
 export default function Page() {
   
@@ -100,6 +86,40 @@ export default function Page() {
     }
   }
 
+  const updateData = async (formData) => {
+    setPageState(old => ({ 
+      ...old, 
+      isLoading: true 
+    }))
+    let data = await updateVlan(formData);
+    if (data && data.id) {
+      let newState = { 
+        ...pageState,
+        page: 0,
+        keyword: "",
+        isLoading: false,
+        isForm: false
+      }
+      setPageState(newState);
+      if (pageState.page == 0 || pageState.keyword == "") {
+        loadData(newState);
+      }
+    } else {
+      setPageState(old => ({ 
+        ...old, 
+        isLoading: false
+      }));
+    }
+  }
+
+  const handleFormSubmit = async (formData) => {
+    if (formData && formData.id) {
+      await updateData(formData);
+      return 0;
+    }
+    await saveData(formData);
+  }
+
   const columns: GridColDef[] = [
     {
         field: 'actions',
@@ -107,26 +127,19 @@ export default function Page() {
         width: 100,
         align: "right",
         getActions: (params) => {        
-            return [
-                <GridActionsCellItem
-                    icon={<Icon icon="ic:baseline-delete" width={20} />}
-                    label="Delete"
-                    onClick={(e) => {}}
-                    showInMenu
-                />,
-                <GridActionsCellItem
-                    icon={<Icon icon="ic:baseline-edit-note" width={20} />}
-                    label="Edit"
-                    onClick={(e) => { 
-                      setPageState((old) => ({
-                        ...old,
-                        isForm: true,
-                        editRow: params.row
-                      }));
-                    }}
-                    showInMenu
-                />
-            ];
+          return [
+              <GridActionsCellItem
+                icon={<Icon icon="mdi:show" width={20} />}
+                label="View"
+                onClick={() => {
+                  setPageState((old) => ({
+                    ...old,
+                    isForm: true,
+                    editRow: params.row
+                  }));
+                }}
+              />
+          ];
         }
     },
     { 
@@ -232,7 +245,7 @@ export default function Page() {
               setIsForm(false);
             }}
             editRow={pageState.editRow}
-            onSubmit={saveData}
+            onSubmit={handleFormSubmit}
           />
         </Drawer>
 

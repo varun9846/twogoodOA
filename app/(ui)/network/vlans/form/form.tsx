@@ -33,7 +33,11 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
 
   const submitData = async (d) => {
     setIsSubmmitting(true);
-    await onSubmit(d);
+    let reqData = {...d};
+    if (editRow && editRow.id) {
+        reqData.id = editRow.id;
+    }
+    await onSubmit(reqData);
     setIsSubmmitting(false);
   }
 
@@ -42,28 +46,30 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
   };
 
   return (
-        <form className="flex flex-1 flex-col justify-center" onSubmit={handleSubmit(proccess)}>
-            <Paper className="p-2" >
+        <form className="flex flex-1 flex-col justify-center md:w-[600px]" onSubmit={handleSubmit(proccess)}>
+            <Paper className="p-2 py-6" >
                 {
                     editRow && editRow.id && (
-                        <Typography>
-                            Vlan Form
+                        <Typography variant="h6" >
+                            Editing Vlan {editRow?.vlan}
                         </Typography>
                     )
                 }
-                <Typography>
-                    Vlan Form
-                </Typography>
+                {
+                    (!editRow || !editRow.id) && (
+                        <Typography variant="h6" >
+                            Create Vlan Form
+                        </Typography>
+                    )
+                }
             </Paper>
-            <div className="flex flex-1 flex-col p-2" >
-                <div className="grid grid-cols-3 gap-3" >
+            <div className="flex flex-1 flex-col p-2 mt-5 " >
+                <div className="grid grid-cols-1 gap-3" >
                     
                     <TextField
                         label="Vlan"
                         fullWidth
-                        variant="outlined"
-                        defaultValue={""}
-                        size={"small"}
+                        variant="filled"
                         {...register("vlan")}
                         error={!!errors.vlan}
                         helperText={errors.vlan?.message}
@@ -72,9 +78,7 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
                     <TextField
                         label="Vlan Name"
                         fullWidth
-                        variant="outlined"
-                        defaultValue={""}
-                        size={"small"}
+                        variant="filled"
                         {...register("vlanName")}
                         error={!!errors.vlanName}
                         helperText={errors.vlanName?.message}
@@ -83,9 +87,7 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
                     <TextField
                         label="Owner Name"
                         fullWidth
-                        variant="outlined"
-                        defaultValue={""}
-                        size={"small"}
+                        variant="filled"
                         {...register("ownerName")}
                         error={!!errors.ownerName}
                         helperText={errors.ownerName?.message}
@@ -94,9 +96,7 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
                     <TextField
                         label="GPS Coordinates"
                         fullWidth
-                        variant="outlined"
-                        defaultValue={""}
-                        size={"small"}
+                        variant="filled"
                         {...register("GPSCoordinates")}
                         error={!!errors.GPSCoordinates}
                         helperText={errors.GPSCoordinates?.message}
@@ -105,9 +105,7 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
                     <TextField
                         label="City"
                         fullWidth
-                        variant="outlined"
-                        defaultValue={""}
-                        size={"small"}
+                        variant="filled"
                         {...register("city")}
                         error={!!errors.city}
                         helperText={errors.city?.message}
@@ -115,9 +113,7 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
                     <TextField
                         label="Location Type"
                         fullWidth
-                        variant="outlined"
-                        defaultValue={""}
-                        size={"small"}
+                        variant="filled"
                         {...register("locationType")}
                         error={!!errors.locationType}
                         helperText={errors.locationType?.message}
@@ -129,9 +125,7 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
 
                         label="Description"
                         fullWidth
-                        variant="outlined"
-                        defaultValue={""}
-                        size={"small"}
+                        variant="filled"
 
                         {...register("description")}
                         error={!!errors.description}
@@ -143,13 +137,12 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
                     />
                 </div>
             </div>
-            <Paper elevation={10} className="flex flex-row justify-between p-2" >
+            <Paper elevation={10} className="flex flex-row justify-between p-2 py-4" >
                 <LoadingButton
                     color="warning"
                     type="button"
                     loading={isSubmitting}
                     variant="text"
-                    size="small"
                     onClick={onCancel}
                     disabled={isSubmitting}
                     startIcon={<Icon icon="line-md:menu-to-close-alt-transition" width={15} height={15}  />}
@@ -161,7 +154,6 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
                     loading={isSubmitting}
                     disabled={isSubmitting}
                     variant="contained"
-                    size="small"
                     startIcon={<Icon icon="line-md:upload-loop" />}
                 >
                     Submit

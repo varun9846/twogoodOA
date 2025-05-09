@@ -1,6 +1,10 @@
-import { AuthenticationTypes, Role } from "@prisma/client";
+import { AuthenticationTypes, Role, Images, User  } from "@prisma/client";
 import { describe } from "node:test";
 import { z } from "zod";
+
+export type MediaType = Images & {
+  User: User; // or `User: User | null` if it's optional
+};
 
 export const LoginSchema = z.object({
     email: z.string().email(),
@@ -24,9 +28,14 @@ export const UserCreateSchema = z.object({
 
 export type UserCreateType = z.infer<typeof UserCreateSchema>;
 
-export const SearchSchema = z.object({
-    page: z.number().min(0).optional().default(1),
-    pageSize: z.number().min(1).optional().default(10),
+export const PaginationSchema = z.object({
+  page: z.number({ invalid_type_error: "Page must be a number" }).min(0, "Page must be 0 or greater").optional().default(1),
+  pageSize: z.number({ invalid_type_error: "Page size must be a number" }).min(1, "Page size must be at least 1").optional().default(10),
+});
+
+export type PaginationType = z.infer<typeof PaginationSchema>;
+
+export const SearchSchema = PaginationSchema.extend({
     keyword: z.string().min(0).optional().default(""),
     id: z.any().optional(),
     code: z.any().optional(),
@@ -77,15 +86,9 @@ export const InitilizeAPISchema = z.object({
     pass: z.number()
 });
 
-export const PaginationSchema = z.object({
-    page: z.number({ invalid_type_error: "Page must be a number" }).min(0, "Page must be 0 or greater").optional().default(1),
-    pageSize: z.number({ invalid_type_error: "Page size must be a number" }).min(1, "Page size must be at least 1").optional().default(10),
-});
-
 export const SessionSearchSchema = PaginationSchema.extend({
     fromDate: z.string({ required_error: "From date is required" }).min(1, "From date cannot be empty").optional(),
     toDate: z.string({ required_error: "To date is required" }).min(1, "To date cannot be empty").optional(),
-
     vlan: z.any(),
     source: z.string().optional(),
     os: z.string().optional(),
@@ -145,3 +148,159 @@ export const ExportSearchSchema = PaginationSchema.extend({
     userId: z.any().optional()
 });
 export type ExportSearchSchemaType = z.infer<typeof ExportSearchSchema>;
+
+
+const isNonEmpty = (val: any): boolean => {
+  return val !== null && val !== undefined && val !== '' && (!Array.isArray(val) || val.length > 0);
+};
+
+//Schemas Of CP
+export const CPSchema = z.object({
+  logo: z.any(),
+  bgType: z.enum(["image", "color"], {
+    errorMap: () => ({ message: "Background type must be either 'image' or 'color'" }),
+  }),
+
+  bgColor: z.any().optional(),
+  bgImage: z.any().optional(),
+
+  favicon: z.any(),
+
+  uae: z.object({
+    isBlocked: z.boolean(),
+  }),
+
+  accessCode: z.object({
+    isEnabled: z.boolean(),
+  }),
+
+  otp: z.object({
+    otpLength: z
+      .number()
+      .min(4, { message: "OTP length must be at least 4 digits" })
+      .max(10, { message: "OTP length must be at most 10 digits" }),
+    rateLimitationOTP: z.object({
+      enabled: z.boolean(),
+      cooldownSeconds: z
+        .number()
+        .min(10, { message: "Cooldown must be at least 10 seconds" })
+        .max(1000, { message: "Cooldown must be at most 1000 seconds" }),
+    }),
+  }),
+
+  slider: z.object({
+    enabled: z.boolean(),
+    height: z.string().regex(/^\d+px$/, { message: "Height must be like '200px'" }).optional(),
+    images: z.array(z.any()).nonempty({ message: "Slider Images cannot be empty" }).optional(),
+    interval: z.number().min(10, { message: "Interval must be at least 1000 ms" }).max(60000, { message: "Interval must be at most 60000 ms" }).optional(),
+    touch: z.boolean().optional(),
+  }).superRefine((data, ctx) => {
+    if (data.enabled) {
+      if (!data.height) {
+        ctx.addIssue({
+          path: ["height"],
+          code: z.ZodIssueCode.custom,
+          message: "Height is required when slider is enabled",
+        });
+      }
+      if (!data.images || data.images.length === 0) {
+        ctx.addIssue({
+          path: ["images"],
+          code: z.ZodIssueCode.custom,
+          message: "At least one slider image is required when slider is enabled",
+        });
+      }
+      if (data.interval === undefined) {
+        ctx.addIssue({
+          path: ["interval"],
+          code: z.ZodIssueCode.custom,
+          message: "Interval is required when slider is enabled",
+        });
+      }
+      if (data.touch === undefined) {
+        ctx.addIssue({
+          path: ["touch"],
+          code: z.ZodIssueCode.custom,
+          message: "Touch option is required when slider is enabled",
+        });
+      }
+    }
+  }),
+
+  txt: z.object({
+    eng: z.object({
+      title: z.string().min(1, { message: "English title is required" }),
+      secondaryTitle: z.string(),
+      mobileNoFieldTitle: z.string(),
+      getOtpBtnTxt: z.string(),
+      otpnConfirmationBtnTxt: z.string(),
+      alertMsgUAEBlocked: z.string(),
+      accessCodeBtnText: z.string(),
+      otpAlertMessage: z.string(),
+      cooldownMessage: z.string(),
+      errorEnterValidMobileNumer: z.string(),
+      msgAfterOTPSent: z.string(),
+      errorMsgIfOTPFailedToSend: z.string(),
+      otpFieldPlaceHolder: z.string(),
+      successPageTitle: z.string(),
+      failPageTitle: z.string(),
+      failePageDeaultErrorMsg: z.string(),
+      failePageBtnTxt: z.string(),
+    }),
+    ar: z.object({
+      title: z.string(),
+      secondaryTitle: z.string(),
+      mobileNoFieldTitle: z.string(),
+      getOtpBtnTxt: z.string(),
+      otpnConfirmationBtnTxt: z.string(),
+      alertMsgUAEBlocked: z.string(),
+      accessCodeBtnText: z.string(),
+      otpAlertMessage: z.string(),
+      cooldownMessage: z.string(),
+      errorEnterValidMobileNumer: z.string(),
+      msgAfterOTPSent: z.string(),
+      errorMsgIfOTPFailedToSend: z.string(),
+      otpFieldPlaceHolder: z.string(),
+      successPageTitle: z.string(),
+      failPageTitle: z.string(),
+      failePageDeaultErrorMsg: z.string(),
+      failePageBtnTxt: z.string(),
+    }),
+  }),
+}).superRefine((data, ctx) => {
+
+  if (!data.logo || !data.logo?.id) {
+    ctx.addIssue({
+      path: ["logo"],
+      code: z.ZodIssueCode.custom,
+      message: "Logo is required.",
+    });
+  }
+
+  if (!data.favicon || !data.favicon?.id) {
+    ctx.addIssue({
+      path: ["favicon"],
+      code: z.ZodIssueCode.custom,
+      message: "Favicon is required.",
+    });
+  }
+
+  if (data.bgType === "color" && (!data.bgColor || data.bgColor.trim() === "")) {
+    ctx.addIssue({
+      path: ["bgColor"],
+      code: z.ZodIssueCode.custom,
+      message: "Background Color is required when background type is 'color'",
+    });
+  }
+
+  if (data.bgType === "image" && (!data.bgImage || !data.favicon?.id)) {
+    ctx.addIssue({
+      path: ["bgImage"],
+      code: z.ZodIssueCode.custom,
+      message: "Background Image is required when background type is 'image'",
+    });
+  }
+});;
+
+export type CPSchemaType = z.infer<typeof CPSchema>;
+
