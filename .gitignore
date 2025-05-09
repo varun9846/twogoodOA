@@ -58,3 +58,5 @@ certificates
 
 #images
 public/images/uploads/
+
+tmp/
