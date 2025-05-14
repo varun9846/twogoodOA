@@ -12,3 +12,30 @@ export const getPreviewPage = async (reqData) => {
 
     return res;
 }
+
+
+export const createCP = async (reqData) => {
+
+    let res = await request({
+        url: 'api/cp/create',
+        method: "post",
+        data: {
+            ...reqData
+        }
+    });
+
+    return res;
+}
+
+export const queryAll = async (reqData) => {
+
+    let res = await request({
+        url: 'api/cp/queryAll',
+        method: "post",
+        data: {
+            ...reqData
+        }
+    });
+
+    return res;
+}

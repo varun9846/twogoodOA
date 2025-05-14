@@ -1,12 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import ResponseDTO from "@/app/api/_dto/api/response";
-import { UserCreateSchema, UserCreateType, VlanCreateSchema } from "@/app/core/models/schemas";
+import { CPCreateSchema } from "@/app/core/models/schemas";
 // import logger from "@/app/core/logging/winston";
-import bcrypt from "bcrypt";
 import {connectMysql, db} from "@/app/db/prisma/mysql";
-import logIncomingRequests from "@/app/api/_dto/api/logIncomingRequests";
-import { HttpStatusCode } from "axios";
-import { StopError } from "@/app/core/utils/utils";
 
 
 export async function POST( request: NextRequest, nextResponse: NextResponse) {
@@ -15,36 +11,23 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
     try {
         await connectMysql();
 
-        const requestBody = VlanCreateSchema.parse(await request.json());
+        const requestBody = CPCreateSchema.parse(await request.json());
         const { 
-            id,
-            vlan,
-            vlanName,
-            ownerName,
-            locationType,
-            description,
-            GPSCoordinates,
-            city
+            name,
+            customer,
+            description
         } = requestBody;
 
-        const isExists = await db.vlan.findUnique({ where: { vlan } });
-        if (isExists) {
-            throw new StopError("Vlan "+vlan+" Already Exists.");
-        }
-
-        const dbVlan = await db.vlan.create({
+        const savedCP = await db.captivePortal.create({
             data: {
-                vlan,
-                vlanName,
-                ownerName,
-                locationType,
+                name,
+                customer,
                 description,
-                GPSCoordinates,
-                city
+                config: {}
             }
         });
 
-        response.setData(dbVlan);
+        response.setData(savedCP);
     } catch (error) {
         response.handleError(error, request);
     } finally {

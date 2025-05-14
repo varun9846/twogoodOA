@@ -15,76 +15,43 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
         await connectMysql();
 
         const requestBody = SearchSchema.parse(await request.json());
-        const { page, pageSize, keyword, noUserVlan, noPagination, onlyUserVlans } = requestBody;
+        const { page, pageSize, keyword } = requestBody;
 
-        let pagination = {};
-        if (!noPagination) {
-            const skip = page * pageSize;
-            const take = pageSize;
-            pagination = {
-                skip: skip,
-                take: take
-            };
-        }
-
-        let userIdWhere: any = {};
-        if (onlyUserVlans) {
-            const session = await auth();
-            if (session.user.role == "user") {
-                userIdWhere = {
-                    userId: { equals: session.user.id }
-                }    
-            }
-        } else if (noUserVlan) {
-            userIdWhere = {
-                userId: { equals: null }
-            }
-        }
+        const skip = page * pageSize;
+        const take = pageSize;
+        let pagination = {
+            skip: skip,
+            take: take
+        };
         
-        const list = await db.vlan.findMany({
+        const list = await db.captivePortal.findMany({
             where: {
                 OR: [
-                    { vlan: { contains: keyword  } },
-                    { vlanName: { contains: keyword } },
-                    { ownerName: { contains: keyword } },
-                    { locationType: { contains: keyword } },
-                    { description: { contains: keyword } },
-                    { GPSCoordinates: { contains: keyword } },
-                    { city: { contains: keyword } }
-                ],
-                ...userIdWhere
+                    { name: { contains: keyword  } },
+                    { customer: { contains: keyword  } },
+                    { description: { contains: keyword  } }
+                ]
             },
             ...pagination,
-            include: {
-                User: true
-            },
             orderBy: {
                 createdAt: "desc"
             }
         });
 
-        const sanitizedList = excludeFieldsFromArray(list, ["password"]);
-
-        const total = await db.vlan.count({
+        const total = await db.captivePortal.count({
             where: {
                 OR: [
-                    { vlan: { contains: keyword  } },
-                    { vlanName: { contains: keyword } },
-                    { ownerName: { contains: keyword } },
-                    { locationType: { contains: keyword } },
-                    { description: { contains: keyword } },
-                    { GPSCoordinates: { contains: keyword } },
-                    { city: { contains: keyword } }
-                ],
-                ...userIdWhere
+                    { name: { contains: keyword  } },
+                    { customer: { contains: keyword  } },
+                    { description: { contains: keyword  } }
+                ]
             }
         });
         
         response.setData({
-            list: sanitizedList,
+            list: list,
             total,
-            ...pagination,
-            noPagination
+            ...pagination
         });
 
     } catch (error) {

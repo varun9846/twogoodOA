@@ -35,7 +35,12 @@ import BottomNavigationAction from '@mui/material/BottomNavigationAction';
 import ButtonBase from '@mui/material/ButtonBase';
 import ShowToast from '@/app/core/components/ToastProvider/ShowToast';
 
+import { useSearchParams } from "next/navigation";
+
+
 export default function CPForm() {
+
+  const searchParams  = useSearchParams();
 
   const [isSubmitting, setIsSubmmitting] = useState(false);
   const [mediaList, setMediaList] = useState({});
@@ -215,6 +220,9 @@ export default function CPForm() {
       <DefaultLayout>
         <div className="px-1">
           <Breadcrumb />
+          <div>
+            <p> ID: {searchParams.get("id") || null} </p>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2">
             <div className="sm:col-span-2 bg-red-200 relative">
               <form
