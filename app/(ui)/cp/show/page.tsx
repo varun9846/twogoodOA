@@ -28,7 +28,7 @@ import {
   TextField
 } from "@mui/material";
 import { SliderImagesManager } from "./componenets/SliderImagesManager";
-import { getPreviewPage } from "../../_api/captivePortal";
+import { getPreviewPage, updateConfig } from "../../_api/captivePortal";
 
 import BottomNavigation from '@mui/material/BottomNavigation';
 import BottomNavigationAction from '@mui/material/BottomNavigationAction';
@@ -36,13 +36,82 @@ import ButtonBase from '@mui/material/ButtonBase';
 import ShowToast from '@/app/core/components/ToastProvider/ShowToast';
 
 import { useSearchParams } from "next/navigation";
+import { LoadingButton } from '@mui/lab';
 
+// {
+//   logo: "",
+//   bgType: "color",
+//   bgColor: "",
+//   bgImage: "",
+//   favicon: "",
+//   uae: { isBlocked: false },
+//   accessCode: { isEnabled: false },
+//   otp: {
+//     otpLength: 5,
+//     rateLimitationOTP: {
+//       enabled: true,
+//       cooldownSeconds: 60  
+//     }
+//   },
+//   slider: {
+//     enabled: true,
+//     height: "200px",
+//     images: [],
+//     interval: 500,
+//     touch: true
+//   },
+//   txt: {
+//     eng: {
+//       title: "Muscat Airport",
+//       secondaryTitle: "Login using SMS",
+//       mobileNoFieldTitle: "Mobile No",
+//       getOtpBtnTxt: "Get OTP",
+//       otpnConfirmationBtnTxt: "Enter",
+//       alertMsgUAEBlocked:
+//         "For UAE subscribers, we kindly request you to collect your authentication code from the KIOSK. We apologize for the inconvenience, which is due to a sudden increase in charges from UAE operators.",
+//       accessCodeBtnText: "Existing Security Code / Login via OTP",
+//       otpAlertMessage: "Please check your mobile phone for OTP SMS.",
+//       cooldownMessage:
+//         "OTP has been requested. Please wait {seconds} seconds before trying again.",
+//       errorEnterValidMobileNumer: "Enter Valid Mobile No.",
+//       msgAfterOTPSent: "Please check your mobile phone for OTP SMS.",
+//       errorMsgIfOTPFailedToSend: "OTP Failed to send try again.",
+//       otpFieldPlaceHolder: "Enter OTP",
+//       successPageTitle: "Login Successful",
+//       failPageTitle: "Login Failed",
+//       failePageDeaultErrorMsg: "Error Here",
+//       failePageBtnTxt: "Retry"
+//     },
+//     ar: {
+//       title: "Muscat Airport",
+//       secondaryTitle: "Login using SMS",
+//       mobileNoFieldTitle: "Mobile No",
+//       getOtpBtnTxt: "Get OTP",
+//       otpnConfirmationBtnTxt: "Enter",
+//       alertMsgUAEBlocked:
+//         "For UAE subscribers, we kindly request you to collect your authentication code from the KIOSK. We apologize for the inconvenience, which is due to a sudden increase in charges from UAE operators.",
+//       accessCodeBtnText: "Existing Security Code / Login via OTP",
+//       otpAlertMessage: "Please check your mobile phone for OTP SMS.",
+//       cooldownMessage:
+//         "OTP has been requested. Please wait {seconds} seconds before trying again.",
+//       errorEnterValidMobileNumer: "Enter Valid Mobile No.",
+//       msgAfterOTPSent: "Please check your mobile phone for OTP SMS.",
+//       errorMsgIfOTPFailedToSend: "OTP Failed to send try again.",
+//       otpFieldPlaceHolder: "Enter OTP",
+//       successPageTitle: "Login Successful",
+//       failPageTitle: "Login Failed",
+//       failePageDeaultErrorMsg: "Error Here",
+//       failePageBtnTxt: "Retry"
+//     }
+//   }
+// }
 
 export default function CPForm() {
 
   const searchParams  = useSearchParams();
 
   const [isSubmitting, setIsSubmmitting] = useState(false);
+
   const [mediaList, setMediaList] = useState({});
   const [previewState, SetPreviewState] = useState({
     isLoading: true,
@@ -75,10 +144,10 @@ export default function CPForm() {
           cooldownSeconds: 60
         }
       },
+      sliderImages: [],
       slider: {
         enabled: true,
         height: "200px",
-        images: [],
         interval: 500,
         touch: true
       },
@@ -131,40 +200,34 @@ export default function CPForm() {
 
   // Watchers
   const isUAEBlocked = useWatch({ control, name: "uae.isBlocked" });
+  
   const isAccessCodeEnabled = useWatch({
     control,
     name: "accessCode.isEnabled"
   });
+
   const authMethod = "otp";
+
   const isOTPRateLimitationOTPEnabled = useWatch({
     control,
     name: "otp.rateLimitationOTP.enabled"
   });
+
   const isSliderEnabled = useWatch({
     control,
     name: "slider.enabled"
   });
+
   const texts = useWatch({
     control,
     name: "txt"
   });
-
-  const submitData = async (d) => {
-    setIsSubmmitting(true);
-    console.log(d);
-    setIsSubmmitting(false);
-  };
 
   useEffect(() => {
     let errors1 = errors;
     console.log("errors1", errors1);
   }, [errors]);
 
-  useEffect(() => {
-    console.log("texts", texts);
-  }, [texts]);
-
-  
   useEffect(() => {
     loadPreview();
   }, []);
@@ -178,14 +241,12 @@ export default function CPForm() {
     formData = {...formData};
     formData.logo = formData.logo.imageURL;
     formData.favicon = formData.favicon.imageURL;
-    if(formData.slider?.images && formData.slider?.images.length > 0) {
-      formData.slider.images = formData.slider?.images.forEach((slide) => slide.imageURL);
+    if(formData.sliderImages && formData.sliderImages.length > 0) {
+      formData.sliderImages = formData.sliderImages.forEach((slide) => slide.imageURL);
     }
-    console.log('form data after processing:', formData);
 
     let data = await getPreviewPage(formData);
     if (data) {
-      console.log("Preview Page ", data);
       SetPreviewState((old) => ({
         ...old,
         isLoading: false,
@@ -203,17 +264,32 @@ export default function CPForm() {
 
   const applyChanges = async (changes) => {
     const isValid = await trigger(); // Validate all fields
-
     if (isValid) {
-      
       loadPreview();
-
-      // 🔥 Now directly call your API here
     } else {
-      console.log(getValues())
       ShowToast("error", "Oops! Some fields are missing. Please fill out the form to show preview.");
     }
   }
+
+  const onSubmit = async (d) => {
+    setIsSubmmitting(true);
+    const isValid = await trigger(); // Validate all fields
+    if (isValid) {
+      
+      loadPreview();
+      
+      const resUpdateConfig = await updateConfig(data);
+      if (resUpdateConfig && !resUpdateConfig.error) {
+        ShowToast("success", "Captive Portal Configuration Updated");
+      } else {
+        ShowToast("error", "Failed to update configuration.");
+      }
+
+    } else {
+      ShowToast("error", "Oops! Some fields are missing. Please fill out the form to show preview.");
+    }
+    setIsSubmmitting(false);
+  };
 
   return (
     <>
@@ -227,6 +303,7 @@ export default function CPForm() {
             <div className="sm:col-span-2 bg-red-200 relative">
               <form
                 className="flex flex-1 flex-col justify-between items-stretch"
+                onSubmit={onSubmit}
               >
                 <div className="flex flex-1 flex-col justify-start max-h-[calc(100vh-200px)] overflow-scroll" >
                   <Accordion>
@@ -697,9 +774,9 @@ export default function CPForm() {
                           </Paper>
                           <SliderImagesManager
                             control={control}
-                            name="slider.images"
+                            name="sliderImages"
                             label="Slider Images"
-                            error={errors.slider?.images.message}
+                            error={errors.sliderImages?.message}
                           />
                         </div>
                       </AccordionDetails>
@@ -777,25 +854,43 @@ export default function CPForm() {
                 </div>
 
                 <Paper className="absolute bottom-0 left-0 w-full z-50 !rounded-2xl overflow-hidden flex flex-row justify-stretch items-stretch">
-                  <Button className="flex flex-col items-center justify-center flex-1 !py-3 gap-1" color='error'>
+                  <LoadingButton 
+                    className="flex flex-col items-center justify-center flex-1 !py-3 gap-1"
+                    color='error'
+                    loading={isSubmitting}
+                  >
                     <Icon icon="famicons:chevron-back-circle-sharp" height={20} width={20} />
                     Cancel
-                  </Button>
+                  </LoadingButton>
 
-                  <Button className="flex flex-col items-center justify-center flex-1 !py-3 gap-1" color='info'>
+                  <LoadingButton 
+                    className="flex flex-col items-center justify-center flex-1 !py-3 gap-1" 
+                    color='info'
+                    loading={isSubmitting}
+                  >
                     <Icon icon="line-md:backup-restore" height={20} width={20} />
                     Restore
-                  </Button>
+                  </LoadingButton>
 
-                  <Button onClick={applyChanges} className="flex flex-col items-center justify-center flex-1 !py-3 gap-1" color='success'>
+                  <LoadingButton 
+                    onClick={applyChanges} 
+                    className="flex flex-col items-center justify-center flex-1 !py-3 gap-1" 
+                    color='success'
+                    loading={(isSubmitting || previewState.isLoading)}
+                  >
                     <Icon icon="hugeicons:property-view" height={20} width={20} />
                     Apply
-                  </Button>
+                  </LoadingButton>
 
-                  <Button className="flex flex-col items-center justify-center flex-1 !py-3 gap-1" color='primary'>
+                  <LoadingButton 
+                    type='submit'
+                    className="flex flex-col items-center justify-center flex-1 !py-3 gap-1"
+                    color='primary'
+                    loading={isSubmitting}
+                  >
                     <Icon icon="ic:twotone-cloud-sync" height={20} width={20} />
                     Save & Sync
-                  </Button>
+                  </LoadingButton>
                 </Paper>
               </form>
             </div>

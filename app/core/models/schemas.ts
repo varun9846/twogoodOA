@@ -1,4 +1,5 @@
 import { AuthenticationTypes, Role, Images, User  } from "@prisma/client";
+import { template } from "lodash";
 import { describe } from "node:test";
 import { z } from "zod";
 
@@ -188,10 +189,10 @@ export const CPSchema = z.object({
     }),
   }),
 
+  sliderImages: z.array(z.any()).optional(),
   slider: z.object({
     enabled: z.boolean(),
     height: z.string().regex(/^\d+px$/, { message: "Height must be like '200px'" }).optional(),
-    images: z.array(z.any()).nonempty({ message: "Slider Images cannot be empty" }).optional(),
     interval: z.number().min(10, { message: "Interval must be at least 1000 ms" }).max(60000, { message: "Interval must be at most 60000 ms" }).optional(),
     touch: z.boolean().optional(),
   }).superRefine((data, ctx) => {
@@ -201,13 +202,6 @@ export const CPSchema = z.object({
           path: ["height"],
           code: z.ZodIssueCode.custom,
           message: "Height is required when slider is enabled",
-        });
-      }
-      if (!data.images || data.images.length === 0) {
-        ctx.addIssue({
-          path: ["images"],
-          code: z.ZodIssueCode.custom,
-          message: "At least one slider image is required when slider is enabled",
         });
       }
       if (data.interval === undefined) {
@@ -269,6 +263,16 @@ export const CPSchema = z.object({
   }),
 }).superRefine((data, ctx) => {
 
+  if (data.slider.enabled) {
+    if (!data.sliderImages || data.sliderImages.length === 0) {
+      ctx.addIssue({
+        path: ["sliderImages"],
+        code: z.ZodIssueCode.custom,
+        message: "At least one slider image is required when slider is enabled",
+      });
+    }
+  }
+
   if (!data.logo || !data.logo?.id) {
     ctx.addIssue({
       path: ["logo"],
@@ -309,7 +313,8 @@ export type CPSchemaType = z.infer<typeof CPSchema>;
 export const CPCreateSchema = z.object({
   name: z.string().min(3).max(30),
   customer: z.string().min(3).max(40),
-  description: z.string().max(200).optional()
+  description: z.string().max(200).optional(),
+  template: z.string().optional()
 });
 
 export type CPCreateSchemaType = z.infer<typeof CPCreateSchema>;

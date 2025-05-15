@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import DefaultLayout from "@/app/core/components/Layouts/DefaultLayout";
 import Breadcrumb from "@/app/core/components/Breadcrumbs/Breadcrumb";
-import { Chip, Divider, InputBase, Paper, Typography, IconButton, Drawer, Skeleton, TablePagination } from "@mui/material";
+import { Chip, Divider, InputBase, Paper, Typography, IconButton, Drawer, Skeleton, TablePagination, Badge } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import Form from "./form/form";
@@ -211,34 +211,37 @@ export default function Page() {
 function CPCard({cp, onClick}) {
 
     return (
-        <div 
-          onClick={onClick} 
-          className="transition delay-150 duration-300 ease-in-out hover:-translate-y-1 hover:scale-105 cursor-pointer"
-        >
-            <Paper elevation={5} className="flex flex-col !rounded-xl overflow-hidden" >
-                <div className="" >
-                    <img src="http://localhost:3000/images/thumbnail/1.png" />
-                </div>
-                <div className="flex flex-col" >
-                    <div className="p-4" >
-                        <div>
-                            <span className="text-2xl" >{cp?.name}</span>
-                        </div>
-                        <div>
-                            <span >{cp?.customer}</span> 
-                        </div>
-                    </div>
-                    <div className="flex flex-row gap-3 flex-1 overflow-scroll pb-3" >
-                        <Chip label="600-MOH Employes" />
-                        <Chip label="600-MOH Employes" />
-                        <Chip label="600-MOH Employes" />
-                        <Chip label="600-MOH Employes" />
-                        <Chip label="600-MOH Employes" />
-                        <Chip label="600-MOH Employes" />
-                        <Chip label="600-MOH Employes" />
-                    </div>
-                </div>
-            </Paper>
-        </div>
+      <div 
+        onClick={onClick} 
+        className="transition delay-150 duration-300 ease-in-out hover:-translate-y-1 hover:scale-105 cursor-pointer"
+      >
+          <Paper elevation={5} className="flex flex-col !rounded-xl" >
+            { cp && cp.isDefault && <Badge badgeContent={" Default "} color="warning" /> }
+            <div className="flex flex-col !rounded-xl overflow-hidden"  >
+              <div className="" >
+                  <img src="http://localhost:3000/images/thumbnail/1.png" />
+              </div>
+              <div className="flex flex-col" >
+                  <div className="p-4" >
+                      <div>
+                          <span className="text-2xl" >{cp?.name}</span>
+                      </div>
+                      <div>
+                          <span >{cp?.customer}</span> 
+                      </div>
+                  </div>
+                  <div className="flex flex-row gap-3 flex-1 overflow-scroll pb-3" >
+                      <Chip label="600-MOH Employes" />
+                      <Chip label="600-MOH Employes" />
+                      <Chip label="600-MOH Employes" />
+                      <Chip label="600-MOH Employes" />
+                      <Chip label="600-MOH Employes" />
+                      <Chip label="600-MOH Employes" />
+                      <Chip label="600-MOH Employes" />
+                  </div>
+              </div>
+            </div>
+          </Paper>
+      </div>
     )
 }

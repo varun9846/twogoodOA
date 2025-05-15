@@ -166,12 +166,14 @@ model CaptivePortal {
   id          String     @id @default(cuid())
   name        String
   customer    String
+  template    String     @default("")
   description String?    @default("")
   
   vlans       Vlan[]     @relation("cpVlan")
   media       CPMedia[]  @relation("media")
   config      Json
 
+  isDefault   Boolean    @default(false)
   isActive    Boolean    @default(true)
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt

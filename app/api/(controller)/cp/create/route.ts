@@ -18,12 +18,27 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
             description
         } = requestBody;
 
+        const defaultPortal = await db.captivePortal.findFirst({
+            where: {isDefault: true}
+        })
+
+        let config = {};
+        if (defaultPortal && defaultPortal.config) {
+            config = defaultPortal.config;
+        }
+
         const savedCP = await db.captivePortal.create({
             data: {
+
                 name,
                 customer,
                 description,
-                config: {}
+                template: "template1",
+                config,
+
+                isDefault: false,
+                isActive: false
+
             }
         });
 

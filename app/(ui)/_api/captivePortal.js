@@ -39,3 +39,16 @@ export const queryAll = async (reqData) => {
 
     return res;
 }
+
+export const updateConfig = async (reqData) => {
+
+    let res = await request({
+        url: 'api/cp/updateConfig',
+        method: "post",
+        data: {
+            ...reqData
+        }
+    });
+
+    return res;
+}
