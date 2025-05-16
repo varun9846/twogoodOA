@@ -308,13 +308,11 @@ export const CPSchema = z.object({
 
 export type CPSchemaType = z.infer<typeof CPSchema>;
 
-
-
 export const CPCreateSchema = z.object({
   name: z.string().min(3).max(30),
   customer: z.string().min(3).max(40),
   description: z.string().max(200).optional(),
-  template: z.string().optional()
+  template: z.string().min(3).max(10)
 });
 
 export type CPCreateSchemaType = z.infer<typeof CPCreateSchema>;

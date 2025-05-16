@@ -19,7 +19,7 @@ export default function Page() {
 
   const [pageState, setPageState] = useState({
     isLoading: true,
-    isFormOpen: false,
+    isFormOpen: true,
     data: [],
     total: 0,
     page: 0,
@@ -144,7 +144,7 @@ export default function Page() {
           </div>
         </div>
         <div className="flex flex-col sm:gap-4" >
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 px-1 sm:px-10" >
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3 px-1 sm:px-10" >
             
             {
               pageState.isLoading && (
@@ -162,7 +162,21 @@ export default function Page() {
 
             {
               !pageState.isLoading && pageState.data && (
-                pageState.data.map((data) => (<CPCard cp={data} onClick={() => openCPSHow(data.id)} />))
+                <>
+                  {/* Render Default CPs first */}
+                  {pageState.data
+                    .filter((data) => data.isDefault === true)
+                    .map((data) => (
+                      <CPCard key={data.id} cp={data} onClick={() => openCPSHow(data.id)} />
+                    ))}
+
+                  {/* Render Non-default CPs next */}
+                  {pageState.data
+                    .filter((data) => data.isDefault !== true)
+                    .map((data) => (
+                      <CPCard key={data.id} cp={data} onClick={() => openCPSHow(data.id)} />
+                    ))}
+                </>
               )
             }
 
@@ -216,7 +230,16 @@ function CPCard({cp, onClick}) {
         className="transition delay-150 duration-300 ease-in-out hover:-translate-y-1 hover:scale-105 cursor-pointer"
       >
           <Paper elevation={5} className="flex flex-col !rounded-xl" >
-            { cp && cp.isDefault && <Badge badgeContent={" Default "} color="warning" /> }
+            { cp && cp.isDefault && (
+              <Badge 
+                badgeContent={" Default "} 
+                color="success"
+                anchorOrigin={{
+                  vertical: 'top',
+                  horizontal: 'left',
+                }}
+              />
+            ) }
             <div className="flex flex-col !rounded-xl overflow-hidden"  >
               <div className="" >
                   <img src="http://localhost:3000/images/thumbnail/1.png" />
@@ -224,10 +247,10 @@ function CPCard({cp, onClick}) {
               <div className="flex flex-col" >
                   <div className="p-4" >
                       <div>
-                          <span className="text-2xl" >{cp?.name}</span>
+                          <span className="text-lg" >{cp?.name}</span>
                       </div>
                       <div>
-                          <span >{cp?.customer}</span> 
+                          <span className="text-sm" >{cp?.customer}</span> 
                       </div>
                   </div>
                   <div className="flex flex-row gap-3 flex-1 overflow-scroll pb-3" >

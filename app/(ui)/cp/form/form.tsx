@@ -1,20 +1,30 @@
 "use client";
 import React, { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { VlanCreateType, VlanCreateSchema, CPCreateSchemaType, CPCreateSchema } from "@/app/core/models/schemas";
 import { Paper, TextField, Typography } from "@mui/material";
 import { LoadingButton } from '@mui/lab';
 import { Icon } from "@iconify/react/dist/iconify.js";
 
+export enum TemplateType {
+    STANDARD = "standard",
+    MODERN = "modern",
+    MINIMAL = "minimal"
+}
+
 const Form = ({ onCancel, onSubmit }) => {
 
     const [isSubmitting, setIsSubmmitting] = useState(false);
+    const [templateState, setTemplateState] = useState({
+        selected: TemplateType.STANDARD
+    });
 
     const {
     register,
     handleSubmit,
     watch,
+    control,
     formState: { errors }
     } = useForm<CPCreateSchemaType>({
     resolver: zodResolver(CPCreateSchema),
@@ -77,6 +87,45 @@ const Form = ({ onCancel, onSubmit }) => {
 
                     />
                 </div>
+                <Paper variant="outlined" className="m-4 px-5 py-2" >
+                    <div> Choose Template </div>
+                    <div className="grid grid-cols-3 gap-5 mt-2" >
+                        <Controller
+                            name={"template"}
+                            control={control}
+                            render={({ field: { onChange, value } }) =>
+                                <>
+                                    <TemplateCard 
+                                        type={TemplateType.MINIMAL} 
+                                        selected={value} 
+                                        setAsSelected={onChange}
+                                    >
+                                        
+                                    </TemplateCard>
+                                    <TemplateCard 
+                                        type={TemplateType.STANDARD} 
+                                        selected={value} 
+                                        setAsSelected={onChange}
+                                    >
+                                        <img src="/cp/templates/standard.png" className="w-full h-auto" />
+                                    </TemplateCard>
+                                    <TemplateCard 
+                                        type={TemplateType.MODERN} 
+                                        selected={value} 
+                                        setAsSelected={onChange}
+                                    >
+
+                                    </TemplateCard>
+                                </>   
+                            }
+                        />
+                    </div>
+                    <div>
+                        {errors.template?.message && (
+                            <p className="text-sm text-red p-3" > {errors.template?.message} </p>
+                        )}
+                    </div>        
+                </Paper>
             </div>
             <Paper elevation={10} className="flex flex-row justify-between p-2 py-4" >
                 <LoadingButton
@@ -103,5 +152,28 @@ const Form = ({ onCancel, onSubmit }) => {
         </form>
     );
 };
+
+function TemplateCard({selected, setAsSelected, type, children}) {
+    let isSelected = selected == type;
+    return (
+        <Paper
+            elevation={(isSelected ? 10 : 1)}
+            className={`relative flex flex-col overflow-hidden cursor-pointer group`}
+            onClick={() => setAsSelected(type)} // or your logic
+        >
+            {children}
+            {/* Overlay */}
+            <div
+                className={`absolute inset-0 transition duration-300 bg-black ${
+                isSelected ? 'bg-opacity-0' : 'bg-opacity-60'
+                }`}
+            />
+
+            <div className="flex justify-center items-center z-10 font-light">
+                <p className="text-lg capitalize">{type}</p>
+            </div>
+        </Paper>
+    )
+}
 
 export default Form;
