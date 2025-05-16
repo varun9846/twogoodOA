@@ -134,9 +134,9 @@ export const ImageCard = ({ img, onSelect = null, isSelected = false }: ImageCar
           <Typography variant="h6" className="text-gray-900 dark:text-white !text-[12px] break-words !p-0">
             {img.imageName}
           </Typography>
-          <Typography variant="caption" className="text-gray-600 dark:text-gray-300 !text-[10px]">
+          {/* <Typography variant="caption" className="text-gray-600 dark:text-gray-300 !text-[10px]">
             {img.User.name} – {img.User.organization}
-          </Typography>
+          </Typography> */}
           <div className="flex justify-between items-center !mt-0">
             <Typography className="text-gray-600 dark:text-gray-300 !text-[10px]">
               {img.dimension}

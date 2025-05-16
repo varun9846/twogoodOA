@@ -35,6 +35,18 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
             ...pagination,
             orderBy: {
                 createdAt: "desc"
+            },
+            include: {
+                media: {
+                    include: {
+                        media: {
+                            include: {
+                                image: true
+                            }
+                        }
+                    }
+                },
+                vlans: true
             }
         });
 

@@ -157,6 +157,7 @@ const isNonEmpty = (val: any): boolean => {
 
 //Schemas Of CP
 export const CPSchema = z.object({
+  cpId: z.string(),
   logo: z.any(),
   bgType: z.enum(["image", "color"], {
     errorMap: () => ({ message: "Background type must be either 'image' or 'color'" }),
@@ -195,6 +196,7 @@ export const CPSchema = z.object({
     height: z.string().regex(/^\d+px$/, { message: "Height must be like '200px'" }).optional(),
     interval: z.number().min(10, { message: "Interval must be at least 1000 ms" }).max(60000, { message: "Interval must be at most 60000 ms" }).optional(),
     touch: z.boolean().optional(),
+    images: z.array(z.any()).optional()
   }).superRefine((data, ctx) => {
     if (data.enabled) {
       if (!data.height) {

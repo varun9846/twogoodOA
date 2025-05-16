@@ -158,8 +158,7 @@ model Images {
   size      Int
   status    String
 
-  cpMedia   CPMedia?    @relation("cpMedia", fields: [mediaId], references: [id])
-  mediaId   String?
+  cpMediaImages CPMediaImage[] @relation("ImagesCPMedia")
 }
 
 model CaptivePortal {
@@ -192,9 +191,20 @@ model CPMedia {
   isActive  Boolean        @default(true)
   cp        CaptivePortal? @relation("media", fields: [cpId], references: [id])
   cpId      String?
-  media     Images[]       @relation("cpMedia")
+  media     CPMediaImage[] @relation("CPMediaImage")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model CPMediaImage {
+  id         String   @id @default(cuid())
+  cpMedia    CPMedia  @relation("CPMediaImage", fields: [cpMediaId], references: [id], onDelete: Cascade)
+  cpMediaId  String
+  image      Images   @relation("ImagesCPMedia", fields: [imageId], references: [id])
+  imageId    String
+  createdAt  DateTime @default(now())
+
+  @@unique([cpMediaId, imageId])
 }
 
 // ############# Prisma cli comamnds ##########################
