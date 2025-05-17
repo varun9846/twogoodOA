@@ -1,9 +1,9 @@
 import request from './request';
 
-export const getPreviewPage = async (reqData) => {
+export const getPreviewPage = async (reqData, previewPage) => {
 
     let res = await request({
-        url: 'http://localhost:3001/portal',
+        url: 'http://localhost:3001/'+previewPage,
         method: "post",
         data: {
             ...reqData

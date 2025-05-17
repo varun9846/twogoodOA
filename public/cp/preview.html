@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Preview</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+    }
+  </style>
+</head>
+<body>
+  <script>
+    const html = localStorage.getItem('previewHTML');
+    if (html) {
+      document.open();
+      document.write(html);
+      document.close();
+    }
+  </script>
+</body>
+</html>

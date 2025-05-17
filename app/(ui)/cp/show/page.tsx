@@ -17,9 +17,11 @@ import { CPSchema, CPSchemaType } from "@/app/core/models/schemas";
 import { MediaSelector } from "./componenets/MediaSelector";
 import { BGPicker } from "./componenets/BGPicker";
 import {
+  Chip,
   FormControl,
   FormControlLabel,
   FormLabel,
+  IconButton,
   InputAdornment,
   Paper,
   Radio,
@@ -28,29 +30,44 @@ import {
   TextField,
 } from "@mui/material";
 import { SliderImagesManager } from "./componenets/SliderImagesManager";
-import { findOne, getPreviewPage, updateConfig } from "../../_api/captivePortal";
+import {
+  findOne,
+  getPreviewPage,
+  updateConfig,
+} from "../../_api/captivePortal";
 
 import BottomNavigation from "@mui/material/BottomNavigation";
 import BottomNavigationAction from "@mui/material/BottomNavigationAction";
 import ButtonBase from "@mui/material/ButtonBase";
 import ShowToast from "@/app/core/components/ToastProvider/ShowToast";
 
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { LoadingButton } from "@mui/lab";
 import { CaptivePortal, CPMedia, MediaType } from "@prisma/client";
-
+import moment from "moment";
+import { format } from "path";
 
 type Props = {
-  cp: CaptivePortal,
-  config: CPSchemaType,
+  cp: CaptivePortal;
+  config: CPSchemaType;
 };
+
+enum PreviewPages {
+  HOME = "portal",
+  FAILURE = "failure",
+  SUCCESS = "success",
+}
+
 export function CPForm({ cp, config }: Props) {
+  const route = useRouter();
   const [isSubmitting, setIsSubmmitting] = useState(false);
   const [mediaList, setMediaList] = useState({});
   const [previewState, SetPreviewState] = useState({
     isLoading: true,
     htmlPage: "",
     page: "Home page",
+    isFullScreen: false,
+    previewPage: PreviewPages.HOME,
   });
   const {
     register,
@@ -59,13 +76,14 @@ export function CPForm({ cp, config }: Props) {
     watch,
     trigger,
     getValues,
+    reset,
     formState: { errors },
   } = useForm<CPSchemaType>({
     resolver: zodResolver(CPSchema),
     defaultValues: {
       ...config,
-      cpId: cp.id
-    }
+      cpId: cp.id,
+    },
   });
 
   // Watchers
@@ -100,7 +118,7 @@ export function CPForm({ cp, config }: Props) {
 
   useEffect(() => {
     loadPreview();
-  }, []);
+  }, [previewState.previewPage]);
 
   const loadPreview = async () => {
     SetPreviewState((old) => ({
@@ -108,27 +126,34 @@ export function CPForm({ cp, config }: Props) {
       isLoading: true,
     }));
     let formData = getValues(); // Get validated form values
+
     formData = { ...formData };
     formData.logo = formData.logo.imageURL;
     formData.favicon = formData.favicon.imageURL;
+    if (formData.bgImage) {
+      formData.bgImage = formData.bgImage?.imageURL;
+    }
     if (formData.sliderImages && formData.sliderImages.length > 0) {
-      formData.sliderImages = formData.sliderImages.forEach(
-        (slide) => slide.imageURL
+      formData.slider.images = formData.sliderImages.map(
+        (slide) => slide?.imageURL || ""
       );
     }
+    formData.sliderImages = null;
 
-    let data = await getPreviewPage(formData);
+    let data = await getPreviewPage(formData, previewState.previewPage);
     if (data) {
+      localStorage.setItem("previewHTML", data);
       SetPreviewState((old) => ({
         ...old,
         isLoading: false,
-        htmlPage: data,
+        iframeKey: Date.now(), // use this to force iframe reload
       }));
     } else {
+      localStorage.removeItem("previewHTML");
       SetPreviewState((old) => ({
         ...old,
         isLoading: false,
-        htmlPage: "",
+        iframeKey: Date.now(),
       }));
     }
   };
@@ -167,15 +192,96 @@ export function CPForm({ cp, config }: Props) {
     setIsSubmmitting(false);
   };
 
+  const resetForm = async (e) => {
+    setIsSubmmitting(true);
+    reset();
+    loadPreview();
+    setIsSubmmitting(false);
+    ShowToast("info", "Reset Done");
+  };
+
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2">
-      <div className="sm:col-span-2 bg-red-200 relative">
+    <div className="flex flex-col sm:flex-row gap-2 p-2 transition-all duration-500">
+      <div
+        className={`
+          bg-red-200 relative transition-all duration-500
+          w-full 
+          ${
+            previewState.isFullScreen
+              ? "!w-0 h-0 opacity-0 overflow-hidden"
+              : "sm:w-2/3 opacity-100"
+          }
+        `}
+      >
         <form
           className="flex flex-1 flex-col justify-between items-stretch"
           onSubmit={onSubmit}
         >
-          <div className="flex flex-1 flex-col justify-start max-h-[calc(100vh-200px)] overflow-scroll">
-            <Accordion defaultExpanded >
+          <div className="flex flex-1 flex-col justify-start max-h-[calc(100vh-150px)] overflow-scroll">
+            <Accordion>
+              <AccordionSummary
+                expandIcon={
+                  <Icon icon="ic:round-expand-more" width="24" height="24" />
+                }
+                aria-controls="panel3-content"
+                id="panel3-header"
+              >
+                <Typography component="span">Details</Typography>
+              </AccordionSummary>
+              <AccordionDetails>
+                <div className="flex flex-col gap-3">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <TextField
+                      label={"ID"}
+                      fullWidth
+                      variant="standard"
+                      value={cp.id}
+                      disabled
+                    />
+                    <TextField
+                      label={"Name"}
+                      fullWidth
+                      variant="standard"
+                      value={cp.name}
+                      disabled
+                    />
+                    <TextField
+                      label={"Customer"}
+                      fullWidth
+                      variant="standard"
+                      value={cp.customer}
+                      disabled
+                    />
+                    <TextField
+                      label={"Template"}
+                      fullWidth
+                      variant="standard"
+                      value={cp.template}
+                      disabled
+                    />
+                    <TextField
+                      label={"Created At"}
+                      fullWidth
+                      variant="standard"
+                      value={moment(cp.createdAt).format(
+                        "dddd, MMMM Do YYYY, h:mm:ss a"
+                      )}
+                      disabled
+                    />
+                  </div>
+                  <TextField
+                    label={"Description"}
+                    fullWidth
+                    multiline
+                    rows={5}
+                    variant="standard"
+                    value={cp.description}
+                    disabled
+                  />
+                </div>
+              </AccordionDetails>
+            </Accordion>
+            <Accordion defaultExpanded>
               <AccordionSummary
                 expandIcon={
                   <Icon
@@ -699,6 +805,7 @@ export function CPForm({ cp, config }: Props) {
               className="flex flex-col items-center justify-center flex-1 !py-3 gap-1"
               color="error"
               loading={isSubmitting}
+              onClick={route.back}
             >
               <Icon
                 icon="famicons:chevron-back-circle-sharp"
@@ -712,6 +819,7 @@ export function CPForm({ cp, config }: Props) {
               className="flex flex-col items-center justify-center flex-1 !py-3 gap-1"
               color="info"
               loading={isSubmitting}
+              onClick={resetForm}
             >
               <Icon icon="line-md:backup-restore" height={20} width={20} />
               Restore
@@ -739,33 +847,81 @@ export function CPForm({ cp, config }: Props) {
           </Paper>
         </form>
       </div>
-      <div>
+      <div
+        className={`
+          transition-all duration-500 
+          ${previewState.isFullScreen ? "w-full" : "sm:w-1/3"}
+        `}
+      >
         {/* Captive Portal Preview*/}
-        <div>
-          {!previewState.isLoading && previewState.htmlPage ? (
-            <Paper className="relative w-full min-h-[calc(100vh-100px)] pt-[75%] !rounded-xl overflow-scroll">
+        {!previewState.isLoading && previewState.iframeKey ? (
+          <Paper className="flex flex-col gap-0 !rounded-t-xl !shadow-[0_-4px_10px_rgba(0,0,0,0.1)]">
+            <div className="flex-1 flex justify-between items-center pl-2">
+              <div className="flex gap-1">
+                <PreviewPageChip
+                  page={PreviewPages.HOME}
+                  selectedPage={previewState.previewPage}
+                  setSelectedPage={(p) =>
+                    SetPreviewState((o) => ({ ...o, previewPage: p }))
+                  }
+                />
+                <PreviewPageChip page={PreviewPages.SUCCESS} selectedPage={previewState.previewPage} setSelectedPage={p => SetPreviewState(o => ({...o, previewPage: p}))} />
+                <PreviewPageChip page={PreviewPages.FAILURE} selectedPage={previewState.previewPage} setSelectedPage={p => SetPreviewState(o => ({...o, previewPage: p}))} />
+              </div>
+              <div>
+                <IconButton
+                  onClick={() => {
+                    SetPreviewState((old) => ({
+                      ...old,
+                      isFullScreen: !old.isFullScreen,
+                    }));
+                  }}
+                >
+                  {previewState.isFullScreen ? (
+                    <Icon icon="qlementine-icons:fullscreen-exit-16" />
+                  ) : (
+                    <Icon icon="lucide:fullscreen" />
+                  )}
+                </IconButton>
+              </div>
+            </div>
+            <Paper className="relative w-full min-h-[calc(100vh-120px)] pt-[75%] !rounded-xl overflow-scroll">
               <iframe
-                srcDoc={previewState.htmlPage}
-                sandbox=""
+                key={previewState.iframeKey} // this forces rerender on new data
+                src="/cp/preview.html"
+                sandbox="allow-scripts allow-same-origin"
                 title="Preview"
                 className="absolute top-0 left-0 w-full h-full"
               />
             </Paper>
-          ) : (
-            <Skeleton
-              variant="rounded"
-              className="relative w-full min-h-[calc(100vh-100px)] pt-[75%]"
-              animation="wave"
-            />
-          )}
-        </div>
+          </Paper>
+        ) : (
+          <Skeleton
+            variant="rounded"
+            className="relative w-full min-h-[calc(100vh-100px)] pt-[75%]"
+            animation="wave"
+          />
+        )}
       </div>
     </div>
   );
 }
 
-export default function Page() {
+function PreviewPageChip({ page, selectedPage, setSelectedPage }) {
+  let isSelected = selectedPage == page;
+  return (
+    <Chip
+      onClick={() => setSelectedPage(page)}
+      label={page == "portal" ? "Home" : page}
+      color={isSelected ? "primary" : "default"}
+      className={`!capitalize !p-1 !h-auto !cursor-pointer transition-all duration-300 z-10 transform hover:shadow-xl hover:scale-105 ${
+        isSelected ? "shadow-xl scale-105" : ""
+      }`}
+    />
+  );
+}
 
+export default function Page() {
   const searchParams = useSearchParams();
   const CPID = searchParams.get("id");
   if (!CPID) {
@@ -779,41 +935,43 @@ export default function Page() {
 
   useEffect(() => {
     loadData();
-  }, [CPID])
+  }, [CPID]);
 
   const loadData = async () => {
-
     setPageState((old) => ({
       ...old,
-      isLoading: true
-    }))
+      isLoading: true,
+    }));
 
-    const resp = await findOne({id: CPID});
+    const resp = await findOne({ id: CPID });
 
-    if (resp && resp.data && resp.data.list && resp.data.list[0] && resp.data.list[0].id == CPID) {
-      setPageState((old) => ({
-        ...old,
-        isLoading: false
-      }));
-      formatToCaptivePortal(resp.data.list[0]);
-    } else {
-      ShowToast("error", "Failed to Load Captive Portal")
+    if (
+      resp &&
+      resp.data &&
+      resp.data.list &&
+      resp.data.list[0] &&
+      resp.data.list[0].id == CPID
+    ) {
       setPageState((old) => ({
         ...old,
         isLoading: false,
-        captivePortal: null
-      }))
+      }));
+      formatToCaptivePortal(resp.data.list[0]);
+    } else {
+      ShowToast("error", "Failed to Load Captive Portal");
+      setPageState((old) => ({
+        ...old,
+        isLoading: false,
+        captivePortal: null,
+      }));
     }
-
-  }
+  };
 
   const formatToCaptivePortal = (data: CaptivePortal) => {
-
     function filterMediaByType(type) {
-
       let media = null;
       try {
-        let temp = ((mediaList.filter(item => (item.type === type)))[0].media);
+        let temp = mediaList.filter((item) => item.type === type)[0].media;
         if (type == MediaType.slider) {
           temp = temp.map((m) => {
             return m.image;
@@ -822,16 +980,15 @@ export default function Page() {
           temp = temp[0].image;
         }
         media = temp;
-      } catch(e) {
+      } catch (e) {
         console.log("filterMediaByType", e);
       }
 
       return media;
-
     }
 
     const config: CPSchemaType = data.config;
-    const mediaList: CPMedia[]  = data.media;
+    const mediaList: CPMedia[] = data.media;
     config.logo = filterMediaByType(MediaType.logo);
     config.favicon = filterMediaByType(MediaType.favicon);
     config.bgImage = filterMediaByType(MediaType.bgImage);
@@ -841,37 +998,34 @@ export default function Page() {
       ...old,
       captivePortal: {
         ...data,
-        config
-      }
+        config,
+      },
     }));
-
-  }
+  };
 
   return (
     <DefaultLayout>
       <div className="px-1">
         <Breadcrumb />
-        {
-          (pageState.isLoading || !pageState.captivePortal) && (
-            <div className="flex flex-col" >
-              <div>
-                <p> ID: {searchParams.get("id") || null} </p>
-              </div>
-              <div>
-              </div>
-              <Skeleton
-                variant="rounded"
-                className="relative w-full min-h-[calc(60vh)]"
-                animation="wave"
-              />
+        {(pageState.isLoading || !pageState.captivePortal) && (
+          <div className="flex flex-col">
+            <div>
+              <p> ID: {searchParams.get("id") || null} </p>
             </div>
-          )
-        }
-        {
-          (!pageState.isLoading && pageState.captivePortal) && (
-            <CPForm cp={{...pageState.captivePortal, config: null}} config={pageState.captivePortal.config} />
-          )
-        }
+            <div></div>
+            <Skeleton
+              variant="rounded"
+              className="relative w-full min-h-[calc(60vh)]"
+              animation="wave"
+            />
+          </div>
+        )}
+        {!pageState.isLoading && pageState.captivePortal && (
+          <CPForm
+            cp={{ ...pageState.captivePortal, config: null }}
+            config={pageState.captivePortal.config}
+          />
+        )}
       </div>
     </DefaultLayout>
   );

@@ -34,16 +34,11 @@ export const SliderImagesManager = ({ name, control, label, error }: Props) => {
         };
 
         const handleImageChange = (id: string, newImg: any) => {
-          console.log("updating", { id, newImg });
           const updated = value.map((item: any) =>
             item.id === id ? { ...newImg } : item
           );
-          console.log("updated", { id, newImg });
-
           onChange(updated);
         };
-
-        console.log("Slider Images", { value });
 
         return (
           <Paper
@@ -68,6 +63,7 @@ export const SliderImagesManager = ({ name, control, label, error }: Props) => {
               {(value || []).length > 0 ? (
                 value.map((item: MediaType, index: number) => (
                   <MediaSelector
+                    key={index}
                     label={`Slide-${index + 1}`}
                     value={item.isEmpty ? null : item}
                     onChange={(newValue) =>

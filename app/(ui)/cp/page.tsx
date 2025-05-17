@@ -19,7 +19,7 @@ export default function Page() {
 
   const [pageState, setPageState] = useState({
     isLoading: true,
-    isFormOpen: true,
+    isFormOpen: false,
     data: [],
     total: 0,
     page: 0,
@@ -28,7 +28,6 @@ export default function Page() {
   });
 
   const handleSubmit = async (data) => {
-    console.log("You clicked submit data is here", data);
     setPageState((old) => ({
       ...old,
       isLoading: true
@@ -37,7 +36,6 @@ export default function Page() {
     const res = await createCP(data);
 
     if (res && !res.error && res.data?.id) {
-      console.log("CP Created");
       setPageState((old) => ({
         ...old,
         isFormOpen: false
@@ -69,7 +67,6 @@ export default function Page() {
     const resp = await queryAll(req);
 
     if (resp && resp.data && resp.data.list) {
-      console.log(resp.data.list);
       setPageState((old) => ({
         ...old,
         isLoading: false,
@@ -144,7 +141,7 @@ export default function Page() {
           </div>
         </div>
         <div className="flex flex-col sm:gap-4" >
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3 px-1 sm:px-10" >
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-5 xl:grid-cols-6 gap-3 px-1 sm:px-10" >
             
             {
               pageState.isLoading && (
