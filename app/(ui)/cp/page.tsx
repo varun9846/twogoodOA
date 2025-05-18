@@ -2,16 +2,13 @@
 import React, { useEffect, useState } from "react";
 import DefaultLayout from "@/app/core/components/Layouts/DefaultLayout";
 import Breadcrumb from "@/app/core/components/Breadcrumbs/Breadcrumb";
-import { Chip, Divider, InputBase, Paper, Typography, IconButton, Drawer, Skeleton, TablePagination, Badge } from "@mui/material";
+import { Chip, InputBase, Paper, IconButton, Drawer, Skeleton, TablePagination, Badge } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import Form from "./form/form";
-import { keyBy, set } from "lodash";
 import { createCP, queryAll } from "../_api/captivePortal";
 import ShowToast from "@/app/core/components/ToastProvider/ShowToast";
-import useLocalStorage from "@/app/core/hooks/useLocalStorage";
 import { useRouter } from 'next/navigation';
-import page from "../users/page";
 
 export default function Page() {
 

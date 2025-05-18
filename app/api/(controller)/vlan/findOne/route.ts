@@ -22,7 +22,8 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
                 id: id
             },
             include: {
-                User: true
+                User: true,
+                cp: true
             }
         });
 

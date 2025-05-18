@@ -28,7 +28,7 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
       GPSCoordinates: (editRow && editRow.id && editRow.GPSCoordinates) || "",
       city: (editRow && editRow.id && editRow.city) || "",
       locationType: (editRow && editRow.id && editRow.locationType) || "",
-      captivePortal: null,
+      cp: (editRow && editRow.id && editRow.cp) || "",
     },
   });
 
@@ -38,6 +38,7 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
     if (editRow && editRow.id) {
       reqData.id = editRow.id;
     }
+    console.log(d);
     await onSubmit(reqData);
     setIsSubmmitting(false);
   };
@@ -53,10 +54,13 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
     >
       <Paper className="p-2 py-4">
         {editRow && editRow.id && (
-          <Typography variant="h6">Editing Vlan {editRow?.vlan}</Typography>
+          <Typography variant="body1">
+            Editing Vlan 
+            {/* {editRow?.vlan} */}
+          </Typography>
         )}
         {(!editRow || !editRow.id) && (
-          <Typography variant="h6">Create Vlan Form</Typography>
+          <Typography variant="body1">Create Vlan Form</Typography>
         )}
       </Paper>
       <div className="flex flex-row justify-center">
@@ -164,8 +168,8 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
             <div className="flex-[0.5] flex flex-row px-10">
               <CaptivePortalSelector
                 control={control}
-                error={errors.captivePortal?.message}
-                name="captivePortal"
+                error={errors.cp?.message}
+                name="cp"
               />
             </div>
           </div>

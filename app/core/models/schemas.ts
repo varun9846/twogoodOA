@@ -79,7 +79,7 @@ export const VlanCreateSchema = z.object({
     GPSCoordinates: z.string().min(1).max(30),
     city: z.string().min(1).max(30),
     locationType: z.string().min(1).max(30),
-    captivePortal: z.any().optional()
+    cp: z.any().optional()
 });
 
 export type VlanCreateType = z.infer<typeof VlanCreateSchema>;

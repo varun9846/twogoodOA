@@ -12,6 +12,7 @@ import Form from "./form/form";
 import { GridActionsCellItem, GridDeleteIcon, GridRenderCellParams, GridAlignment  } from "@mui/x-data-grid";
 import Readmore from "@/app/core/components/Readmore";
 import { createVlan, updateVlan, vlansQueryAll } from "../../_api/vlans";
+import { LoadingButton } from "@mui/lab";
 
 export default function Page() {
   
@@ -151,22 +152,6 @@ export default function Page() {
       }
     },
     { 
-      field: 'ownerName', 
-      headerName: 'Owner Name', 
-      width: 150,
-      renderCell: (params: GridRenderCellParams) => {
-        return <Readmore id="desc" text={params.row.ownerName || ""} amountOfWords={2} />
-      }
-    },
-    { 
-      field: 'user', 
-      headerName: 'Vlan User', 
-      width: 150,
-      renderCell: (params: GridRenderCellParams) => {
-        return <Readmore id="desc" text={params.row.user || ""} amountOfWords={2} />
-      }
-    },
-    { 
       field: 'vlan', 
       headerName: 'Vlan', 
       width: 100
@@ -177,6 +162,23 @@ export default function Page() {
       width: 250,
       renderCell: (params: GridRenderCellParams) => {
         return <Readmore id="desc" text={params.row.vlanName || ""} amountOfWords={4} />
+      }
+    },
+    { 
+      field: 'cp', 
+      headerName: 'Captive Portal', 
+      width: 250,
+      renderCell: (params: GridRenderCellParams) => {
+        const cp = params.row?.cp
+        if (cp && cp?.id) {
+          return (
+            <div>
+              <p className="font-bold" >{cp?.name}</p>
+              <p className="text-sm font-thin" >{cp?.customer}</p>
+            </div>
+          )
+        }
+        return <p>---</p>
       }
     },
     { 
@@ -201,6 +203,14 @@ export default function Page() {
       field: 'locationType',
       headerName: 'Location Type',
       width: 150
+    },
+    { 
+      field: 'ownerName', 
+      headerName: 'Owner Name', 
+      width: 150,
+      renderCell: (params: GridRenderCellParams) => {
+        return <Readmore id="desc" text={params.row.ownerName || ""} amountOfWords={2} />
+      }
     }
   ];
   
@@ -211,14 +221,24 @@ export default function Page() {
         <div className="px-2" >
           <Breadcrumb />
           <div className="flex flex-row items-center justify-between pb-3" >
-            <div>
-              <h1 className="text-title-lg font-bold" > Vlan Management </h1>
+            <div className="flex flex-row justify-center items-center gap-4" >
+              <Icon
+                icon="mdi:router-network-wireless"
+                width={30}
+              />
+              <h1 className="text-title-lg font-bold" > 
+                Vlan Management 
+              </h1>
             </div>
             <div>
-              <button 
-                className="bg-blue-600 hover:bg-blue-900 text-sm text-white rounded-md px-3 py-1" 
+              <LoadingButton
+                variant="contained"
+                loading={pageState.isLoading}
+                startIcon={<Icon icon="basil:add-solid" />}
                 onClick={() => { setIsForm(true); }}
-              > Add New +  </button>
+              > 
+                Add New Vlan  
+              </LoadingButton>
             </div>
           </div>
         </div>

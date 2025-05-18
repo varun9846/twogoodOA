@@ -56,7 +56,8 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
             },
             ...pagination,
             include: {
-                User: true
+                User: true,
+                cp: true
             },
             orderBy: {
                 createdAt: "desc"
