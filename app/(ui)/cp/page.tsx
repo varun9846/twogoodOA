@@ -17,6 +17,35 @@ export default function Page() {
 
   const router = useRouter();
 
+  const openCPShow = (data) => {
+    router.push(`cp/show?id=${data.id}`);
+  }
+
+  return (
+    <>
+      <DefaultLayout>
+        <div className="px-2" >
+          <Breadcrumb />
+        </div>
+
+        <CaptivePortalListing
+          onSelect={openCPShow}
+          disableCreate={false}
+        />
+
+      </DefaultLayout>
+    </>
+  )
+}
+
+export function CaptivePortalListing({
+  onSelect= (cp) => {},
+  disableCreate = false,
+  selectedId=null,
+  onCancel,
+  showVlans= true
+}) {
+
   const [pageState, setPageState] = useState({
     isLoading: true,
     isFormOpen: false,
@@ -40,7 +69,7 @@ export default function Page() {
         ...old,
         isFormOpen: false
       }))
-      openCPSHow(res.data.id);
+      openCPSHow(res.data);
       return;
     }
 
@@ -48,8 +77,8 @@ export default function Page() {
 
   }
 
-  const openCPSHow = (id) => {
-    router.push(`cp/show?id=${id}`);
+  const openCPSHow = (data) => {
+    onSelect(data);
   }
 
   const loadData = async () => {
@@ -89,27 +118,48 @@ export default function Page() {
 
   return (
     <>
-      <DefaultLayout>
         <div className="px-2" >
-          <Breadcrumb />
           <div className="flex flex-col items-stretch justify-between pb-3" >
-            <div className="flex flex-row items-stretch justify-between pb-3" >
-              <h1 className="text-title-lg font-bold" > Captive Portals </h1>
-              <LoadingButton 
-                  loading={pageState.isLoading}
-                  variant="contained"
-                  onClick={() => {
-                    setPageState((oldState) => ({
-                      ...oldState,
-                      isFormOpen: true
-                    }))
-                  }}
-                  startIcon={<Icon icon="material-symbols-light:add-notes-rounded" />}
-              > 
-                Add&nbsp;<div className="overflow-hidden h-0 w-0 sm:h-auto sm:w-auto" >Captive Portal</div>
-              </LoadingButton>
+            <div className="flex flex-row items-center justify-between px-3 py-1">
+              {
+                onCancel && (
+                  <div>
+                    <LoadingButton
+                      type="button"
+                      loading={pageState.isLoading}
+                      disabled={pageState.isLoading}
+                      variant="text"
+                      size="small"
+                      startIcon={<Icon icon="ic:round-arrow-back-ios-new" />}
+                      onClick={onCancel}
+                      color="warning"
+                    >
+                      Back
+                    </LoadingButton>
+                  </div>
+                )
+              }
+              <div >
+                <h1 className="text-title-lg font-bold" > Captive Portals </h1>
+              </div>
+              <div>
+                <LoadingButton 
+                    loading={pageState.isLoading}
+                    variant="contained"
+                    onClick={() => {
+                      setPageState((oldState) => ({
+                        ...oldState,
+                        isFormOpen: true
+                      }))
+                    }}
+                    disabled={disableCreate}
+                    startIcon={<Icon icon="material-symbols-light:add-notes-rounded" />}
+                > 
+                  Add&nbsp;<div className="overflow-hidden h-0 w-0 sm:h-auto sm:w-auto" >Captive Portal</div>
+                </LoadingButton>
+              </div>
             </div>
-            <div className=" flex-1 flex flex-col sm:flex-row sm:justify-end" >
+            <div className=" flex-1 flex flex-col sm:flex-row sm:justify-end " >
               
               <div className="" >
                 <Paper className="flex-1 flex flex-row px-4 py-2" >
@@ -164,44 +214,46 @@ export default function Page() {
                   {pageState.data
                     .filter((data) => data.isDefault === true)
                     .map((data) => (
-                      <CPCard key={data.id} cp={data} onClick={() => openCPSHow(data.id)} />
+                      <CPCard showVlans={showVlans} isSelected={selectedId == data.id} key={data.id} cp={data} onClick={() => openCPSHow(data)} />
                     ))}
 
                   {/* Render Non-default CPs next */}
                   {pageState.data
                     .filter((data) => data.isDefault !== true)
                     .map((data) => (
-                      <CPCard key={data.id} cp={data} onClick={() => openCPSHow(data.id)} />
+                      <CPCard showVlans={showVlans} isSelected={selectedId == data.id} key={data.id} cp={data} onClick={() => openCPSHow(data)} />
                     ))}
                 </>
               )
             }
 
           </div>
-          <Paper>
-            <TablePagination
-              component="div"
-              count={pageState.total}
-              page={pageState.page}
-              onPageChange={(e, page) => { 
-                setPageState((old) => ({
-                  ...old,
-                  page
-                }))
-              }}
-              rowsPerPage={pageState.pageSize}
-              onRowsPerPageChange={(e) => { 
-                setPageState((old) => ({
-                  ...old,
-                  pageSize: parseInt(e.target.value)
-                }))
-              }}
-            />
-          </Paper>
+          {
+              !pageState.isLoading && pageState.data && (
+                <Paper>
+                  <TablePagination
+                    component="div"
+                    count={pageState.total}
+                    page={pageState.page}
+                    onPageChange={(e, page) => { 
+                      setPageState((old) => ({
+                        ...old,
+                        page
+                      }))
+                    }}
+                    rowsPerPage={pageState.pageSize}
+                    onRowsPerPageChange={(e) => { 
+                      setPageState((old) => ({
+                        ...old,
+                        pageSize: parseInt(e.target.value)
+                      }))
+                    }}
+                  />
+                </Paper>
+            )}
+
           
         </div>
-
-
         <Drawer anchor="right" open={pageState.isFormOpen}>
           <Form 
             onCancel={() => { 
@@ -213,18 +265,16 @@ export default function Page() {
             onSubmit={handleSubmit} 
           />
         </Drawer>
-
-      </DefaultLayout>
     </>
   )
 }
 
-function CPCard({cp, onClick}) {
+export function CPCard({showVlans, isSelected, cp, onClick}) {
 
     return (
       <div 
         onClick={onClick} 
-        className="transition delay-150 duration-300 ease-in-out hover:-translate-y-1 hover:scale-105 cursor-pointer"
+        className={`transition delay-150 duration-300 ease-in-out hover:-translate-y-1 hover:scale-105 cursor-pointer ${isSelected ? " outline-double outline-4 outline-primary" : ""} `}
       >
           <Paper elevation={5} className="flex flex-col !rounded-xl" >
             { cp && cp.isDefault && (
@@ -239,7 +289,7 @@ function CPCard({cp, onClick}) {
             ) }
             <div className="flex flex-col !rounded-xl overflow-hidden"  >
               <div className="" >
-                  <img src="http://localhost:3000/images/thumbnail/1.png" />
+                  <img src={ (cp?.thumbnailURL || "/cp/no_thumbnail.jpg" )} />
               </div>
               <div className="flex flex-col" >
                   <div className="p-4" >
@@ -250,15 +300,19 @@ function CPCard({cp, onClick}) {
                           <span className="text-sm" >{cp?.customer}</span> 
                       </div>
                   </div>
-                  <div className="flex flex-row gap-3 flex-1 overflow-scroll pb-3" >
-                      <Chip label="600-MOH Employes" />
-                      <Chip label="600-MOH Employes" />
-                      <Chip label="600-MOH Employes" />
-                      <Chip label="600-MOH Employes" />
-                      <Chip label="600-MOH Employes" />
-                      <Chip label="600-MOH Employes" />
-                      <Chip label="600-MOH Employes" />
-                  </div>
+                  {
+                    showVlans && (
+                      <div className="flex flex-row gap-3 flex-1 overflow-scroll pb-3" >
+                          <Chip label="600-MOH Employes" />
+                          <Chip label="600-MOH Employes" />
+                          <Chip label="600-MOH Employes" />
+                          <Chip label="600-MOH Employes" />
+                          <Chip label="600-MOH Employes" />
+                          <Chip label="600-MOH Employes" />
+                          <Chip label="600-MOH Employes" />
+                      </div>
+                    )
+                  }
               </div>
             </div>
           </Paper>

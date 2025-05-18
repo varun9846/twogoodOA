@@ -237,7 +237,7 @@ export default function Page() {
         </div>
 
         <Drawer 
-          anchor="right" 
+          anchor="bottom" 
           open={pageState.isForm}
         >
           <Form

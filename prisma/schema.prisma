@@ -166,7 +166,8 @@ model CaptivePortal {
   name        String
   customer    String
   template    String     @default("")
-  description String?    @default("")
+  description  String?    @default("")
+  thumbnailURL String?    @default("")
   
   vlans       Vlan[]     @relation("cpVlan")
   media       CPMedia[]  @relation("media")

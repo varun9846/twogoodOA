@@ -17,7 +17,7 @@ export const getPreviewPage = async (reqData, previewPage) => {
 export const createCP = async (reqData) => {
 
     let res = await request({
-        url: 'api/cp/create',
+        url: '/api/cp/create',
         method: "post",
         data: {
             ...reqData
@@ -30,7 +30,7 @@ export const createCP = async (reqData) => {
 export const queryAll = async (reqData) => {
 
     let res = await request({
-        url: 'api/cp/queryAll',
+        url: '/api/cp/queryAll',
         method: "post",
         data: {
             ...reqData
@@ -57,6 +57,19 @@ export const findOne = async (reqData) => {
 
     let res = await request({
         url: '/api/cp/findOne',
+        method: "post",
+        data: {
+            ...reqData
+        }
+    });
+
+    return res;
+}
+
+export const generateThumbnailAndStore = async (reqData) => {
+
+    let res = await request({
+        url: '/api/cp/generateThumbnailAndStore',
         method: "post",
         data: {
             ...reqData

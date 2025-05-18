@@ -78,7 +78,8 @@ export const VlanCreateSchema = z.object({
     description: z.string().min(1).max(30),
     GPSCoordinates: z.string().min(1).max(30),
     city: z.string().min(1).max(30),
-    locationType: z.string().min(1).max(30)
+    locationType: z.string().min(1).max(30),
+    captivePortal: z.any().optional()
 });
 
 export type VlanCreateType = z.infer<typeof VlanCreateSchema>;
@@ -161,7 +162,7 @@ export const CPSchema = z.object({
   logo: z.any(),
   bgType: z.enum(["image", "color"], {
     errorMap: () => ({ message: "Background type must be either 'image' or 'color'" }),
-  }),
+  }).optional(),
 
   bgColor: z.any().optional(),
   bgImage: z.any().optional(),
@@ -190,7 +191,7 @@ export const CPSchema = z.object({
     }),
   }),
 
-  sliderImages: z.array(z.any()).optional(),
+  sliderImages: z.any().optional(),
   slider: z.object({
     enabled: z.boolean(),
     height: z.string().regex(/^\d+px$/, { message: "Height must be like '200px'" }).optional(),
@@ -225,7 +226,7 @@ export const CPSchema = z.object({
 
   txt: z.object({
     eng: z.object({
-      title: z.string().min(1, { message: "English title is required" }),
+      title: z.string(),
       secondaryTitle: z.string(),
       mobileNoFieldTitle: z.string(),
       getOtpBtnTxt: z.string(),
@@ -265,47 +266,47 @@ export const CPSchema = z.object({
   }),
 }).superRefine((data, ctx) => {
 
-  if (data.slider.enabled) {
-    if (!data.sliderImages || data.sliderImages.length === 0) {
-      ctx.addIssue({
-        path: ["sliderImages"],
-        code: z.ZodIssueCode.custom,
-        message: "At least one slider image is required when slider is enabled",
-      });
-    }
-  }
+  // if (data.slider.enabled) {
+  //   if (!data.sliderImages || data.sliderImages.length === 0) {
+  //     ctx.addIssue({
+  //       path: ["sliderImages"],
+  //       code: z.ZodIssueCode.custom,
+  //       message: "At least one slider image is required when slider is enabled",
+  //     });
+  //   }
+  // }
 
-  if (!data.logo || !data.logo?.id) {
-    ctx.addIssue({
-      path: ["logo"],
-      code: z.ZodIssueCode.custom,
-      message: "Logo is required.",
-    });
-  }
+  // if (!data.logo || !data.logo?.id) {
+  //   ctx.addIssue({
+  //     path: ["logo"],
+  //     code: z.ZodIssueCode.custom,
+  //     message: "Logo is required.",
+  //   });
+  // }
 
-  if (!data.favicon || !data.favicon?.id) {
-    ctx.addIssue({
-      path: ["favicon"],
-      code: z.ZodIssueCode.custom,
-      message: "Favicon is required.",
-    });
-  }
+  // if (!data.favicon || !data.favicon?.id) {
+  //   ctx.addIssue({
+  //     path: ["favicon"],
+  //     code: z.ZodIssueCode.custom,
+  //     message: "Favicon is required.",
+  //   });
+  // }
 
-  if (data.bgType === "color" && (!data.bgColor || data.bgColor.trim() === "")) {
-    ctx.addIssue({
-      path: ["bgColor"],
-      code: z.ZodIssueCode.custom,
-      message: "Background Color is required when background type is 'color'",
-    });
-  }
+  // if (data.bgType === "color" && (!data.bgColor || data.bgColor.trim() === "")) {
+  //   ctx.addIssue({
+  //     path: ["bgColor"],
+  //     code: z.ZodIssueCode.custom,
+  //     message: "Background Color is required when background type is 'color'",
+  //   });
+  // }
 
-  if (data.bgType === "image" && (!data.bgImage || !data.favicon?.id)) {
-    ctx.addIssue({
-      path: ["bgImage"],
-      code: z.ZodIssueCode.custom,
-      message: "Background Image is required when background type is 'image'",
-    });
-  }
+  // if (data.bgType === "image" && (!data.bgImage || !data.favicon?.id)) {
+  //   ctx.addIssue({
+  //     path: ["bgImage"],
+  //     code: z.ZodIssueCode.custom,
+  //     message: "Background Image is required when background type is 'image'",
+  //   });
+  // }
 });;
 
 export type CPSchemaType = z.infer<typeof CPSchema>;
@@ -318,3 +319,10 @@ export const CPCreateSchema = z.object({
 });
 
 export type CPCreateSchemaType = z.infer<typeof CPCreateSchema>;
+
+export const GenerateThumbnailBodySchema = z.object({
+  htmlContent: z.string(),
+  id: z.string()
+});
+
+export type GenerateThumbnailBodyType = z.infer<typeof GenerateThumbnailBodySchema>;
