@@ -167,14 +167,20 @@ export const CPSchema = z.object({
   bgColor: z.any().optional(),
   bgImage: z.any().optional(),
 
+  btnColor: z.any().optional(),
+  btnTexttColor: z.any().optional(),
+
   favicon: z.any(),
+  plan: z.any().optional(),
 
   uae: z.object({
     isBlocked: z.boolean(),
   }),
 
-  accessCode: z.object({
-    isEnabled: z.boolean(),
+  authMethod: z.object({
+    isOTP: z.boolean().default(false),
+    isCredentials: z.boolean().default(false),
+    isAccessCode: z.boolean().default(false)
   }),
 
   otp: z.object({
@@ -233,6 +239,9 @@ export const CPSchema = z.object({
       otpnConfirmationBtnTxt: z.string(),
       alertMsgUAEBlocked: z.string(),
       accessCodeBtnText: z.string(),
+      userIdFieldTitle: z.string(),
+      passwordFieldTitle: z.string(),
+      credentialsSubmitBTNTitle: z.string(),
       otpAlertMessage: z.string(),
       cooldownMessage: z.string(),
       errorEnterValidMobileNumer: z.string(),
@@ -252,6 +261,9 @@ export const CPSchema = z.object({
       otpnConfirmationBtnTxt: z.string(),
       alertMsgUAEBlocked: z.string(),
       accessCodeBtnText: z.string(),
+      userIdFieldTitle: z.string(),
+      passwordFieldTitle: z.string(),
+      credentialsSubmitBTNTitle: z.string(),
       otpAlertMessage: z.string(),
       cooldownMessage: z.string(),
       errorEnterValidMobileNumer: z.string(),

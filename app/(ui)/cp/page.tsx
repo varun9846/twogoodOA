@@ -300,13 +300,13 @@ export function CPCard({showVlans, isSelected, cp, onClick}) {
                   {
                     showVlans && (
                       <div className="flex flex-row gap-3 flex-1 overflow-scroll pb-3" >
-                          <Chip label="600-MOH Employes" />
-                          <Chip label="600-MOH Employes" />
-                          <Chip label="600-MOH Employes" />
-                          <Chip label="600-MOH Employes" />
-                          <Chip label="600-MOH Employes" />
-                          <Chip label="600-MOH Employes" />
-                          <Chip label="600-MOH Employes" />
+                          {
+                            (cp.vlans && cp.vlans.length > 0) && (
+                              cp.vlans.map((v) => (
+                                <Chip label={`${v?.vlan || ""} ${v?.vlanName || ""}`} />
+                              ))
+                            )
+                          }
                       </div>
                     )
                   }

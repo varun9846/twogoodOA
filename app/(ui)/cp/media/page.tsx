@@ -272,7 +272,7 @@ export function Media({ isInDrawer=false, onCancel=null, onSelect=null, selected
     data: [] as Array<MediaType>,
     total: 0,
     page: 0,
-    pageSize: 10,
+    pageSize: 100,
     keyword: "",
     isUploadForm: false,
     previewIndex: -1

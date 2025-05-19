@@ -87,7 +87,7 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
                 />
 
                 <TextField
-                  label="Owner Name"
+                  label="Site Name"
                   fullWidth
                   variant="filled"
                   {...register("ownerName")}

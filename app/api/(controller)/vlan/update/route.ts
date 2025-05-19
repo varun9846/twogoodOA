@@ -20,7 +20,7 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
       description,
       GPSCoordinates,
       city,
-      captivePortal,
+      cp,
     } = requestBody;
 
     const existingVlan = await db.vlan.findUnique({ where: { id } });
@@ -40,10 +40,10 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
     }
 
     let connectCP = {};
-    if (captivePortal && captivePortal.id) {
+    if (cp && cp.id) {
       connectCP = {
         cp: {
-          connect: { id: captivePortal.id },
+          connect: { id: cp.id },
         },
       };
     }

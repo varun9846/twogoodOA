@@ -18,32 +18,37 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
     const logo = CPConfig.logo;
     const favicon = CPConfig.favicon;
     const bgImage = CPConfig.bgImage || null;
-    const sliderImages = CPConfig.slider?.enabled
-      ? CPConfig.sliderImages || []
-      : [];
-    
-    if (!logo || !favicon) {
-      throw new StopError("Logo and Favicon are required");
+    const sliderImages = CPConfig.sliderImages;
+
+    // if (!logo || !favicon) {
+    //   throw new StopError("Logo and Favicon are required");
+    // }
+
+    // const validateImage = (img) => img && img.id && img.imageURL;
+
+    // if (!validateImage(logo) || !validateImage(favicon)) {
+    //   throw new StopError("Invalid media format for logo or favicon");
+    // }
+
+    // const sliderImagesURl = sliderImages.map((img) => {
+    //   // if (!validateImage(img)) {
+    //   //   throw new StopError("Invalid media format for slider image");
+    //   // }
+    //   return img.imageURL || "";
+    // });
+
+    let sliderImagesURl = [];
+    if (sliderImages && sliderImages.length > 0) {
+      sliderImagesURl = sliderImages.map((img) => {
+        return (img.imageURL || "");
+      });
     }
-
-    const validateImage = (img) => img && img.id && img.imageURL;
-
-    if (!validateImage(logo) || !validateImage(favicon)) {
-      throw new StopError("Invalid media format for logo or favicon");
-    }
-
-    const sliderImagesURl = sliderImages.map((img) => {
-      if (!validateImage(img)) {
-        throw new StopError("Invalid media format for slider image");
-      }
-      return img.imageURL || "";
-    });
 
     const configJson = {
       ...CPConfig,
       sliderImages: null,
-      logo: logo.imageURL,
-      favicon: favicon.imageURL,
+      logo: logo?.imageURL || "",
+      favicon: favicon?.imageURL || "",
       bgImage: bgImage?.imageURL || "",
       slider: {
         ...CPConfig.slider,
@@ -67,73 +72,42 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
 
       const newMediaRecords = [];
 
-      // 3. Create new CPMedia records
-      // newMediaRecords.push(
-      //   await tx.cPMedia.create({
-      //     data: {
-      //       type: MediaType.logo,
-      //       cpId: cp.id,
-      //       media: {
-      //         connect: { id: logo.id },
-      //       },
-      //     },
-      //   })
-      // );
-      newMediaRecords.push(
-        await tx.cPMedia.create({
-          data: {
-            type: MediaType.logo,
-            cpId: cp.id,
-            media: {
-              create: {
-                image: {
-                  connect: { id: logo.id }
-                }
-              }
+      if (logo && logo.id) {
+        newMediaRecords.push(
+          await tx.cPMedia.create({
+            data: {
+              type: MediaType.logo,
+              cpId: cp.id,
+              media: {
+                create: {
+                  image: {
+                    connect: { id: logo.id },
+                  },
+                },
+              },
             },
-          },
-        })
-      );
+          })
+        );
+      }
 
-      // newMediaRecords.push(
-      //   await tx.cPMedia.create({
-      //     data: {
-      //       type: MediaType.favicon,
-      //       cpId: cp.id,
-      //       media: {
-      //         connect: { id: favicon.id },
-      //       },
-      //     },
-      //   })
-      // );
-      newMediaRecords.push(
-        await tx.cPMedia.create({
-          data: {
-            type: MediaType.favicon,
-            cpId: cp.id,
-            media: {
-              create: {
-                image: {
-                  connect: { id: favicon.id }
-                }
-              }
+      if (favicon && favicon.id) {
+        newMediaRecords.push(
+          await tx.cPMedia.create({
+            data: {
+              type: MediaType.favicon,
+              cpId: cp.id,
+              media: {
+                create: {
+                  image: {
+                    connect: { id: favicon.id },
+                  },
+                },
+              },
             },
-          },
-        })
-      );
-
-      if (bgImage) {
-        // newMediaRecords.push(
-        //   await tx.cPMedia.create({
-        //     data: {
-        //       type: MediaType.bgImage,
-        //       cpId: cp.id,
-        //       media: {
-        //         connect: { id: bgImage.id },
-        //       },
-        //     },
-        //   })
-        // );
+          })
+        );
+      }
+      if (bgImage && bgImage.id) {
         newMediaRecords.push(
           await tx.cPMedia.create({
             data: {
@@ -142,9 +116,9 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
               media: {
                 create: {
                   image: {
-                    connect: { id: bgImage.id }
-                  }
-                }
+                    connect: { id: bgImage.id },
+                  },
+                },
               },
             },
           })
@@ -152,21 +126,29 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
       }
 
       if (sliderImages.length > 0) {
-        newMediaRecords.push(
-          await tx.cPMedia.create({
-            data: {
-              type: MediaType.slider,
-              cpId: cp.id,
-              media: {
-                create: sliderImages.map((img) => ({
-                  image: {
-                    connect: { id: img.id },
-                  },
-                })),
+        let connectList = [];
+        sliderImages.map((img) => {
+          if (img && img.id) {
+            connectList.push({
+              image: {
+                connect: { id: img.id },
               },
-            },
-          })
-        );
+            });
+          }
+        });
+        if (connectList.length > 0) {
+          newMediaRecords.push(
+            await tx.cPMedia.create({
+              data: {
+                type: MediaType.slider,
+                cpId: cp.id,
+                media: {
+                  create: connectList,
+                },
+              },
+            })
+          );
+        }
       }
 
       // Return final result from transaction

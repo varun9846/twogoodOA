@@ -36,6 +36,12 @@ import {
   Radio,
   RadioGroup,
   Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
   TextField,
 } from "@mui/material";
 import { SliderImagesManager } from "./componenets/SliderImagesManager";
@@ -56,6 +62,10 @@ import { LoadingButton } from "@mui/lab";
 import { CaptivePortal, CPMedia, MediaType, Status } from "@prisma/client";
 import moment from "moment";
 import { format } from "path";
+import Select from "@/app/core/components/Select";
+import { planQueryAllDB } from "../../_api/plan";
+import { formatToOptions } from "@/app/core/utils/utils";
+import { ColorSelector } from "./componenets/ColorSelector";
 
 type Props = {
   cp: CaptivePortal;
@@ -88,6 +98,12 @@ export function CPForm({ cp, config }: Props) {
     previewPage: PreviewPages.HOME,
   });
 
+  const [selectPlanState, setSelectPlanState] = useState({
+    options: [],
+    isLoading: true,
+    selected: null,
+  });
+
   const [saveAndSyncState, setSaveAndSyncState] = useState(
     saveAndSyncStateDefaultValues
   );
@@ -112,9 +128,17 @@ export function CPForm({ cp, config }: Props) {
   // Watchers
   const isUAEBlocked = useWatch({ control, name: "uae.isBlocked" });
 
+  const isOTPEnabled = useWatch({
+    control,
+    name: "authMethod.isOTP",
+  });
+  const isCredentialsEnabled = useWatch({
+    control,
+    name: "authMethod.isCredentials",
+  });
   const isAccessCodeEnabled = useWatch({
     control,
-    name: "accessCode.isEnabled",
+    name: "authMethod.isAccessCode",
   });
 
   const authMethod = "otp";
@@ -135,11 +159,6 @@ export function CPForm({ cp, config }: Props) {
   });
 
   useEffect(() => {
-    let errors1 = errors;
-    console.log("errors1", errors1);
-  }, [errors]);
-
-  useEffect(() => {
     loadPreview();
   }, [previewState.previewPage]);
 
@@ -149,7 +168,7 @@ export function CPForm({ cp, config }: Props) {
       isLoading: true,
     }));
     let formData = getValues(); // Get validated form values
-
+    console.log("Values ", formData);
     formData = { ...formData };
     formData.logo = formData.logo?.imageURL;
     formData.favicon = formData.favicon?.imageURL;
@@ -178,6 +197,82 @@ export function CPForm({ cp, config }: Props) {
         ...old,
         isLoading: false,
         iframeKey: Date.now(),
+      }));
+    }
+  };
+
+  useEffect(() => {
+    loadPlans();
+  }, []);
+
+  //Plan
+  const loadPlans = async () => {
+    const req = {
+      noPagination: true,
+      noUserPlan: false,
+      onlyUserPlans: false,
+    };
+    let res = await planQueryAllDB(req);
+    if (res) {
+      let options = [];
+      if (res.list && Array.isArray(res.list) && res.list.length > 0) {
+        options = res.list.map((item) => {
+          let details = null;
+          if (item?.description) {
+            try {
+              details = JSON.parse(item.description);
+            } catch (e) {
+              console.log(e.message);
+            }
+          }
+          let label = `${item.planName}`;
+          if (details) {
+            let download = null;
+            if (details?.dl_limit == "on") {
+              download = `${details.dl_bandwidth}${details.dl_bandwidth_unit}`;
+              label += ` (Download ${download})`;
+            }
+            let upload = null;
+            if (details?.up_limit == "on") {
+              upload = `${details.up_bandwidth}${details.up_bandwidth_unit}`;
+              label += ` (Upload ${upload})`;
+            }
+            let duration = null;
+            if (details?.duration_limit == "on" && details?.duration_mins) {
+              try {
+                duration = `${details?.duration_mins / 60} hours`;
+                label += ` (Duration ${duration})`;
+              } catch (e) {
+                console.log(e?.message);
+              }
+            }
+          }
+          return {
+            value: item.planName,
+            label,
+            ...item,
+          };
+        });
+      }
+
+      setSelectPlanState({
+        options: options,
+        isLoading: false,
+        selected: options && options[0],
+      });
+    } else {
+      setSelectPlanState({
+        options: [],
+        isLoading: false,
+        selected: null,
+      });
+    }
+  };
+  const handlePlanSelectChange = (selectedOption) => {
+    if (selectedOption) {
+      setSelectPlanState((prev) => ({
+        ...prev,
+        selected: selectedOption,
       }));
     }
   };
@@ -363,6 +458,9 @@ export function CPForm({ cp, config }: Props) {
                       value={cp.description}
                       disabled
                     />
+                    <div className="mt-5">
+                      <VlanTable vlans={cp.vlans} />
+                    </div>
                   </div>
                 </AccordionDetails>
               </Accordion>
@@ -418,6 +516,50 @@ export function CPForm({ cp, config }: Props) {
                         control={control}
                       />
                     </div>
+                    <div className="flex flex-row justify-stretch items-stretch gap-5">
+                      <ColorSelector
+                        name={"btnColor"}
+                        control={control}
+                        label={"Buttons Color"}
+                        error={errors.btnColor?.message}
+                      />
+                      <ColorSelector
+                        name={"btnTexttColor"}
+                        control={control}
+                        label={"Buttons Text/Fond Color"}
+                        error={errors.btnTexttColor?.message}
+                      />
+                    </div>
+                    <Paper variant="outlined" className="p-2 flex flex-col">
+                      <label
+                        id="plan"
+                        className="text-sm flex items-center gap-1"
+                      >
+                        Plan
+                      </label>
+                      <Controller
+                        control={control}
+                        name="plan"
+                        render={({ field }) => (
+                          <Select
+                            value={field.value}
+                            onChange={(selectedOption) => {
+                              if (selectedOption) {
+                                field.onChange(selectedOption);
+                              }
+                            }}
+                            options={selectPlanState.options}
+                            isLoading={selectPlanState.isLoading}
+                            placeholder={"Plan"}
+                          />
+                        )}
+                      />
+                      {errors.plan && (
+                        <Typography fontSize={12} style={{ color: "red" }}>
+                          Required
+                        </Typography>
+                      )}
+                    </Paper>
                     <Paper variant="outlined" className="p-2">
                       <FormControl size="small">
                         <label
@@ -530,43 +672,24 @@ export function CPForm({ cp, config }: Props) {
                 <AccordionDetails>
                   <div className="flex flex-col gap-2">
                     <Paper variant="outlined" className="p-2">
-                      <FormControl size="small">
-                        <label
-                          id="authMethod"
-                          className="text-sm flex items-center gap-1"
-                        >
-                          Select Authentication Method
-                        </label>
-                        <RadioGroup
-                          value={"otp"} // must be "true"/"false" for MUI
-                        >
-                          <FormControlLabel
-                            value="otp"
-                            control={<Radio size="small" />}
-                            label="Mobile OTP"
-                          />
-                        </RadioGroup>
-                      </FormControl>
-                    </Paper>
-                    <Paper variant="outlined" className="p-2">
                       <FormControl>
                         <label
-                          id="accessCodeToggle"
+                          id="OTPToggle"
                           className="text-sm flex items-center gap-1"
                         >
-                          {isAccessCodeEnabled ? (
+                          {isOTPEnabled ? (
                             <Icon icon="openmoji:check-mark" />
                           ) : (
                             <>
                               <Icon icon="openmoji:cross-mark" />
                             </>
                           )}
-                          Access Code Authentication
+                          OTP Based Authentication
                         </label>
 
                         <Controller
                           control={control}
-                          name="accessCode.isEnabled"
+                          name="authMethod.isOTP"
                           render={({ field }) => (
                             <RadioGroup
                               row
@@ -588,7 +711,168 @@ export function CPForm({ cp, config }: Props) {
                             </RadioGroup>
                           )}
                         />
-                        {errors.accessCode?.isEnabled && (
+                        {errors.authMethod?.isOTP && (
+                          <Typography fontSize={12} style={{ color: "red" }}>
+                            Required
+                          </Typography>
+                        )}
+                      </FormControl>
+                      {isOTPEnabled && (
+                        <Paper variant="outlined" className="p-2">
+                          <label className="text-sm"> OTP Authetication </label>
+
+                          <div className="flex flex-col m-2 mt-3 gap-4">
+                            <TextField
+                              label="OTP Length"
+                              fullWidth
+                              variant="outlined"
+                              type="number"
+                              size="small"
+                              {...register("otp.otpLength", {
+                                valueAsNumber: true,
+                              })}
+                              error={!!errors.otp?.otpLength}
+                              helperText={errors.otp?.otpLength?.message}
+                              inputProps={{
+                                min: 3,
+                                max: 10,
+                              }}
+                            />
+
+                            <Paper
+                              variant="outlined"
+                              className="p-2 flex flex-col gap-2"
+                            >
+                              <FormControl>
+                                <label
+                                  id="accessCodeToggle"
+                                  className="text-sm flex items-center gap-1"
+                                >
+                                  {isOTPRateLimitationOTPEnabled ? (
+                                    <Icon icon="openmoji:check-mark" />
+                                  ) : (
+                                    <>
+                                      <Icon icon="openmoji:cross-mark" />
+                                    </>
+                                  )}
+                                  OTP Rate Limitation
+                                </label>
+
+                                <Controller
+                                  control={control}
+                                  name="otp.rateLimitationOTP.enabled"
+                                  render={({ field }) => (
+                                    <RadioGroup
+                                      row
+                                      value={field.value.toString()} // must be "true"/"false" for MUI
+                                      onChange={(e) =>
+                                        field.onChange(
+                                          e.target.value === "true"
+                                        )
+                                      }
+                                    >
+                                      <FormControlLabel
+                                        value="false"
+                                        control={<Radio size="small" />}
+                                        label="Disabled"
+                                      />
+                                      <FormControlLabel
+                                        value="true"
+                                        control={<Radio size="small" />}
+                                        label="Enabled"
+                                      />
+                                    </RadioGroup>
+                                  )}
+                                />
+                                {errors.otp?.rateLimitationOTP?.enabled && (
+                                  <Typography
+                                    fontSize={12}
+                                    style={{ color: "red" }}
+                                  >
+                                    Required
+                                  </Typography>
+                                )}
+                              </FormControl>
+
+                              {isOTPRateLimitationOTPEnabled && (
+                                <TextField
+                                  label="Cooldown Seconds"
+                                  fullWidth
+                                  variant="outlined"
+                                  type="number"
+                                  size="small"
+                                  {...register(
+                                    "otp.rateLimitationOTP.cooldownSeconds",
+                                    {
+                                      valueAsNumber: true,
+                                    }
+                                  )}
+                                  error={
+                                    !!errors.otp?.rateLimitationOTP
+                                      .cooldownSeconds
+                                  }
+                                  helperText={
+                                    errors.otp?.rateLimitationOTP
+                                      ?.cooldownSeconds?.message
+                                  }
+                                  InputProps={{
+                                    endAdornment: (
+                                      <InputAdornment position="end">
+                                        Seconds
+                                      </InputAdornment>
+                                    ),
+                                    inputProps: {
+                                      min: 10,
+                                    },
+                                  }}
+                                />
+                              )}
+                            </Paper>
+                          </div>
+                        </Paper>
+                      )}
+                    </Paper>
+                    <Paper variant="outlined" className="p-2">
+                      <FormControl>
+                        <label
+                          id="credentialsToggle"
+                          className="text-sm flex items-center gap-1"
+                        >
+                          {isCredentialsEnabled ? (
+                            <Icon icon="openmoji:check-mark" />
+                          ) : (
+                            <>
+                              <Icon icon="openmoji:cross-mark" />
+                            </>
+                          )}
+                          Username/Password Based Authentication
+                        </label>
+
+                        <Controller
+                          control={control}
+                          name="authMethod.isCredentials"
+                          render={({ field }) => (
+                            <RadioGroup
+                              row
+                              value={field.value.toString()} // must be "true"/"false" for MUI
+                              onChange={(e) =>
+                                field.onChange(e.target.value === "true")
+                              }
+                            >
+                              <FormControlLabel
+                                value="false"
+                                control={<Radio size="small" />}
+                                label="Disabled"
+                              />
+                              <FormControlLabel
+                                value="true"
+                                control={<Radio size="small" />}
+                                label="Enabled"
+                              />
+                            </RadioGroup>
+                          )}
+                        />
+                        {errors.authMethod?.isCredentials && (
                           <Typography fontSize={12} style={{ color: "red" }}>
                             Required
                           </Typography>
@@ -596,113 +880,51 @@ export function CPForm({ cp, config }: Props) {
                       </FormControl>
                     </Paper>
                     <Paper variant="outlined" className="p-2">
-                      <label className="text-sm"> OTP Authetication </label>
-
-                      <div className="flex flex-col m-2 mt-3 gap-4">
-                        <TextField
-                          label="OTP Length"
-                          fullWidth
-                          variant="outlined"
-                          type="number"
-                          size="small"
-                          {...register("otp.otpLength", {
-                            valueAsNumber: true,
-                          })}
-                          error={!!errors.otp?.otpLength}
-                          helperText={errors.otp?.otpLength?.message}
-                          inputProps={{
-                            min: 3,
-                            max: 10,
-                          }}
-                        />
-
-                        <Paper
-                          variant="outlined"
-                          className="p-2 flex flex-col gap-2"
+                      <FormControl>
+                        <label
+                          id="accessCodeToggle"
+                          className="text-sm flex items-center gap-1"
                         >
-                          <FormControl>
-                            <label
-                              id="accessCodeToggle"
-                              className="text-sm flex items-center gap-1"
-                            >
-                              {isOTPRateLimitationOTPEnabled ? (
-                                <Icon icon="openmoji:check-mark" />
-                              ) : (
-                                <>
-                                  <Icon icon="openmoji:cross-mark" />
-                                </>
-                              )}
-                              OTP Rate Limitation
-                            </label>
-
-                            <Controller
-                              control={control}
-                              name="otp.rateLimitationOTP.enabled"
-                              render={({ field }) => (
-                                <RadioGroup
-                                  row
-                                  value={field.value.toString()} // must be "true"/"false" for MUI
-                                  onChange={(e) =>
-                                    field.onChange(e.target.value === "true")
-                                  }
-                                >
-                                  <FormControlLabel
-                                    value="false"
-                                    control={<Radio size="small" />}
-                                    label="Disabled"
-                                  />
-                                  <FormControlLabel
-                                    value="true"
-                                    control={<Radio size="small" />}
-                                    label="Enabled"
-                                  />
-                                </RadioGroup>
-                              )}
-                            />
-                            {errors.otp?.rateLimitationOTP?.enabled && (
-                              <Typography
-                                fontSize={12}
-                                style={{ color: "red" }}
-                              >
-                                Required
-                              </Typography>
-                            )}
-                          </FormControl>
-
-                          {isOTPRateLimitationOTPEnabled && (
-                            <TextField
-                              label="Cooldown Seconds"
-                              fullWidth
-                              variant="outlined"
-                              type="number"
-                              size="small"
-                              {...register(
-                                "otp.rateLimitationOTP.cooldownSeconds",
-                                {
-                                  valueAsNumber: true,
-                                }
-                              )}
-                              error={
-                                !!errors.otp?.rateLimitationOTP.cooldownSeconds
-                              }
-                              helperText={
-                                errors.otp?.rateLimitationOTP?.cooldownSeconds
-                                  ?.message
-                              }
-                              InputProps={{
-                                endAdornment: (
-                                  <InputAdornment position="end">
-                                    Seconds
-                                  </InputAdornment>
-                                ),
-                                inputProps: {
-                                  min: 10,
-                                },
-                              }}
-                            />
+                          {isAccessCodeEnabled ? (
+                            <Icon icon="openmoji:check-mark" />
+                          ) : (
+                            <>
+                              <Icon icon="openmoji:cross-mark" />
+                            </>
                           )}
-                        </Paper>
-                      </div>
+                          Access Code Authentication
+                        </label>
+
+                        <Controller
+                          control={control}
+                          name="authMethod.isAccessCode"
+                          render={({ field }) => (
+                            <RadioGroup
+                              row
+                              value={field.value.toString()} // must be "true"/"false" for MUI
+                              onChange={(e) =>
+                                field.onChange(e.target.value === "true")
+                              }
+                            >
+                              <FormControlLabel
+                                value="false"
+                                control={<Radio size="small" />}
+                                label="Disabled"
+                              />
+                              <FormControlLabel
+                                value="true"
+                                control={<Radio size="small" />}
+                                label="Enabled"
+                              />
+                            </RadioGroup>
+                          )}
+                        />
+                        {errors.authMethod?.isAccessCode && (
+                          <Typography fontSize={12} style={{ color: "red" }}>
+                            Required
+                          </Typography>
+                        )}
+                      </FormControl>
                     </Paper>
                   </div>
                 </AccordionDetails>
@@ -1055,17 +1277,18 @@ export function CPForm({ cp, config }: Props) {
                   </ListItemIcon>
                   <ListItemText primary="Generating Thumbnail" />
                   <ListItemIcon>
-                    {saveAndSyncState.generateThumbnailStatus === Status.completed && (
+                    {saveAndSyncState.generateThumbnailStatus ===
+                      Status.completed && (
                       <Icon
                         icon="lets-icons:check-fill"
                         width={30}
                         color="green"
                       />
                     )}
-                    {saveAndSyncState.generateThumbnailStatus === Status.in_progress && (
-                      <CircularProgress size={24} />
-                    )}
-                    {saveAndSyncState.generateThumbnailStatus === Status.failed && (
+                    {saveAndSyncState.generateThumbnailStatus ===
+                      Status.in_progress && <CircularProgress size={24} />}
+                    {saveAndSyncState.generateThumbnailStatus ===
+                      Status.failed && (
                       <Icon
                         icon="tdesign:error-triangle-filled"
                         width="20"
@@ -1109,13 +1332,15 @@ export function CPForm({ cp, config }: Props) {
               variant="determinate"
               value={
                 (saveAndSyncState.savingStatus === Status.success ? 33 : 0) +
-                (saveAndSyncState.generateThumbnailStatus === Status.success ? 33 : 0) +
+                (saveAndSyncState.generateThumbnailStatus === Status.success
+                  ? 33
+                  : 0) +
                 (saveAndSyncState.syncStatus === Status.success ? 34 : 0)
               }
               className="mt-4"
             />
-            
-            <div className="flex flex-row justify-between items-center gap-4 mt-4" >
+
+            <div className="flex flex-row justify-between items-center gap-4 mt-4">
               <Button
                 variant="text"
                 color="warning"
@@ -1130,7 +1355,9 @@ export function CPForm({ cp, config }: Props) {
               <Button
                 variant="text"
                 color="primary"
-                onClick={() => setSaveAndSyncState((prev) => ({ ...prev, dialog: false }))}
+                onClick={() =>
+                  setSaveAndSyncState((prev) => ({ ...prev, dialog: false }))
+                }
                 size="small"
               >
                 Close
@@ -1154,6 +1381,52 @@ function PreviewPageChip({ page, selectedPage, setSelectedPage }) {
         isSelected ? "shadow-xl scale-105" : ""
       }`}
     />
+  );
+}
+
+export function VlanTable({ vlans }) {
+  return (
+    <TableContainer component={Paper}>
+      <Table size="small" aria-label="a dense table">
+        <TableHead>
+          <TableRow>
+            <TableCell>Vlan</TableCell>
+            <TableCell align="right">Vlan Name</TableCell>
+            <TableCell align="right">City</TableCell>
+          </TableRow>
+        </TableHead>
+
+        <TableBody>
+          {vlans &&
+            vlans.length > 0 &&
+            vlans.map((row) => (
+              <TableRow
+                key={row.vlan}
+                sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+              >
+                <TableCell component="th" scope="row">
+                  {row.vlan}
+                </TableCell>
+                <TableCell align="right">{row?.vlanName || ""}</TableCell>
+                <TableCell align="right">{row?.city || ""}</TableCell>
+              </TableRow>
+            ))}
+          {!vlans ||
+            (vlans.length <= 0 && (
+              <TableRow
+                sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+              >
+                <TableCell component="th" scope="row">
+                  <p className="font-bold">Not Assigned to any Vlan</p>
+                  <p className="font-thin text-sm flex flex-row items-center">
+                    Visit Network <Icon icon="mdi:arrow-right" /> Vlan to assign
+                  </p>
+                </TableCell>
+              </TableRow>
+            ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
   );
 }
 

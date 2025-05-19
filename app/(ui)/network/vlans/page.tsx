@@ -32,6 +32,7 @@ export default function Page() {
   const setIsForm = (f) => {
     setPageState(old => ({ 
       ...old, 
+      editRow: null,
       isForm: f
     }));
   };
@@ -206,7 +207,7 @@ export default function Page() {
     },
     { 
       field: 'ownerName', 
-      headerName: 'Owner Name', 
+      headerName: 'Site Name', 
       width: 150,
       renderCell: (params: GridRenderCellParams) => {
         return <Readmore id="desc" text={params.row.ownerName || ""} amountOfWords={2} />

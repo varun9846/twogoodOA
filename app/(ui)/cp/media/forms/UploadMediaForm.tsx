@@ -113,7 +113,13 @@ export default function UploadMediaForm({ onSubmit, onCancel }) {
   return (
     <div className="flex align-middle justify-center">
       <form
-        onSubmit={handleSubmit(handleUpload)}
+        onSubmit={(e) => {
+          console.log("Called", e);
+          handleSubmit(handleUpload)(e);
+          e.stopPropagation(); // Stop event from bubbling
+          e.preventDefault();  // Stop default form behavior
+          
+        }}
         className="flex-1 max-w-screen-lg p-4"
       >
         <Paper elevation={3} className="p-2 flex flex-col gap-4">
