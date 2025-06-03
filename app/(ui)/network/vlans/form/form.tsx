@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Control, Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { VlanCreateType, VlanCreateSchema } from "@/app/core/models/schemas";
@@ -8,9 +8,17 @@ import { LoadingButton } from "@mui/lab";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import { CaptivePortal } from "@prisma/client";
 import { CaptivePortalListing, CPCard } from "@/app/(ui)/cp/page";
+import { sitesQueryAll } from "@/app/(ui)/_api/sites";
+import { formatToOptions } from "@/app/core/utils/utils";
+import Select from "@/app/core/components/Select";
 
 const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
   const [isSubmitting, setIsSubmmitting] = useState(false);
+  const [selectSiteState, setSelectSiteState] = useState({
+    options: [],
+    isLoading: true,
+    selected: null,
+  });
 
   const {
     register,
@@ -28,7 +36,8 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
       GPSCoordinates: (editRow && editRow.id && editRow.GPSCoordinates) || "",
       city: (editRow && editRow.id && editRow.city) || "",
       locationType: (editRow && editRow.id && editRow.locationType) || "",
-      cp: (editRow && editRow.id && editRow.cp) || "",
+      cp: (editRow && editRow.id && editRow.cp) || null,
+      site: (editRow && editRow.id && editRow.site) || null
     },
   });
 
@@ -47,6 +56,36 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
     submitData(data);
   };
 
+  useEffect(() => {
+    loadSites();
+  }, []);
+
+  //Sites
+  const loadSites = async () => {
+    const req = {
+      noPagination: true,
+    };
+    let res = await sitesQueryAll(req);
+    if (res) {
+      const options = formatToOptions(res.list, {
+        valueColumn: "id",
+        nameColumn: "name",
+        isIdWithNameLabel: false,
+      });
+      setSelectSiteState((old) => ({
+        ...old,
+        options,
+        isLoading: false,
+      }));
+    } else {
+      setSelectSiteState((old) => ({
+        ...old,
+        options: [],
+        isLoading: false,
+      }));
+    }
+  };
+
   return (
     <form
       className="flex flex-1 flex-col justify-center"
@@ -55,7 +94,7 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
       <Paper className="p-2 py-4">
         {editRow && editRow.id && (
           <Typography variant="body1">
-            Editing Vlan 
+            Editing Vlan
             {/* {editRow?.vlan} */}
           </Typography>
         )}
@@ -85,7 +124,48 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
                   error={!!errors.vlanName}
                   helperText={errors.vlanName?.message}
                 />
+              </div>
 
+              <div className="mt-3 mb-3">
+                <Controller
+                  control={control}
+                  name="site"
+                  render={({ field }) => (
+                    <Paper className="p-2">
+                      <label
+                        id="accessCodeToggle"
+                        className="text-sm flex items-center gap-1"
+                      >
+                        {field.value ? (
+                          <Icon icon="openmoji:check-mark" />
+                        ) : (
+                          <>
+                            <Icon icon="openmoji:cross-mark" />
+                          </>
+                        )}
+                        Select Site (VSG)
+                      </label>
+                      <Select
+                        value={field.value}
+                        onChange={(selectedOption) => {
+                          console.log("On Site change", selectedOption);
+                          field.onChange(selectedOption);
+                        }}
+                        options={selectSiteState.options}
+                        isLoading={selectSiteState.isLoading}
+                        closeMenuOnSelect={true}
+                      />
+                      {errors.site?.message && (
+                        <Typography fontSize={12} style={{ color: "red" }}>
+                          Required
+                        </Typography>
+                      )}
+                    </Paper>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
                 <TextField
                   label="Site Name"
                   fullWidth
@@ -130,7 +210,7 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
                   error={!!errors.description}
                   helperText={errors.description?.message}
                   multiline
-                  rows={4}
+                  rows={2}
                 />
               </div>
               <Paper

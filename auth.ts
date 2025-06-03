@@ -7,7 +7,8 @@ import authConfig from "@/auth.config";
 
 export type ExtendedUser = DefaultSession["user"] & {
     role: Role,
-    organization: String
+    organization: String,
+    vlans: Array<any>,
 };
 
 declare module "next-auth" {
@@ -29,6 +30,7 @@ export const {
                 session.user.id = user.id;
                 session.user.role = user.role as Role;
                 session.user.organization = user.organization;
+                session.user.vlans = user?.vlans || null;
             }
 
             return session;

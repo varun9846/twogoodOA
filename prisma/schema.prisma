@@ -63,6 +63,10 @@ model Vlan {
   userId         String?
   cp             CaptivePortal? @relation("cpVlan", fields: [cpid], references: [id])
   cpid           String?
+  
+  site           Sites? @relation("sitesVlan", fields: [siteId], references: [id])
+  siteId         String?
+
 }
 
 model Plan {
@@ -206,6 +210,24 @@ model CPMediaImage {
   createdAt  DateTime @default(now())
 
   @@unique([cpMediaId, imageId])
+}
+
+model Sites {
+  id          String     @id @default(cuid())
+  name        String
+  url         String
+  password    String
+  customer    String?     @default("")
+  description  String?    @default("")
+  GPSCoordinates String?    @default("")
+  
+  vlans       Vlan[]     @relation("sitesVlan")
+
+  isCore      Boolean    @default(false)
+  isDefault   Boolean    @default(false)
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 }
 
 // ############# Prisma cli comamnds ##########################

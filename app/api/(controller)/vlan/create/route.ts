@@ -29,11 +29,17 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
       GPSCoordinates,
       city,
       cp,
+      site
     } = requestBody;
 
     const isExists = await db.vlan.findUnique({ where: { vlan } });
     if (isExists) {
       throw new StopError("Vlan " + vlan + " Already Exists.");
+    }
+
+    const isSiteExists = await db.sites.findUnique({ where: { id: site.id } });
+    if (!isSiteExists) {
+      throw new StopError(site.label + " Site does not exists. ");
     }
 
     let connectCP = {};
@@ -54,7 +60,10 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
         description,
         GPSCoordinates,
         city,
-        ...connectCP,
+        site: {
+          connect: { id: site.id },
+        },
+        ...connectCP
       },
     });
 

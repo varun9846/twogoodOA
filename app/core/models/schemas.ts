@@ -1,6 +1,4 @@
 import { AuthenticationTypes, Role, Images, User  } from "@prisma/client";
-import { template } from "lodash";
-import { describe } from "node:test";
 import { z } from "zod";
 
 export type MediaType = Images & {
@@ -79,7 +77,12 @@ export const VlanCreateSchema = z.object({
     GPSCoordinates: z.string().min(1).max(30),
     city: z.string().min(1).max(30),
     locationType: z.string().min(1).max(30),
-    cp: z.any().optional()
+    cp: z.any().optional(),
+    site: z.object({
+      value: z.string().optional(),
+      label: z.string().optional(),
+      id: z.string().min(1)
+    })
 });
 
 export type VlanCreateType = z.infer<typeof VlanCreateSchema>;
@@ -338,3 +341,18 @@ export const GenerateThumbnailBodySchema = z.object({
 });
 
 export type GenerateThumbnailBodyType = z.infer<typeof GenerateThumbnailBodySchema>;
+
+export const SiteSchema = z.object({
+  id: z.string().optional(), // optional for create, required for update
+  name: z.string().min(1).max(100),
+  url: z.string().url().min(1),
+  password: z.string().min(1),
+  customer: z.string().optional().default(""),
+  description: z.string().optional().default(""),
+  isCore: z.boolean().optional().default(false),
+  isDefault: z.boolean().optional().default(false),
+  isActive: z.boolean().optional().default(true),
+  GPSCoordinates: z.string().optional().default(""),
+});
+
+export type SiteSchemaType = z.infer<typeof SiteSchema>;

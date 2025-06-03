@@ -3,45 +3,56 @@ import { HttpStatusCode } from "axios";
 import { NextRequest } from "next/server";
 
 export default class ResponseDTO {
-    
-    statusCode: HttpStatusCode;
-    message: String = "";
-    error: Boolean = false;
-    data: any | {
-        total: Number,
-        page: Number,
-        pageSize: Number,
-        list: any
-    };
+  statusCode: HttpStatusCode;
+  message: String = "";
+  error: Boolean = false;
+  data:
+    | any
+    | {
+        total: Number;
+        page: Number;
+        pageSize: Number;
+        list: any;
+      };
 
-    handleError(error: any, request: NextRequest) {
-        this.error = true;
+  handleError(error: any, request: NextRequest) {
+    this.error = true;
 
-        if (error && error.name && (error.name == "ZodError" || error.name == "StopError" )) {
-            this.statusCode = HttpStatusCode.BadRequest;
-        } else {
-            this.statusCode = HttpStatusCode.InternalServerError;
-        }
-        if (!error) this.message = "System Error";
-        else if (error.issues && error.issues[0] && error.issues[0].message) { 
-            this.message = error.issues[0].message; 
-        } 
-        else if (error.message) { 
-            this.message = error.message;
-        }
-        else this.message = error;
+    // Default to 500
+    this.statusCode = HttpStatusCode.InternalServerError;
 
-        console.log(this);
-
-        this.data = null;
-        // logger.error(this.message);
+    // Handle specific known errors
+    if (!error) {
+      this.message = "System Error";
+    } else if (error.name === "AuthError") {
+      this.statusCode = error.status || HttpStatusCode.Unauthorized;
+      this.message = error.message || "Unauthorized access.";
+    } else if (error.name === "ZodError") {
+      this.statusCode = HttpStatusCode.BadRequest;
+      this.message = error.issues?.[0]?.message || "Validation error.";
+    } else if (error.name === "StopError") {
+      this.statusCode = HttpStatusCode.BadRequest;
+      this.message = error.message || "Invalid request.";
+    } else if (error.message) {
+      this.message = error.message;
+    } else {
+      this.message = String(error);
     }
 
-    setData(data: any) {
-        this.statusCode = HttpStatusCode.Ok;
-        this.error = false;
-        this.message = "Success";
-        this.data = data;
-    }
+    this.data = null;
 
+    // Optional: Log with context
+    console.error("Handled Error:", {
+      path: request?.url,
+      status: this.statusCode,
+      message: this.message
+    });
+  }
+
+  setData(data: any) {
+    this.statusCode = HttpStatusCode.Ok;
+    this.error = false;
+    this.message = "Success";
+    this.data = data;
+  }
 }

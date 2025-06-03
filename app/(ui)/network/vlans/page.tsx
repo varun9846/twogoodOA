@@ -183,6 +183,23 @@ export default function Page() {
       }
     },
     { 
+      field: 'site', 
+      headerName: 'Site', 
+      width: 150,
+      renderCell: (params: GridRenderCellParams) => {
+        const site = params.row?.site
+        if (site && site?.id) {
+          return (
+            <div>
+              <p className="font-bold" >{site?.name}</p>
+              <p className="text-sm font-thin" >{site?.customer}</p>
+            </div>
+          )
+        }
+        return <p>---</p>
+      }
+    },
+    { 
       field: 'description', 
       headerName: 'Location Desc', 
       width: 200,
