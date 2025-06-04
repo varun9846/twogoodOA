@@ -102,7 +102,7 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
           <Typography variant="body1">Create Vlan Form</Typography>
         )}
       </Paper>
-      <div className="flex flex-row justify-center">
+      <div className="flex flex-row justify-center mt-5">
         <div className="max-w-screen-xl flex-1">
           <div className="flex flex-row p-2 mt-5 ">
             <div className="flex flex-1 flex-col">

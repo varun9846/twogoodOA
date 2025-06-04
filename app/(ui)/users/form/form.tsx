@@ -249,12 +249,12 @@ export default ({ onCancel, onSubmit }) => {
 
   return (
         <form className="flex flex-1 flex-col justify-center" onSubmit={handleSubmit(proccess)}>
-            <Paper className="p-2" >
+            <Paper className="p-2 mb-5" >
                 <Typography>
                     Users Form
                 </Typography>
             </Paper>
-            <div className="flex flex-1 flex-col p-2 md:w-[700px] sm:w-max" >
+            <div className="flex flex-1 flex-col p-2 md:w-[700px] sm:w-max " >
                 <div className="grid grid-cols-2 gap-3" >
                     <TextField
                         label="Name"

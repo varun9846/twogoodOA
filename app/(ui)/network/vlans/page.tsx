@@ -46,7 +46,10 @@ export default function Page() {
       ...old, 
       isLoading: true 
     }))
-    let data = await vlansQueryAll(req);
+    let data = await vlansQueryAll({
+      ...req,
+      noUserVlan: false
+    });
     if (data && data.list && data.total) {
       setPageState(old => ({ 
         ...old, 
