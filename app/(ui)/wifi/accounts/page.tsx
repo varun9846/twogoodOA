@@ -385,19 +385,6 @@ export default function Page() {
               <FilterForm onSubmit={submitFilter} />
             </AccordionDetails>
           </Accordion>
-          {/* <div className="flex flex-row items-center justify-end pb-3">
-            <div className="flex-1" >
-                <h3 className="text-sm text-black dark:text-white "  >
-                  Plan Selector
-                </h3>
-                <Select
-                    value={selectPlanState.selected}
-                    onChange={handlePlanSelectChange}
-                    options={selectPlanState.options}
-                    isLoading={selectPlanState.isLoading}
-                />
-            </div>
-          </div> */}
         </div>
         <div className="px-2">
           <DataTable

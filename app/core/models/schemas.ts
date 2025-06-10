@@ -88,7 +88,13 @@ export type SearchSchemaType = z.infer<typeof SearchSchema>;
 
 export const ActiveSessionSearchSchema = z.object({
   userId: z.string().optional(),
-  vlan: z.string().optional(), // Assuming VLAN is a string that can be empty
+  logged_in_start: z.string().optional(),
+  logged_in_end: z.string().optional(),
+    vlan: z.object({
+    value: z.string().optional(),
+    label: z.string().optional(),
+    id: z.string().min(1)
+  }).optional(),
   client_mac: z
     .string()
     .optional()
