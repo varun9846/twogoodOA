@@ -2,11 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import ResponseDTO from "@/app/api/_dto/api/response";
 import { SearchSchema, UserCreateSchema, UserCreateType } from "@/app/core/models/schemas";
 // import logger from "@/app/core/logging/winston";
-import bcrypt from "bcrypt";
 import {connectMysql, db} from "@/app/db/prisma/mysql";
-import logIncomingRequests from "@/app/api/_dto/api/logIncomingRequests";
 import { excludeFieldsFromArray } from "@/app/core/utils/utils";
-import { auth } from "@/auth";
 
 export async function POST( request: NextRequest, nextResponse: NextResponse) {
     const response = new ResponseDTO();
@@ -15,7 +12,7 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
         await connectMysql();
 
         const requestBody = SearchSchema.parse(await request.json());
-        const { page, pageSize, keyword, noUserPlan, noPagination, onlyUserPlans } = requestBody;
+        const { page, pageSize, keyword, noVlanPlan, noPagination, onlyVlanPlans, vlanId, siteId } = requestBody;
 
         let pagination = {};
         if (!noPagination) {
@@ -27,17 +24,21 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
             };
         }
 
-        let userIdWhere: any = {};
-        if (onlyUserPlans) {
-            const session = await auth();
-            if (session.user.role == "user") {
-                userIdWhere = {
-                    userId: { equals: session.user.id }
-                }    
+        let vlanIdWhere: any = {};
+        if (onlyVlanPlans) {
+            vlanIdWhere = {
+                vlanId: { equals: vlanId }
             }
-        } else if (noUserPlan) {
-            userIdWhere = {
-                userId: { equals: null }
+        } else if (noVlanPlan) {
+            vlanIdWhere = {
+                vlanId: { equals: null }
+            }
+        }
+        
+        let siteIdWhere: any = {};
+        if (siteId) {
+            siteIdWhere = {
+                siteId: { equals: siteId }
             }
         }
         
@@ -47,12 +48,10 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
                     { planId: { contains: keyword  } },
                     { planName: { contains: keyword } }
                 ],
-                ...userIdWhere
+                ...vlanIdWhere,
+                ...siteIdWhere
             },
-            ...pagination,
-            include: {
-                User: true
-            }
+            ...pagination
         });
 
         const sanitizedList = excludeFieldsFromArray(list, ["password"]);
@@ -63,7 +62,8 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
                     { planId: { contains: keyword  } },
                     { planName: { contains: keyword } }
                 ],
-                ...userIdWhere
+                ...vlanIdWhere,
+                ...siteIdWhere
             }
         });
         
@@ -71,7 +71,10 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
             list: sanitizedList,
             total,
             ...pagination,
-            noPagination
+            noPagination,
+            noVlanPlan,
+            onlyVlanPlans,
+            siteId
         });
 
     } catch (error) {

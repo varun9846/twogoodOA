@@ -23,7 +23,9 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
             },
             include: {
                 User: true,
-                cp: true
+                cp: true,
+                site: true,
+                plans: true
             }
         });
 

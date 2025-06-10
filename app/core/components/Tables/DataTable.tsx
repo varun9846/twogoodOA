@@ -33,7 +33,7 @@ interface propsTypes extends Omit<DataGridProps, "columns"> {
 
 export default (
   props: propsTypes = {
-    isPagination: false,
+    isPagination: true,
     isLoading: false,
     page: 0,
     pageSize: 10,
@@ -90,6 +90,7 @@ export default (
         }}
         density={"compact"}
         loading={isLoading || false}
+        hideFooterPagination={!isPagination}
         {...paginationProps}
         {...otherProps}
       />

@@ -21,6 +21,8 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
       GPSCoordinates,
       city,
       cp,
+      plans,
+      site,
     } = requestBody;
 
     const existingVlan = await db.vlan.findUnique({ where: { id } });
@@ -37,6 +39,50 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
     });
     if (duplicateVlan) {
       throw new StopError(`VLAN ${vlan} is already in use by another record.`);
+    }
+
+    const isSiteExists = await db.sites.findUnique({ where: { id: site.id } });
+    if (!isSiteExists) {
+      throw new StopError(site.label + " Site does not exists. ");
+    }
+
+    // if (plans && plans.length > 0) {
+    //   // Check if any of the Plans are already associated with a vlan
+    //   const existingPlanAssociations = await db.plan.findMany({
+    //     where: {
+    //       id: {
+    //         in: plans,
+    //       },
+    //       AND: [
+    //         {
+    //           vlanId: {
+    //             not: null,
+    //           },
+    //         },
+    //         {
+    //           vlanId: {
+    //             not: id,
+    //           },
+    //         },
+    //       ],
+    //     },
+    //   });
+
+    //   if (existingPlanAssociations.length > 0) {
+    //     throw new StopError(
+    //       "One or more Plans are already associated with another vlan"
+    //     );
+    //   }
+    // }
+
+    let plansConnect = {};
+
+    if (plans && plans.length > 0) {
+      plansConnect = {
+        plans: {
+          set: plans?.map((id) => ({ id })) || [], // `set` replaces existing links
+        },
+      };
     }
 
     let connectCP = {};
@@ -58,7 +104,11 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
         description,
         GPSCoordinates,
         city,
-        ...connectCP
+        site: {
+          connect: { id: site.id },
+        },
+        ...connectCP,
+        ...plansConnect,
       },
     });
 

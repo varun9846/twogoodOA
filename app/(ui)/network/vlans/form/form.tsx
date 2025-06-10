@@ -11,14 +11,28 @@ import { CaptivePortalListing, CPCard } from "@/app/(ui)/cp/page";
 import { sitesQueryAll } from "@/app/(ui)/_api/sites";
 import { formatToOptions } from "@/app/core/utils/utils";
 import Select from "@/app/core/components/Select";
+import { confirmAlert } from "react-confirm-alert";
+import {
+  GridActionsCellItem,
+  GridColDef,
+  GridDeleteIcon,
+} from "@mui/x-data-grid";
+import { planQueryAllDB } from "@/app/(ui)/_api/plan";
+import DataTable from "@/app/core/components/Tables/DataTable";
 
-const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
+const Page = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
   const [isSubmitting, setIsSubmmitting] = useState(false);
   const [selectSiteState, setSelectSiteState] = useState({
     options: [],
     isLoading: true,
-    selected: null,
   });
+  const [selectPlanState, setSelectPlanState] = useState({
+    options: [],
+    isLoading: true,
+  });
+  const [selectedPlanList, setSelectedPlanList] = useState(
+    (editRow && editRow.id && editRow.plans) || []
+  );
 
   const {
     register,
@@ -37,7 +51,7 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
       city: (editRow && editRow.id && editRow.city) || "",
       locationType: (editRow && editRow.id && editRow.locationType) || "",
       cp: (editRow && editRow.id && editRow.cp) || null,
-      site: (editRow && editRow.id && editRow.site) || null
+      site: (editRow && editRow.id && editRow.site) || null,
     },
   });
 
@@ -53,11 +67,30 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
   };
 
   const proccess = async (data: VlanCreateType) => {
-    submitData(data);
+    let isPlanCheckFailed = !selectedPlanList || selectedPlanList.length == 0;
+
+    if (isPlanCheckFailed) {
+      confirmAlert({
+        message: "Please select at least one Plan",
+        buttons: [
+          {
+            label: "OK",
+          },
+        ],
+      });
+      return;
+    }
+
+    const plans = selectedPlanList.map((v) => v.id);
+
+    submitData({ ...data, plans });
   };
 
   useEffect(() => {
     loadSites();
+    if (editRow && editRow.site) {
+      loadPlan(editRow.site);
+    }
   }, []);
 
   //Sites
@@ -86,9 +119,88 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
     }
   };
 
+  //Plan
+  const loadPlan = async (site) => {
+    if (!site) {
+      return;
+    }
+    const req = {
+      noPagination: true,
+      noVlanPlan: false,
+      siteId: site.id,
+    };
+    let res = await planQueryAllDB(req);
+    if (res) {
+      const options = formatToOptions(res.list, {
+        valueColumn: "planId",
+        nameColumn: "planName",
+        isIdWithNameLabel: true,
+      });
+      setSelectPlanState({
+        options: options,
+        isLoading: false,
+      });
+    } else {
+      setSelectPlanState({
+        options: [],
+        isLoading: false,
+      });
+    }
+  };
+  const handlePlanSelectChange = (selectedOption) => {
+    if (selectedPlanList && selectedOption) {
+      let exist = selectedPlanList.filter(
+        (r) => r.value == selectedOption.value
+      );
+      if (!(exist && exist[0])) {
+        const newList = [selectedOption, ...selectedPlanList];
+        setSelectedPlanList(newList);
+      }
+    }
+  };
+  const handlePlanRemoveClick = (id) => {
+    if (selectedPlanList && selectedPlanList.length > 0) {
+      let removedList = selectedPlanList.filter((r) => r.id != id);
+      if (removedList) {
+        setSelectedPlanList(removedList);
+      } else {
+        setSelectedPlanList([]);
+      }
+    }
+  };
+  const planColumns: GridColDef[] = [
+    {
+      field: "planId",
+      headerName: "Plan Id",
+      flex: 0.2,
+    },
+    {
+      field: "planName",
+      headerName: "Plan Name",
+      flex: 0.65,
+    },
+    {
+      field: "actions",
+      type: "actions",
+      headerName: "",
+      flex: 0.15,
+      cellClassName: "actions",
+      getActions: ({ id }) => {
+        return [
+          <GridActionsCellItem
+            icon={<GridDeleteIcon />}
+            label="Delete"
+            onClick={(e) => handlePlanRemoveClick(id)}
+            color="inherit"
+          />,
+        ];
+      },
+    },
+  ];
+
   return (
     <form
-      className="flex flex-1 flex-col justify-center"
+      className="flex flex-1 flex-col w-screen max-w-screen-md"
       onSubmit={handleSubmit(proccess)}
     >
       <Paper className="p-2 py-4">
@@ -102,160 +214,217 @@ const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
           <Typography variant="body1">Create Vlan Form</Typography>
         )}
       </Paper>
-      <div className="flex flex-row justify-center mt-5">
-        <div className="max-w-screen-xl flex-1">
-          <div className="flex flex-row p-2 mt-5 ">
-            <div className="flex flex-1 flex-col">
-              <div className="grid grid-cols-2 gap-3">
-                <TextField
-                  label="Vlan"
-                  fullWidth
-                  variant="filled"
-                  {...register("vlan")}
-                  error={!!errors.vlan}
-                  helperText={errors.vlan?.message}
-                />
+      <div className="flex flex-col mt-5 flex-1 px-3 sm:px-10 gap-3 justify-center">
+        <div className="flex flex-1 flex-col gap-3">
+          <div className="grid grid-cols-2 gap-3">
+            <TextField
+              label="Vlan"
+              fullWidth
+              variant="filled"
+              {...register("vlan")}
+              error={!!errors.vlan}
+              helperText={errors.vlan?.message}
+            />
 
-                <TextField
-                  label="Vlan Name"
-                  fullWidth
-                  variant="filled"
-                  {...register("vlanName")}
-                  error={!!errors.vlanName}
-                  helperText={errors.vlanName?.message}
-                />
-              </div>
-
-              <div className="mt-3 mb-3">
-                <Controller
-                  control={control}
-                  name="site"
-                  render={({ field }) => (
-                    <Paper className="p-2">
-                      <label
-                        id="accessCodeToggle"
-                        className="text-sm flex items-center gap-1"
-                      >
-                        {field.value ? (
-                          <Icon icon="openmoji:check-mark" />
-                        ) : (
-                          <>
-                            <Icon icon="openmoji:cross-mark" />
-                          </>
-                        )}
-                        Select Site (VSG)
-                      </label>
-                      <Select
-                        value={field.value}
-                        onChange={(selectedOption) => {
-                          console.log("On Site change", selectedOption);
-                          field.onChange(selectedOption);
-                        }}
-                        options={selectSiteState.options}
-                        isLoading={selectSiteState.isLoading}
-                        closeMenuOnSelect={true}
-                      />
-                      {errors.site?.message && (
-                        <Typography fontSize={12} style={{ color: "red" }}>
-                          Required
-                        </Typography>
-                      )}
-                    </Paper>
+            <TextField
+              label="Vlan Name"
+              fullWidth
+              variant="filled"
+              {...register("vlanName")}
+              error={!!errors.vlanName}
+              helperText={errors.vlanName?.message}
+            />
+          </div>
+          <div>
+            <Controller
+              control={control}
+              name="site"
+              render={({ field }) => (
+                <Paper className="p-2">
+                  <label
+                    id="accessCodeToggle"
+                    className="text-sm flex items-center gap-1"
+                  >
+                    {field.value ? (
+                      <Icon icon="openmoji:check-mark" />
+                    ) : (
+                      <>
+                        <Icon icon="openmoji:cross-mark" />
+                      </>
+                    )}
+                    Select Site (VSG)
+                  </label>
+                  <Select
+                    value={field.value}
+                    onChange={(selectedOption) => {
+                      console.log("On Site change", selectedOption);
+                      field.onChange(selectedOption);
+                      if (editRow && editRow.site.id == selectedOption.id) {
+                        setSelectedPlanList(editRow.plans);
+                      } else {
+                        setSelectedPlanList([]);
+                      }
+                      
+                      loadPlan(selectedOption);
+                    }}
+                    options={selectSiteState.options}
+                    isLoading={selectSiteState.isLoading}
+                    closeMenuOnSelect={true}
+                  />
+                  {errors.site?.message && (
+                    <Typography fontSize={12} style={{ color: "red" }}>
+                      Required
+                    </Typography>
                   )}
-                />
-              </div>
+                </Paper>
+              )}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <TextField
+              label="Site Name"
+              fullWidth
+              variant="filled"
+              {...register("ownerName")}
+              error={!!errors.ownerName}
+              helperText={errors.ownerName?.message}
+            />
 
-              <div className="grid grid-cols-2 gap-3">
-                <TextField
-                  label="Site Name"
-                  fullWidth
-                  variant="filled"
-                  {...register("ownerName")}
-                  error={!!errors.ownerName}
-                  helperText={errors.ownerName?.message}
-                />
+            <TextField
+              label="GPS Coordinates"
+              fullWidth
+              variant="filled"
+              {...register("GPSCoordinates")}
+              error={!!errors.GPSCoordinates}
+              helperText={errors.GPSCoordinates?.message}
+            />
 
-                <TextField
-                  label="GPS Coordinates"
-                  fullWidth
-                  variant="filled"
-                  {...register("GPSCoordinates")}
-                  error={!!errors.GPSCoordinates}
-                  helperText={errors.GPSCoordinates?.message}
-                />
-
-                <TextField
-                  label="City"
-                  fullWidth
-                  variant="filled"
-                  {...register("city")}
-                  error={!!errors.city}
-                  helperText={errors.city?.message}
-                />
-                <TextField
-                  label="Location Type"
-                  fullWidth
-                  variant="filled"
-                  {...register("locationType")}
-                  error={!!errors.locationType}
-                  helperText={errors.locationType?.message}
-                />
-              </div>
-              <div className="mt-3">
-                <TextField
-                  label="Description"
-                  fullWidth
-                  variant="filled"
-                  {...register("description")}
-                  error={!!errors.description}
-                  helperText={errors.description?.message}
-                  multiline
-                  rows={2}
-                />
-              </div>
-              <Paper
-                elevation={10}
-                className="flex flex-row justify-between p-2 py-4 mt-5"
-              >
-                <LoadingButton
-                  color="warning"
-                  type="button"
-                  loading={isSubmitting}
-                  variant="text"
-                  onClick={onCancel}
-                  disabled={isSubmitting}
-                  startIcon={
-                    <Icon
-                      icon="line-md:menu-to-close-alt-transition"
-                      width={15}
-                      height={15}
-                    />
-                  }
-                >
-                  Cancel
-                </LoadingButton>
-                <LoadingButton
-                  type="submit"
-                  loading={isSubmitting}
-                  disabled={isSubmitting}
-                  variant="contained"
-                  startIcon={<Icon icon="line-md:upload-loop" />}
-                >
-                  Submit
-                </LoadingButton>
-              </Paper>
+            <TextField
+              label="City"
+              fullWidth
+              variant="filled"
+              {...register("city")}
+              error={!!errors.city}
+              helperText={errors.city?.message}
+            />
+            <TextField
+              label="Location Type"
+              fullWidth
+              variant="filled"
+              {...register("locationType")}
+              error={!!errors.locationType}
+              helperText={errors.locationType?.message}
+            />
+          </div>
+          <div>
+            <TextField
+              label="Description"
+              fullWidth
+              variant="filled"
+              {...register("description")}
+              error={!!errors.description}
+              helperText={errors.description?.message}
+              multiline
+              rows={2}
+            />
+          </div>
+        </div>
+        <div className="flex flex-col flex-1 sm:flex-row gap-3">
+          <Paper className="flex-1 flex flex-col p-3">
+            <div>
+              <Typography fontSize={12} variant="subtitle2">
+                Select Plans
+              </Typography>
             </div>
-            <div className="flex-[0.5] flex flex-row px-10">
-              <CaptivePortalSelector
-                control={control}
-                error={errors.cp?.message}
-                name="cp"
+            <div>
+              <Select
+                value={""}
+                onChange={handlePlanSelectChange}
+                options={selectPlanState.options}
+                isLoading={selectPlanState.isLoading}
+                closeMenuOnSelect={false}
               />
             </div>
+            <div className="mt-2">
+              <DataTable
+                columns={planColumns}
+                rows={selectedPlanList}
+                autoPageSize={false}
+                slots={{
+                  toolbar: null,
+                }}
+                isPagination={false}
+                // disableColumnFilter
+                // disableColumnMenu
+                // disableColumnSorting
+              />
+            </div>
+          </Paper>
+          <div className="flex-1 flex flex-col">
+            <CaptivePortalSelector
+              control={control}
+              error={errors.cp?.message}
+              name="cp"
+            />
           </div>
         </div>
       </div>
+      <Paper
+        elevation={10}
+        className="flex flex-row justify-between p-2 py-4 mt-5"
+      >
+        <LoadingButton
+          color="warning"
+          type="button"
+          loading={isSubmitting}
+          variant="text"
+          onClick={onCancel}
+          disabled={isSubmitting}
+          startIcon={
+            <Icon
+              icon="line-md:menu-to-close-alt-transition"
+              width={15}
+              height={15}
+            />
+          }
+        >
+          Cancel
+        </LoadingButton>
+        <LoadingButton
+          type="submit"
+          loading={isSubmitting}
+          disabled={isSubmitting}
+          variant="contained"
+          startIcon={<Icon icon="line-md:upload-loop" />}
+        >
+          Submit
+        </LoadingButton>
+      </Paper>
     </form>
+  );
+};
+
+const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
+  console.log("EDit row", editRow);
+
+  let processedRow = {};
+
+  if (editRow && editRow.id) {
+    let siteSelectOption = null;
+
+    if (editRow.site && editRow.site.id) {
+      siteSelectOption = {
+        label: editRow.site.name,
+        value: editRow.site.id,
+        ...editRow.site,
+      };
+    }
+
+    processedRow = { ...editRow, site: siteSelectOption };
+  }
+
+  return (
+    <Page onCancel={onCancel} onSubmit={onSubmit} editRow={processedRow} />
   );
 };
 

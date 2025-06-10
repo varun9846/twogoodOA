@@ -39,11 +39,12 @@ export const planQueryAll = async (reqData) => {
     
 }
 
-export const syncPlans = async () => {
+export const syncPlans = async (reqData) => {
 
     let res = await request({
         url: '/api/vsg/plan/sync',
-        method: "post"
+        method: "post",
+        data: reqData
     });
 
     if (res && !res.error) {

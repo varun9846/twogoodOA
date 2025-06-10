@@ -58,7 +58,8 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
             include: {
                 User: true,
                 cp: true,
-                site: true
+                site: true,
+                plans: true
             },
             orderBy: {
                 createdAt: "desc"

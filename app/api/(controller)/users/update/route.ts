@@ -1,57 +1,75 @@
 import { NextRequest, NextResponse } from "next/server";
 import ResponseDTO from "@/app/api/_dto/api/response";
-import { UserCreateSchema, UserCreateType } from "@/app/core/models/schemas";
+import { UserCreateSchema, UserCreateType, UserUpdateSchema } from "@/app/core/models/schemas";
 // import logger from "@/app/core/logging/winston";
 var bcrypt = require('bcryptjs');
 import {connectMysql, db} from "@/app/db/prisma/mysql";
-import logIncomingRequests from "@/app/api/_dto/api/logIncomingRequests";
+// import logIncomingRequests from "@/app/api/_dto/api/logIncomingRequests";
+import { StopError } from "@/app/core/utils/utils";
 
 
-export async function POST( request: NextRequest, nextResponse: NextResponse) {
-    // logIncomingRequests(request);
-    const response = new ResponseDTO();
-    try {
-        await connectMysql();
+export async function POST(request: NextRequest, nextResponse: NextResponse) {
+  const response = new ResponseDTO();
 
-        const requestBody = UserCreateSchema.parse(await request.json());
-        const { 
-            id, email, password, role,
-            organization, vlans
-        } = requestBody;
+  try {
+    await connectMysql();
 
-        if (!id && !email) {
-            throw new Error("Either id or email must be provided for updating a user.");
-        }
+    const requestBody = UserUpdateSchema.parse(await request.json()); // Schema with optional password
+    const {
+      id,
+      name,
+      email,
+      password,
+      role,
+      organization,
+      vlans,
+    } = requestBody;
 
-        let existingUser;
-        if (id) {
-            existingUser = await db.user.findUnique({ where: { id } });
-        } else if (email) {
-            existingUser = await db.user.findUnique({ where: { email } });
-        }
-
-        if (!existingUser) {
-            throw new Error("User not found.");
-        }
-
-        // Update the existing user
-        const hashedPassword = password ? await bcrypt.hash(password, 10) : existingUser.password;
-        const updatedUser = await db.user.update({
-            where: { id: existingUser.id },
-            data: {
-                name: requestBody.name || existingUser.name,
-                email: requestBody.email || existingUser.email,
-                password: hashedPassword,
-                role: requestBody.role || existingUser.role,
-                organization: requestBody.organization || existingUser.organization || ''
-            }
-        });
-
-        response.setData(updatedUser);
-    } catch (error) {
-        response.handleError(error, request);
-    } finally {
-        await db.$disconnect();
+    const existingUser = await db.user.findUnique({ where: { id } });
+    if (!existingUser) {
+      throw new StopError("User not found.");
     }
-    return NextResponse.json(response, { status: response.statusCode });    
+
+    const emailConflict = await db.user.findFirst({
+      where: {
+        email,
+        NOT: { id },
+      },
+    });
+    if (emailConflict) {
+      throw new StopError("Email is already used by another user.");
+    }
+
+    let updatedData: any = {
+      name,
+      email,
+      role,
+      organization: organization || '',
+    };
+
+    if (password && password.trim() !== '') {
+      const salt = bcrypt.genSaltSync(10);
+      const hashedPassword = await bcrypt.hash(password, salt);
+      updatedData.password = hashedPassword;
+    }
+
+    if (vlans && vlans.length > 0) {
+      updatedData.vlans = {
+        set: vlans.map((id: string) => ({ id })),
+      };
+    }
+
+    const updatedUser = await db.user.update({
+      where: { id },
+      data: updatedData,
+    });
+
+    response.setData(updatedUser);
+  } catch (error) {
+    response.handleError(error, request);
+  } finally {
+    await db.$disconnect();
+  }
+
+  return NextResponse.json(response, { status: response.statusCode });
 }

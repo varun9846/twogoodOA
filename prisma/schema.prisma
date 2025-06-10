@@ -26,7 +26,6 @@ model User {
   isActive Boolean @default(true)
 
   vlans Vlan[] @relation("userVlans")
-  plans Plan[] @relation("userPlans")
 
   images Images[] @relation("userImages")
   exports ExportJobs[] @relation("userExports")
@@ -59,25 +58,36 @@ model Vlan {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   description    String   @default("")
+
   User           User?    @relation("userVlans", fields: [userId], references: [id])
   userId         String?
+
   cp             CaptivePortal? @relation("cpVlan", fields: [cpid], references: [id])
   cpid           String?
   
   site           Sites? @relation("sitesVlan", fields: [siteId], references: [id])
   siteId         String?
 
-}
+  plans Plan[] @relation("vlanPlans")
+
+} 
 
 model Plan {
   id          String   @id @default(cuid())
-  planId      String   @unique
+  planId      String
   planName    String   @default("")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   description String   @default("")
-  User        User?    @relation("userPlans", fields: [userId], references: [id])
-  userId      String?
+
+  vlan        Vlan?    @relation("vlanPlans", fields: [vlanId], references: [id])
+  vlanId      String?
+
+  site           Sites? @relation("sitesPlan", fields: [siteId], references: [id])
+  siteId         String?
+  
+  @@unique([planId, siteId])
+
 }
 
 model Session {
@@ -222,6 +232,7 @@ model Sites {
   GPSCoordinates String?    @default("")
   
   vlans       Vlan[]     @relation("sitesVlan")
+  plans       Plan[]     @relation("sitesPlan")
 
   isCore      Boolean    @default(false)
   isDefault   Boolean    @default(false)
