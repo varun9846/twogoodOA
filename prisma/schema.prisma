@@ -30,6 +30,9 @@ model User {
   images Images[] @relation("userImages")
   exports ExportJobs[] @relation("userExports")
 
+  dedicatedSite           Sites? @relation("dedicatedSite", fields: [dedicatedSiteId], references: [id])
+  dedicatedSiteId         String?
+
   organization String? @default("")
 
   createdAt DateTime @default(now())
@@ -233,6 +236,8 @@ model Sites {
   
   vlans       Vlan[]     @relation("sitesVlan")
   plans       Plan[]     @relation("sitesPlan")
+  usersSiteDedicatedTo   User[]     @relation("dedicatedSite")
+
 
   isCore      Boolean    @default(false)
   isDefault   Boolean    @default(false)

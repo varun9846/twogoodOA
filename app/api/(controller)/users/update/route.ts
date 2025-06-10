@@ -23,8 +23,9 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
       role,
       organization,
       vlans,
+      site
     } = requestBody;
-
+    
     const existingUser = await db.user.findUnique({ where: { id } });
     if (!existingUser) {
       throw new StopError("User not found.");
@@ -56,6 +57,17 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
     if (vlans && vlans.length > 0) {
       updatedData.vlans = {
         set: vlans.map((id: string) => ({ id })),
+      };
+    }
+
+    if (site && site.id) {
+      const isSiteExists = await db.sites.findUnique({ where: { id: site.id } });
+      if (!isSiteExists) {
+        throw new StopError(site.label + " Site does not exists. ");
+      }
+
+      updatedData.dedicatedSite = {
+        connect: { id: site.id }
       };
     }
 

@@ -1,9 +1,14 @@
 // @ts-nocheck
 "use client";
 import React, { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { UserCreateType, UserCreateSchema, UserUpdateSchema, UserUpdateType } from "@/app/core/models/schemas";
+import {
+  UserCreateType,
+  UserCreateSchema,
+  UserUpdateSchema,
+  UserUpdateType,
+} from "@/app/core/models/schemas";
 import {
   FormControl,
   FormControlLabel,
@@ -26,10 +31,16 @@ import {
 import { confirmAlert } from "react-confirm-alert";
 import { vlansQueryAll } from "@/app/(ui)/_api/vlans";
 import { formatToOptions } from "@/app/core/utils/utils";
+import { sitesQueryAll } from "../../_api/sites";
 
-export default ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
-
-  const [selectedVlanList, setSelectedVlanList] = useState( (editRow && editRow.id && editRow.vlans) ||  []);
+const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
+  const [selectedVlanList, setSelectedVlanList] = useState(
+    (editRow && editRow.id && editRow.vlans) || []
+  );
+  const [selectSiteState, setSelectSiteState] = useState({
+    options: [],
+    isLoading: true,
+  });
   const [isSubmitting, setIsSubmmitting] = useState(false);
   const [selectVlanState, setSelectVlanState] = useState({
     options: [],
@@ -41,9 +52,12 @@ export default ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
     handleSubmit,
     watch,
     getValues,
+    control,
     formState: { errors, touchedFields },
   } = useForm<UserCreateType>({
-    resolver: zodResolver( (editRow && editRow.id) ? UserUpdateSchema : UserCreateSchema ),
+    resolver: zodResolver(
+      editRow && editRow.id ? UserUpdateSchema : UserCreateSchema
+    ),
     defaultValues: {
       id: (editRow && editRow.id) || null,
       name: (editRow && editRow.id && editRow.name) || "",
@@ -51,12 +65,18 @@ export default ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
       password: "",
       organization: (editRow && editRow.id && editRow.organization) || "",
       role: (editRow && editRow.id && editRow.role) || null,
+      site: (editRow && editRow.id && editRow.dedicatedSite) || null,
     },
   });
 
   useEffect(() => {
     loadVlans();
+    loadSites();
   }, []);
+
+  useEffect(() => {
+    console.log(errors);
+  }, [errors])
 
   const submitData = async (d) => {
     setIsSubmmitting(true);
@@ -91,8 +111,34 @@ export default ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
     }
     submitData({
       ...data,
-      vlans
+      vlans,
     });
+  };
+
+  //Sites
+  const loadSites = async () => {
+    const req = {
+      noPagination: true,
+    };
+    let res = await sitesQueryAll(req);
+    if (res) {
+      const options = formatToOptions(res.list, {
+        valueColumn: "id",
+        nameColumn: "name",
+        isIdWithNameLabel: false,
+      });
+      setSelectSiteState((old) => ({
+        ...old,
+        options,
+        isLoading: false,
+      }));
+    } else {
+      setSelectSiteState((old) => ({
+        ...old,
+        options: [],
+        isLoading: false,
+      }));
+    }
   };
 
   //VLAN
@@ -175,11 +221,11 @@ export default ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
       className="flex flex-1 flex-col justify-center"
       onSubmit={handleSubmit(proccess)}
     >
-      <Paper className="p-2 mb-5">
-        <Typography>Users Form</Typography>
+      <Paper className="p-2 py-4 mb-5">
+        <Typography>User Form</Typography>
       </Paper>
       <div className="flex flex-1 flex-col p-2 md:w-[700px] sm:w-max ">
-        <div className="grid grid-cols-2 gap-3">
+        <Paper className="grid grid-cols-2 gap-3 p-2">
           <TextField
             label="Name"
             fullWidth
@@ -221,11 +267,16 @@ export default ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
             error={!!errors.organization}
             helperText={errors.organization?.message}
           />
-        </div>
-        <div className="mt-3">
+        </Paper>
+        <Paper className="mt-3 p-2">
           <FormControl size="small">
             <FormLabel id="role">Gender</FormLabel>
-            <RadioGroup value={watch("role")} row aria-labelledby="role" id="role">
+            <RadioGroup
+              value={watch("role")}
+              row
+              aria-labelledby="role"
+              id="role"
+            >
               <FormControlLabel
                 value="admin"
                 control={<Radio />}
@@ -245,10 +296,48 @@ export default ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
               </Typography>
             )}
           </FormControl>
-        </div>
+        </Paper>
         {watch && watch("role") == "user" && (
-          <div className="flex flex-col flex-1 mt-3 sm:flex-row">
-            <div className="flex flex-col flex-1 mt-3">
+          <div className="flex flex-col flex-1 mt-3 gap-3 sm:flex-col">
+            <Paper className="p-2">
+              <Controller
+                control={control}
+                name="site"
+                render={({ field }) => (
+                  <>
+                    <label
+                      id="accessCodeToggle"
+                      className="text-sm flex items-center gap-1"
+                    >
+                      {field.value ? (
+                        <Icon icon="openmoji:check-mark" />
+                      ) : (
+                        <>
+                          <Icon icon="openmoji:cross-mark" />
+                        </>
+                      )}
+                      Dedicated Site (VSG)
+                    </label>
+                    <Select
+                      value={field.value}
+                      onChange={(selectedOption) => {
+                        field.onChange(selectedOption);
+                      }}
+                      options={selectSiteState.options}
+                      isLoading={selectSiteState.isLoading}
+                      closeMenuOnSelect={true}
+                      isClearable={true}
+                    />
+                    {errors.site?.message && (
+                      <Typography fontSize={12} style={{ color: "red" }}>
+                        Required
+                      </Typography>
+                    )}
+                  </>
+                )}
+              />
+            </Paper>
+            <Paper className="flex flex-col flex-1 p-2">
               <div>
                 <Typography fontSize={12} variant="subtitle2">
                   Select Vlans For User
@@ -277,7 +366,7 @@ export default ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
                   // disableColumnSorting
                 />
               </div>
-            </div>
+            </Paper>
           </div>
         )}
       </div>
@@ -287,7 +376,6 @@ export default ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
           type="button"
           loading={isSubmitting}
           variant="text"
-          size="small"
           onClick={onCancel}
           disabled={isSubmitting}
           startIcon={
@@ -305,7 +393,6 @@ export default ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
           loading={isSubmitting}
           disabled={isSubmitting}
           variant="contained"
-          size="small"
           startIcon={<Icon icon="line-md:upload-loop" />}
         >
           Submit
@@ -314,3 +401,28 @@ export default ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
     </form>
   );
 };
+
+const Form = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
+
+  let processedRow = {};
+
+  if (editRow && editRow.id) {
+    let siteSelectOption = null;
+
+    if (editRow.dedicatedSite && editRow.dedicatedSite.id) {
+      siteSelectOption = {
+        label: editRow.dedicatedSite.name,
+        value: editRow.dedicatedSite.id,
+        ...editRow.dedicatedSite,
+      };
+    }
+
+    processedRow = { ...editRow, dedicatedSite: siteSelectOption };
+  }
+
+  return (
+    <Page onCancel={onCancel} onSubmit={onSubmit} editRow={processedRow} />
+  );
+};
+
+export default Form;

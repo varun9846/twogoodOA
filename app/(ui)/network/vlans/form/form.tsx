@@ -405,7 +405,7 @@ const Page = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
 };
 
 const Form = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
-  console.log("EDit row", editRow);
+
 
   let processedRow = {};
 

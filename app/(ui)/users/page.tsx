@@ -12,6 +12,7 @@ import { Drawer } from "@mui/material";
 import Form from "./form/form";
 import { GridActionsCellItem, GridRenderCellParams } from "@mui/x-data-grid";
 import Readmore from "@/app/core/components/Readmore";
+import { LoadingButton } from "@mui/lab";
 
 export default function page() {
   const session = useSession();
@@ -24,7 +25,7 @@ export default function page() {
     pageSize: 10,
     keyword: "",
     isForm: false,
-    editRow: null
+    editRow: null,
   });
 
   const setIsForm = (f) => {
@@ -60,7 +61,6 @@ export default function page() {
   };
 
   const saveData = async (formData) => {
-    
     setPageState((old) => ({
       ...old,
       isLoading: true,
@@ -72,7 +72,7 @@ export default function page() {
     } else {
       data = await createUser(formData);
     }
-    
+
     if (data && data.id) {
       let newState = {
         ...pageState,
@@ -136,6 +136,23 @@ export default function page() {
       width: 150,
     },
     {
+      field: "dedicatedSite",
+      headerName: "Dedicated Site",
+      width: 150,
+      renderCell: (params: GridRenderCellParams) => {
+        const site = params.row?.dedicatedSite;
+        if (site && site?.id) {
+          return (
+            <div>
+              <p className="font-bold">{site?.name}</p>
+              <p className="text-sm font-thin">{site?.customer}</p>
+            </div>
+          );
+        }
+        return <p>---</p>;
+      },
+    },
+    {
       field: "valns",
       headerName: "Vlans",
       width: 300,
@@ -170,19 +187,21 @@ export default function page() {
         <div className="px-2">
           <Breadcrumb />
           <div className="flex flex-row items-center justify-between pb-3">
-            <div>
-              <h1 className="text-title-lg font-bold"> Users </h1>
+            <div className="flex flex-row justify-center items-center gap-4">
+              <Icon icon="wpf:usershield" width={30} />
+              <h1 className="text-title-lg font-bold">User Management</h1>
             </div>
             <div>
-              <button
-                className="bg-blue-600 hover:bg-blue-900 text-sm text-white rounded-md px-3 py-1"
+              <LoadingButton
+                variant="contained"
+                loading={pageState.isLoading}
+                startIcon={<Icon icon="basil:add-solid" />}
                 onClick={() => {
                   setIsForm(true);
                 }}
               >
-                {" "}
-                Add New +{" "}
-              </button>
+                Add New User
+              </LoadingButton>
             </div>
           </div>
         </div>

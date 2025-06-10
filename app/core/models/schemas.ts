@@ -13,7 +13,7 @@ export const LoginSchema = z.object({
 export type LoginFormType = z.infer<typeof LoginSchema>;
 
 export const UserSchema = z.object({
-  id: z.string().optional(),
+  id: z.string().optional().nullable(),
   name: z.string().min(1).max(30),
   email: z.string().email(),
   authenticationType: z
@@ -23,7 +23,13 @@ export const UserSchema = z.object({
   role: z.nativeEnum(Role).optional().default(Role.user),
   organization: z.string().min(1, "Organization name is must to identify"),
   vlans: z.array(z.string()).optional().default([]),
-  image: z.string().optional(),
+  site: z.object({
+    value: z.string().optional(),
+    label: z.string().optional(),
+    id: z.string().min(1),
+    name: z.string().optional()
+  }).optional().nullable(),
+  image: z.string().optional().nullable(),
 });
 
 export type UserType = z.infer<typeof UserSchema>;
