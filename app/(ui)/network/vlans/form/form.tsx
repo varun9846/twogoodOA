@@ -259,7 +259,7 @@ const Page = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
                     onChange={(selectedOption) => {
                       console.log("On Site change", selectedOption);
                       field.onChange(selectedOption);
-                      if (editRow && editRow.site.id == selectedOption.id) {
+                      if (editRow && editRow?.site?.id == selectedOption.id) {
                         setSelectedPlanList(editRow.plans);
                       } else {
                         setSelectedPlanList([]);

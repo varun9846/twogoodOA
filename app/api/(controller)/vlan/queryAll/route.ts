@@ -15,7 +15,7 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
         await connectMysql();
 
         const requestBody = SearchSchema.parse(await request.json());
-        const { page, pageSize, keyword, noUserVlan, noPagination, onlyUserVlans } = requestBody;
+        const { page, pageSize, keyword, noUserVlan, noPagination, onlyUserVlans, includePlans, includeSites, includeCP, includeUser } = requestBody;
 
         let pagination = {};
         if (!noPagination) {
@@ -40,6 +40,13 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
                 userId: { equals: null }
             }
         }
+
+        console.log("include", {
+                User: includeUser,
+                cp: includeCP,
+                site: includeSites,
+                plans: includePlans
+            });
         
         const list = await db.vlan.findMany({
             where: {
@@ -56,10 +63,10 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
             },
             ...pagination,
             include: {
-                User: true,
-                cp: true,
-                site: true,
-                plans: true
+                User: includeUser,
+                cp: includeCP,
+                site: includeSites,
+                plans: includePlans
             },
             orderBy: {
                 createdAt: "desc"

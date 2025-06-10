@@ -94,22 +94,26 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
       };
     }
 
+    const data = {
+      vlan,
+      vlanName,
+      ownerName,
+      locationType,
+      description,
+      GPSCoordinates,
+      city,
+      site: {
+        connect: { id: site.id },
+      },
+      ...connectCP,
+      ...plansConnect,
+    };
+
+    console.log("Update Vlan", data);
+
     const updatedVlan = await db.vlan.update({
       where: { id },
-      data: {
-        vlan,
-        vlanName,
-        ownerName,
-        locationType,
-        description,
-        GPSCoordinates,
-        city,
-        site: {
-          connect: { id: site.id },
-        },
-        ...connectCP,
-        ...plansConnect,
-      },
+      data: data,
     });
 
     response.setData(updatedVlan);

@@ -18,6 +18,7 @@ import {
 import Readmore from "@/app/core/components/Readmore";
 import { createVlan, updateVlan, vlansQueryAll } from "../../_api/vlans";
 import { LoadingButton } from "@mui/lab";
+import { includes } from "lodash";
 
 export default function Page() {
   //const session = useSession();
@@ -53,6 +54,10 @@ export default function Page() {
     let data = await vlansQueryAll({
       ...req,
       noUserVlan: false,
+      includeSites: true,
+      includePlans: true,
+      includeCP: true,
+      includeUser: true
     });
     if (data && data.list && data.total) {
       setPageState((old) => ({

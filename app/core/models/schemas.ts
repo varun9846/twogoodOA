@@ -1,4 +1,5 @@
 import { AuthenticationTypes, Role, Images, User } from "@prisma/client";
+import { includes } from "lodash";
 import { z } from "zod";
 
 export type MediaType = Images & {
@@ -76,6 +77,10 @@ export const SearchSchema = PaginationSchema.extend({
   onlyVlanPlans: z.boolean().optional().default(false),
   vlanId: z.any().optional(),
   siteId: z.any().optional(),
+  includePlans: z.boolean().optional().default(false),
+  includeSites: z.boolean().optional().default(false),
+  includeCP: z.boolean().optional().default(false),
+  includeUser: z.boolean().optional().default(false)
 
 });
 
@@ -178,6 +183,32 @@ export const ExtendedSessionSearchSchema = SessionSearchSchema.extend({
 
 export type ExtendedSessionSearchSchemaType = z.infer<
   typeof ExtendedSessionSearchSchema
+>;
+
+export const AccountSearchSchema = z.object({
+  userId: z.string().optional(),
+  vlan: z.object({
+    value: z.string().optional(),
+    label: z.string().optional(),
+    id: z.string().min(1)
+  }).refine((v) => v?.id, { message: "VLAN ID is required", path: ["id"] }),
+  plan: z.object({
+    value: z.string().optional(),
+    label: z.string().optional(),
+    id: z.string().min(1)
+  }).refine((p) => p?.label, { message: "Plan label is required", path: ["label"] }),
+  dateRange: z
+    .object({
+      startDate: z.any(),
+      endDate: z.any(),
+    })
+    .partial()
+    .optional(),
+
+});
+
+export type AccountSearchSchemaType = z.infer<
+  typeof AccountSearchSchema
 >;
 
 export const AccountCreateSchema = z.object({
