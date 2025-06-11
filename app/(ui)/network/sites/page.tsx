@@ -190,9 +190,23 @@ export default function Page() {
       headerName: "Customer",
       width: 200,
     },
+        {
+      field: "siteToken",
+      headerName: "Site Token",
+      width: 200,
+      renderCell: (params: GridRenderCellParams) => {
+        return (
+          <Readmore
+            id="siteToken"
+            text={params.row.siteToken || ""}
+            amountOfWords={3}
+          />
+        );
+      },
+    },
     {
       field: "description",
-      headerName: "Location Desc",
+      headerName: "Description",
       width: 200,
       renderCell: (params: GridRenderCellParams) => {
         return (

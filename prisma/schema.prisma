@@ -230,6 +230,7 @@ model Sites {
   name        String
   url         String
   password    String
+  siteToken   String      @default("")
   customer    String?     @default("")
   description  String?    @default("")
   GPSCoordinates String?    @default("")

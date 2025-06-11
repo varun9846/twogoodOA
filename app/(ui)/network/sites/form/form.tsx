@@ -43,6 +43,7 @@ const Form = ({ onCancel, onSubmit, editRow = {} as SiteSchemaType }) => {
       isCore: (editRow && editRow.id && editRow.isCore) || false,
       isDefault: (editRow && editRow.id && editRow.isDefault) || false,
       password: (editRow && editRow.id && editRow.password) || "",
+      siteToken: (editRow && editRow.id && editRow.siteToken) || "",
       url: (editRow && editRow.id && editRow.url) || "",
     },
   });
@@ -62,7 +63,9 @@ const Form = ({ onCancel, onSubmit, editRow = {} as SiteSchemaType }) => {
     submitData(data);
   };
 
-  useEffect(() => { console.log("Errors", errors) }, [errors]);
+  useEffect(() => {
+    console.log("Errors", errors);
+  }, [errors]);
 
   return (
     <div className="w-screen flex flex-1 flex-col justify-center items-center">
@@ -118,9 +121,26 @@ const Form = ({ onCancel, onSubmit, editRow = {} as SiteSchemaType }) => {
                     error={!!errors.password}
                     helperText={errors.password?.message}
                   />
+
+                  <TextField
+                    label="Site Token"
+                    fullWidth
+                    variant="filled"
+                    {...register("siteToken")}
+                    error={!!errors.siteToken}
+                    helperText={errors.siteToken?.message}
+                  />
+
+                  <TextField
+                    label="GPS Coordinates"
+                    fullWidth
+                    variant="filled"
+                    {...register("GPSCoordinates")}
+                    error={!!errors.GPSCoordinates}
+                    helperText={errors.GPSCoordinates?.message}
+                  />
                 </div>
                 <div className="grid grid-cols-3 gap-3 mt-3">
-
                   <Controller
                     control={control}
                     name="isCore"
@@ -255,17 +275,8 @@ const Form = ({ onCancel, onSubmit, editRow = {} as SiteSchemaType }) => {
                       </Paper>
                     )}
                   />
-
                 </div>
                 <div className="mt-3 flex gap-3 flex-col">
-                  <TextField
-                    label="GPS Coordinates"
-                    fullWidth
-                    variant="filled"
-                    {...register("GPSCoordinates")}
-                    error={!!errors.GPSCoordinates}
-                    helperText={errors.GPSCoordinates?.message}
-                  />
                   <TextField
                     label="Description"
                     fullWidth

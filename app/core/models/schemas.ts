@@ -470,6 +470,7 @@ export const SiteSchema = z.object({
   name: z.string().min(1).max(100),
   url: z.string().url().min(1),
   password: z.string().min(1),
+  siteToken: z.string().min(1),
   customer: z.string().optional().default(""),
   description: z.string().optional().default(""),
   isCore: z.boolean().optional().default(false),

@@ -22,6 +22,7 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
       isDefault,
       name,
       password,
+      siteToken,
       url,
       GPSCoordinates
     } = requestBody;
@@ -38,6 +39,7 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
         OR: [
           { name },
           { url },
+          { siteToken },
           { isDefault: true }
         ]
       }
@@ -48,6 +50,8 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
         throw new StopError(`Another site with the name "${name}" already exists.`);
       } else if (duplicate.url === url) {
         throw new StopError(`Another site with the URL "${url}" already exists.`);
+      } else if (duplicate.siteToken === siteToken) {
+        throw new StopError(`Another site with the Site Token "${siteToken}" already exists.`);
       } else if (duplicate.isDefault && isDefault) {
         throw new StopError(`A default site already exists. Only one site can be marked as default.`);
       }
@@ -63,6 +67,7 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
         isDefault,
         name,
         password,
+        siteToken,
         url,
         GPSCoordinates
       }
