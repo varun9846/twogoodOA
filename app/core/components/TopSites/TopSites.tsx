@@ -7,16 +7,19 @@ import { useEffect, useState } from "react";
 import {fetchTopSites} from '@/app/(ui)/_api/dashboard';
 import LoadingSpinner from "../common/LoadingSpinner";
 
-const TopSites = () => {
+const TopSites = ({site}) => {
 
   const [data, setData] = useState(null);
 
   useEffect(() => {
     LoadData();
-  }, []);
+  }, [site]);
 
   const LoadData = async () => {
-    let res = await fetchTopSites();
+
+    setData(null);
+
+    let res = await fetchTopSites({siteId: site.id});
 
     if (res && res.length > 0) {
       const tmp = res.map((r) => (

@@ -46,23 +46,25 @@ interface ChartOneState {
   }[];
 }
 
-const ChartOne: React.FC = () => {
+const ChartOne = ({site}) => {
 
   const [state, setState] = useState<ChartOneState>(null);
   const [data, setData] = useState(null);
 
   useEffect(() => {
     LoadData();
-  }, [])
+  }, [site])
 
   const LoadData = async () => {
-    const res = await fetchDurationUsage();
+    
+    setData(null);
+    setState(null);
+    const res = await fetchDurationUsage({siteId: site.id});
     if (res && res.durationusage && res.durationusage.series && res.durationusage.series.length > 0) {
     
       const colors = [];
       let categories = [];
       const series = [];
-
       let listData = [];
 
       res.durationusage.series.map((r) => {

@@ -51,7 +51,7 @@ const options: ApexOptions = {
   ],
 };
 
-const ChartThree: React.FC = () => {
+const ChartThree = ({site}) => {
   const [state, setState] = useState(null);
   const [data, setData] = useState(null);
 
@@ -64,18 +64,17 @@ const ChartThree: React.FC = () => {
 
   useEffect(() => {
     LoadData();
-  }, [])
+  }, [site])
 
   const LoadData = async () => {
-    const res = await fetchDevicesByOS();
+
+    setData(null);
+    setState(null);
+
+    const res = await fetchDevicesByOS({siteId: site.id});
 
     if (res && res.length) {
-      // color: "#7BB4EC"
-      // name: "Android"
-      // y: 100719
-      // colors: ["#3C50E0", "#6577F3", "#8FD0EF", "#0FADCF"],
-      // labels: ["Desktop", "Tablet", "Mobile", "Unknown"],
-
+      
       const colors = [];
       const labels = [];
       const series = [];

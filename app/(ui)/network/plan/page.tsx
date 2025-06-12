@@ -17,38 +17,10 @@ import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
 import Box from "@mui/material/Box";
 import { sitesQueryAll } from "../../_api/sites";
+import SiteSelector from "../sites/siteSelector/SiteSelectorTabs";
 
-export default function SiteSelector() {
-  //const session = useSession();
-
-  const [pageState, setPageState] = useState({
-    isLoading: true,
-    sites: [],
-  });
-
-  useEffect(() => {
-    loadSites();
-  }, []);
-
-  const loadSites = async (req = pageState) => {
-    setPageState((old) => ({
-      ...old,
-      isLoading: true,
-    }));
-    let data = await sitesQueryAll({ noPagination: true });
-    if (data && data.list && data.total) {
-      setPageState((old) => ({
-        ...old,
-        isLoading: false,
-        sites: data.list,
-      }));
-    } else {
-      setPageState((old) => ({
-        ...old,
-        isLoading: false,
-      }));
-    }
-  };
+export default function Page() {
+  const [selectedSite, setSelectedSite] = useState(null);
 
   return (
     <>
@@ -62,15 +34,11 @@ export default function SiteSelector() {
           </div>
         </div>
         <div className="px-2">
-          {pageState.isLoading && (
-            <div className="flex flex-col gap-4">
-              <Skeleton variant="rounded" height={50} />
-              <Skeleton variant="rounded" height={200} />
-              <Skeleton variant="rounded" height={100} />
-            </div>
-          )}
-          {!pageState.isLoading && pageState.sites && (
-            <SiteTabs sites={pageState.sites} />
+          <SiteSelector onChange={setSelectedSite} />
+          {selectedSite && (
+            <Paper className="p-2 mt-3">
+              <Plans site={selectedSite} />
+            </Paper>
           )}
         </div>
       </DefaultLayout>
@@ -78,64 +46,7 @@ export default function SiteSelector() {
   );
 }
 
-interface TabPanelProps {
-  children?: React.ReactNode;
-  index: number;
-  value: number;
-}
-
-function CustomTabPanel(props: TabPanelProps) {
-  const { children, value, index } = props;
-
-  return (
-    <Paper
-      role="tabpanel"
-      hidden={value !== index}
-      className="rounded-xl shadow-[6px_6px_15px_rgba(0,0,0,0.1),-6px_-6px_15px_rgba(255,255,255,0.7)] my-4"
-    >
-      {children}
-    </Paper>
-  );
-}
-
-export function SiteTabs({ sites }) {
-  // Sort: default site first, rest keep their order
-  const sortedSites = [...sites].sort((a, b) =>
-    a.isDefault === b.isDefault ? 0 : a.isDefault ? -1 : 1
-  );
-
-  // Default index is 0 after sorting
-  const [value, setValue] = React.useState(0);
-
-  const handleChange = (event: React.SyntheticEvent, newValue: number) => {
-    setValue(newValue);
-  };
-
-  return (
-    <div className="w-full">
-      <Paper className="!outline-none !border-none rounded-xl shadow-[6px_6px_15px_rgba(0,0,0,0.1),-6px_-6px_15px_rgba(255,255,255,0.7)]">
-        <Tabs variant="fullWidth" value={value} onChange={handleChange}>
-          {sortedSites.map((site) => (
-            <Tab 
-              key={site.id}
-              label={site.name}
-              className={`${ site.isDefault && '!text-red' }`}
-            />
-          ))}
-        </Tabs>
-      </Paper>
-
-      {sortedSites.map((site, idx) => (
-        <CustomTabPanel key={site.id} value={value} index={idx}>
-          <Plans site={site} />
-        </CustomTabPanel>
-      ))}
-    </div>
-  );
-}
-
-export function Plans({site}) {
-
+export function Plans({ site }) {
   const [pageState, setPageState] = useState({
     isLoading: true,
     data: [],
@@ -158,7 +69,7 @@ export function Plans({site}) {
     if (site) {
       loadData({
         ...pageState,
-        id: site.id
+        id: site.id,
       });
     }
   }, [pageState.page, pageState.pageSize, pageState.keyword, site]);
@@ -206,7 +117,7 @@ export function Plans({site}) {
       ...old,
       isLoading: true,
     }));
-    let data = await syncPlans({id: site.id});
+    let data = await syncPlans({ id: site.id });
     setPageState((old) => ({
       ...old,
       isLoading: false,
@@ -347,38 +258,38 @@ export function Plans({site}) {
 
   return (
     <>
-        <div className="p-2">
-          <div className="flex flex-row items-center justify-between">
-            <div>
-              <LoadingButton
-                type="button"
-                loading={pageState.isLoading}
-                disabled={pageState.isLoading}
-                variant="contained"
-                size="small"
-                startIcon={<Icon icon="ion:sync-circle" />}
-                onClick={syncConfirm}
-              >
-                Sync
-              </LoadingButton>
-            </div>
+      <div className="p-2">
+        <div className="flex flex-row items-center justify-between">
+          <div>
+            <LoadingButton
+              type="button"
+              loading={pageState.isLoading}
+              disabled={pageState.isLoading}
+              variant="contained"
+              size="small"
+              startIcon={<Icon icon="ion:sync-circle" />}
+              onClick={syncConfirm}
+            >
+              Sync
+            </LoadingButton>
           </div>
         </div>
-        <div>
-          <DataTable
-            columns={columns}
-            isPagination={true}
-            {...pageState}
-            onChange={e => {
-              setPageState(old => ({ 
-                ...old,
-                ...e
-              }))
-            }}
-            getRowId={ r => r.plan_id }
-          />
-        </div>
-        {/* <Drawer 
+      </div>
+      <div>
+        <DataTable
+          columns={columns}
+          isPagination={true}
+          {...pageState}
+          onChange={(e) => {
+            setPageState((old) => ({
+              ...old,
+              ...e,
+            }));
+          }}
+          getRowId={(r) => r.plan_id}
+        />
+      </div>
+      {/* <Drawer 
           anchor="right" 
           open={pageState.isForm}
         >

@@ -19,6 +19,24 @@ export const sitesQueryAll = async (reqData) => {
     
 }
 
+export const sitesQueryForSiteSelector = async (reqData) => {
+
+    let res = await request({
+        url: '/api/sites/queryForSiteSelector',
+        method: "post",
+        data: { 
+            ...reqData,
+            data: null
+        }
+    });
+
+    if (res && res.data) {
+        return res.data;
+    }
+    return null;
+    
+}
+
 export const createSite = async (reqData) => {
 
     let res = await request({

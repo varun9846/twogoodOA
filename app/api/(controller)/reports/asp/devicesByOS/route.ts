@@ -1,6 +1,10 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
 import {getReportByOS} from "@/app/api/ASPHelper/Apis";
+import { SearchSchema } from "@/app/core/models/schemas";
+import { db } from "@/app/db/prisma/mysql";
+import { StopError } from "@/app/core/utils/utils";
+
 const moment = require('moment');
 
 export async function POST(
@@ -10,6 +14,17 @@ export async function POST(
 
   try {
 
+    const requestBody = SearchSchema.parse(await request.json());
+    const { siteId } = requestBody;
+
+    const siteExist = await db.sites.findFirst({ where: { id: siteId } });
+    
+    if (!siteExist || !siteExist.siteToken) {
+      throw new StopError(
+        "Error: No Site or No Site Token Defined for SiteId"+siteId
+      );
+    }
+
     const currentDate = moment();
     const endDateFormatted = currentDate.endOf('day').format('YYYY-MM-DD HH:mm:ss');
 
@@ -18,7 +33,7 @@ export async function POST(
       endDate: endDateFormatted
     };
 
-    let report = await getReportByOS(params);
+    let report = await getReportByOS(params, siteExist.siteToken);
 
     return NextResponse.json(
       {
