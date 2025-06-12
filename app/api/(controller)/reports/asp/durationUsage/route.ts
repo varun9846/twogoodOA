@@ -15,7 +15,7 @@ export async function POST(
   try {
 
     const requestBody = SearchSchema.parse(await request.json());
-    const { siteId } = requestBody;
+    const { siteId, range } = requestBody;
 
     const siteExist = await db.sites.findFirst({ where: { id: siteId } });
     
@@ -28,8 +28,23 @@ export async function POST(
     const currentDate = moment();
     const endDateFormatted = currentDate.endOf('day').format('YYYY-MM-DD HH:mm:ss');
 
+    let startDate;
+
+    switch (range) {
+      case "1m":
+        startDate = currentDate.clone().subtract(1, 'month');
+        break;
+      case "2m":
+        startDate = currentDate.clone().subtract(2, 'months');
+        break;
+      case "1w":
+      default:
+        startDate = currentDate.clone().subtract(7, 'days');
+        break;
+    }
+
     let params = {
-      startDate: "2025-04-01 00:00:00",
+      startDate: startDate,
       endDate: endDateFormatted
     };
 

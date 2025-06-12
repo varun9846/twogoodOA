@@ -56,7 +56,7 @@ const SiteDashboard: React.FC<SiteDashboardProps> = ({ site }) => {
       <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
         <CardDataStats
           isLoading={pageState.summary.isLoading}
-          title="Total Users"
+          title="User Connected Today"
           total={(pageState.summary.data?.totaluser) || "0"}
         >
           <Icon
@@ -67,7 +67,7 @@ const SiteDashboard: React.FC<SiteDashboardProps> = ({ site }) => {
         </CardDataStats>
         <CardDataStats
           isLoading={pageState.summary.isLoading}
-          title="Average Duration"
+          title="Average Duration Today"
           total={(pageState.summary.data?.average_duration) || "0"}
         >
           <Icon icon="meteocons:fog-day-fill" width={30} />

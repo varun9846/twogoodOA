@@ -80,7 +80,9 @@ export const SearchSchema = PaginationSchema.extend({
   includePlans: z.boolean().optional().default(false),
   includeSites: z.boolean().optional().default(false),
   includeCP: z.boolean().optional().default(false),
-  includeUser: z.boolean().optional().default(false)
+  includeUser: z.boolean().optional().default(false),
+
+  range: z.string().optional().default("1w"),
 
 });
 
