@@ -191,6 +191,10 @@ export default function Page() {
       field: "description",
       headerName: "Description",
       width: 200,
+      valueFormatter: (params) => {
+        console.log("valueFormatter", params);
+        return `Coming soon`;
+      },
       renderCell: (params: GridRenderCellParams) => {
         const parsed = parseDescription(params.row.description || "");
         return (
