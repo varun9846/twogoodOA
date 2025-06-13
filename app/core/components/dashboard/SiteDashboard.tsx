@@ -80,7 +80,11 @@ const SiteDashboard: React.FC<SiteDashboardProps> = ({ site }) => {
         <div>
           <DevicesByOSChart site={site} />
         </div>
-        <TopSites site={site} />
+        {
+          site?.isDefault && (
+            <TopSites site={site} />
+          )
+        }
       </div>
     </div>
   );

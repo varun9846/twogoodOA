@@ -41,7 +41,7 @@ export async function POST(request: NextRequest, response: NextResponse) {
     }
 
     let params = {
-startDate: startDate.format("YYYY-MM-DD HH:mm:ss"),
+      startDate: startDate.format("YYYY-MM-DD HH:mm:ss"),
       endDate: endDateFormatted,
     };
 
