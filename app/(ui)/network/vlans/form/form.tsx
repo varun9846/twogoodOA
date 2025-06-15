@@ -7,7 +7,6 @@ import { Button, Drawer, Paper, TextField, Typography } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import { CaptivePortal } from "@prisma/client";
-import { CaptivePortalListing, CPCard } from "@/app/(ui)/cp/page";
 import { sitesQueryAll } from "@/app/(ui)/_api/sites";
 import { formatToOptions } from "@/app/core/utils/utils";
 import Select from "@/app/core/components/Select";
@@ -19,6 +18,8 @@ import {
 } from "@mui/x-data-grid";
 import { planQueryAllDB } from "@/app/(ui)/_api/plan";
 import DataTable from "@/app/core/components/Tables/DataTable";
+import { CaptivePortalListing } from "@/app/(ui)/cp/componenets/CaptivePortalListing";
+import { CPCard } from "@/app/(ui)/cp/componenets/CPCard";
 
 const Page = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
   const [isSubmitting, setIsSubmmitting] = useState(false);

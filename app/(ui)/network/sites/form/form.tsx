@@ -22,7 +22,8 @@ import {
 import { LoadingButton } from "@mui/lab";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import { CaptivePortal } from "@prisma/client";
-import { CaptivePortalListing, CPCard } from "@/app/(ui)/cp/page";
+import { CPCard } from "@/app/(ui)/cp/componenets/CPCard";
+import { CaptivePortalListing } from "@/app/(ui)/cp/componenets/CaptivePortalListing";
 
 const Form = ({ onCancel, onSubmit, editRow = {} as SiteSchemaType }) => {
   const [isSubmitting, setIsSubmmitting] = useState(false);

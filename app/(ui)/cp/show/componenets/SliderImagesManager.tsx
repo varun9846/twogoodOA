@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Control, Controller, useForm } from "react-hook-form";
 import { MediaType } from "@/app/core/models/schemas";
 import { Drawer, IconButton, Paper } from "@mui/material";
-import { ImageCard, Media } from "../../media/page";
+import ImageCard from "../../media/components/ImageCard";
 import { MediaSelector } from "./MediaSelector";
 import { Icon } from "@iconify/react/dist/iconify.js";
 
@@ -13,7 +13,7 @@ type Props = {
   name: string;
   control: Control<any>;
   label?: string;
-  error?: string;
+  error?: any;
 };
 
 export const SliderImagesManager = ({ name, control, label, error }: Props) => {

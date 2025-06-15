@@ -46,7 +46,7 @@ export default function Page() {
   );
 }
 
-export function Plans({ site }) {
+function Plans({ site }) {
   const [pageState, setPageState] = useState({
     isLoading: true,
     data: [],

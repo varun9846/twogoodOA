@@ -8,7 +8,7 @@ interface Props {
   name: string;
   control: any;
   label?: string;
-  error?: string;
+  error?: any;
 }
 
 export const ColorSelector = ({ name, control, label, error }: Props) => {
