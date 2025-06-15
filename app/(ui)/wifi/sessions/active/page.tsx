@@ -33,7 +33,7 @@ export default function Page() {
       logged_in_end: moment(new Date()).format("yyyy-MM-DD") + " 23:59",
       client_ip: "",
       client_mac: "",
-      vlan: "",
+      vlan: null,
       userId: ""
     }
   });
@@ -44,11 +44,11 @@ export default function Page() {
 
   const loadData = async (req = pageState) => {
     if (
-      (session &&
-        session.data &&
-        session.data.user &&
-        session.data.user.role == "admin") ||
-      (req.filter.vlan && req.filter.vlan.length > 0)
+      // (session &&
+      //   session.data &&
+      //   session.data.user &&
+      //   session.data.user.role == "admin") ||
+      req.filter.vlan
     ) {
       setPageState((old) => ({
         ...old,
@@ -216,7 +216,7 @@ export default function Page() {
           <DataTable
             columns={columns}
             getRowId={(r) => r.userid}
-            isPagination={false}
+            isPagination={true}
             onChange={(e) => {
               setPageState((old) => ({
                 ...old,

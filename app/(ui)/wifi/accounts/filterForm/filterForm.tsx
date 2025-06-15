@@ -140,14 +140,16 @@ export default ({ onSubmit }) => {
               control={control}
               name="vlan"
               render={({ field }) => (
-                <Select
-                  {...field}
-                  options={vlanOptions}
-                  isLoading={isVlanLoading}
-                  placeholder="Search by Vlan"
-                  closeMenuOnSelect={true}
-                  onChange={(val) => field.onChange(val)}
-                />
+                <>
+                  <Select
+                    value={field.value}
+                    options={vlanOptions}
+                    isLoading={isVlanLoading}
+                    placeholder="Search by Vlan"
+                    closeMenuOnSelect={true}
+                    onChange={(val) => field.onChange(val)}
+                  />
+                </>
               )}
             />
             {errors.vlan && (
@@ -167,7 +169,7 @@ export default ({ onSubmit }) => {
               name="plan"
               render={({ field }) => (
                 <Select
-                  {...field}
+                  value={field.value}
                   isDisabled={isVlanLoading || !selectedVlan}
                   options={planOptions || []}
                   isLoading={isPlanLoading}

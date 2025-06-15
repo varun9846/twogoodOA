@@ -7,47 +7,60 @@ import DataTable from "@/app/core/components/Tables/DataTable";
 import { GridColDef } from "@mui/x-data-grid/models/colDef/gridColDef";
 import {
   GridActionsCellItem,
-  GridDeleteIcon,
   GridRenderCellParams,
-  GridAlignment,
   GridExpandMoreIcon,
 } from "@mui/x-data-grid";
 import Readmore from "@/app/core/components/Readmore";
 import { queryAll } from "../../_api/accounts";
 import Link from "next/link";
-import moment from "moment";
 import momentTZ from "moment-timezone";
-import { planQueryAllDB } from "@/app/(ui)/_api/plan";
-import { formatToOptions } from "@/app/core/utils/utils";
-import Select from "@/app/core/components/Select";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import FilterForm from "./filterForm/filterForm";
 import { LoadingButton } from "@mui/lab";
 import { AccountSearchSchemaType } from "@/app/core/models/schemas";
 
 function parseDescription(input: string) {
-  const result: {
-    phone?: string;
-    description?: string;
-    password?: string;
-    otp?: string;
-    email?: string;
-  } = {};
+  const result: Record<string, string | undefined> = {};
+  result.description = "";
+  const trimmedInput = input.trim();
 
-  // Try to parse as JSON
+  // 1. Try JSON
   try {
-    const parsed = JSON.parse(input);
-
+    const parsed = JSON.parse(trimmedInput);
     if (typeof parsed === "object" && parsed !== null) {
-      if (parsed.phone) result.phone = parsed.phone;
-      if (parsed.description) result.description = parsed.description;
-      if (parsed.password) result.password = parsed.password;
-      if (parsed.otp) result.otp = parsed.otp;
-      if (parsed.email) result.email = parsed.email;
+      Object.entries(parsed).forEach(([key, value]) => {
+        result[key.toLowerCase()] =
+          typeof value === "string" ? value : String(value);
+      });
+      return result;
     }
   } catch {
-    // If not JSON, then raw description
-    result.description = input.trim();
+    // Not JSON
+  }
+
+  // 2. Handle pipe format: phone|description
+  const pipeParts = trimmedInput.split("|");
+  if (pipeParts.length === 2 && /^\d{6,}/.test(pipeParts[0])) {
+    result.phone = pipeParts[0];
+    result.otp = pipeParts[1];
+    return result;
+  }
+
+  // 3. Handle colon-separated fields (with / or space as separator)
+  const fields = trimmedInput.split(/\/|\s(?=\w+?:)/); // split by / or space before a new key
+  fields.forEach((part) => {
+    const [keyRaw, ...valueParts] = part.trim().split(":");
+    if (!keyRaw || valueParts.length === 0) return;
+    const key = keyRaw.trim().toLowerCase().replace(/\s/g, "_"); // normalize key
+    const value = valueParts.join(":").trim();
+    if (key && value) {
+      result[key] = value;
+    }
+  });
+
+  // 4. Default fallback if nothing matched
+  if (Object.keys(result).length === 0) {
+    result.description = trimmedInput;
   }
 
   return result;
@@ -73,11 +86,19 @@ export default function Page() {
     }));
     let data = await queryAll(pageState.filter);
     if (data && data.list && data.total) {
+      const enrichItemWithParsedDescription = (item: any) => {
+        const { description = "", ...rest } = item;
+        const parsed = parseDescription(description);
+        return { ...rest, ...parsed };
+      };
+
+      const processedList = data.list.map(enrichItemWithParsedDescription);
       setPageState((old) => ({
         ...old,
         isLoading: false,
-        data: data.list,
+        data: processedList,
       }));
+
     } else {
       setPageState((old) => ({
         ...old,
@@ -94,6 +115,7 @@ export default function Page() {
       width: 80,
       align: "right",
       getActions: (params) => {
+        if (params.row.type !== "userid") return [];
         return [
           // eslint-disable-next-line react/jsx-key
           <Link
@@ -104,25 +126,6 @@ export default function Page() {
               label="View"
             />
           </Link>,
-
-          // <GridActionsCellItem
-          //     icon={<Icon icon="ic:baseline-delete" width={20} />}
-          //     label="Delete"
-          //     onClick={(e) => {}}
-          //     showInMenu
-          // />,
-          // <GridActionsCellItem
-          //     icon={<Icon icon="ic:baseline-edit-note" width={20} />}
-          //     label="Edit"
-          //     onClick={(e) => {
-          //       setPageState((old) => ({
-          //         ...old,
-          //         isForm: true,
-          //         editRow: params.row
-          //       }));
-          //     }}
-          //     showInMenu
-          // />
         ];
       },
     },
@@ -188,59 +191,43 @@ export default function Page() {
       },
     },
     {
-      field: "description",
-      headerName: "Description",
-      width: 200,
-      valueFormatter: (params) => {
-        console.log("valueFormatter", params);
-        return `Coming soon`;
-      },
+      field: "phone",
+      headerName: "Phone",
+      width: 130
+    },
+    {
+      field: "restrict_mac",
+      headerName: "Restrict MAC",
+      width: 80,
       renderCell: (params: GridRenderCellParams) => {
-        const parsed = parseDescription(params.row.description || "");
         return (
           <Readmore
-            id="desc_text"
-            text={parsed.description || "-"}
-            amountOfWords={3}
+            id="restrict_mac"
+            text={params.row.restrict_mac || ""}
+            amountOfWords={2}
           />
         );
       },
     },
     {
-      field: "desc_phone",
-      headerName: "Phone",
-      width: 130,
-      renderCell: (params: GridRenderCellParams) => {
-        const parsed = parseDescription(params.row.description || "");
-        return <span>{parsed.phone || "-"}</span>;
-      },
+      field: "passport_number",
+      headerName: "Passport",
+      width: 130
     },
     {
-      field: "desc_email",
+      field: "email",
       headerName: "Email",
-      width: 200,
-      renderCell: (params: GridRenderCellParams) => {
-        const parsed = parseDescription(params.row.description || "");
-        return <span>{parsed.email || "-"}</span>;
-      },
+      width: 200
     },
     {
-      field: "desc_otp",
+      field: "otp",
       headerName: "OTP",
-      width: 100,
-      renderCell: (params: GridRenderCellParams) => {
-        const parsed = parseDescription(params.row.description || "");
-        return <span>{parsed.otp || "-"}</span>;
-      },
+      width: 100
     },
     {
-      field: "desc_password",
+      field: "password",
       headerName: "Password",
-      width: 150,
-      renderCell: (params: GridRenderCellParams) => {
-        const parsed = parseDescription(params.row.description || "");
-        return <span>{parsed.password || "-"}</span>;
-      },
+      width: 150
     },
     {
       field: "sharing_max",
@@ -351,7 +338,6 @@ export default function Page() {
   ];
 
   const submitFilter = (filter: AccountSearchSchemaType) => {
-    console.log(filter);
     setPageState((prev) => ({ ...prev, filter: { ...filter } }));
   };
 
@@ -395,6 +381,7 @@ export default function Page() {
             columns={columns}
             getRowId={(r) => r.userid}
             {...pageState}
+            isPagination={true}
           />
         </div>
       </DefaultLayout>
