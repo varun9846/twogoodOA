@@ -45,8 +45,7 @@ export default class ResponseDTO {
     console.error("Handled Error:", {
       path: request?.url,
       status: this.statusCode,
-      message: this.message,
-      error: error,
+      message: this.message
     });
   }
 

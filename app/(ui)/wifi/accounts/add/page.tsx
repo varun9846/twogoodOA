@@ -25,7 +25,6 @@ export default function Page() {
   const [org, setOrg] = useState(null);
 
   useEffect(() => {
-    console.log("Session: ", session);
     if (session && session.data && session.data.user.organization) {
       setOrg(session.data.user.organization);
     }

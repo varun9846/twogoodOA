@@ -72,7 +72,6 @@ export default function parseResponse(response) {
           parsedData.headers = lines[5].split("= ")[1].split("|");
         }
 
-        console.log(parsedData.headers);
         // Parse records
         for (let i = 6; i < lines.length; i++) {
           const recordString = lines[i].split("= ")[1];

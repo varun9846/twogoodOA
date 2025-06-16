@@ -62,7 +62,6 @@ const Page = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
     if (editRow && editRow.id) {
       reqData.id = editRow.id;
     }
-    console.log(d);
     await onSubmit(reqData);
     setIsSubmmitting(false);
   };
@@ -258,7 +257,6 @@ const Page = ({ onCancel, onSubmit, editRow = {} as VlanCreateType }) => {
                   <Select
                     value={field.value}
                     onChange={(selectedOption) => {
-                      console.log("On Site change", selectedOption);
                       field.onChange(selectedOption);
                       if (editRow && editRow?.site?.id == selectedOption.id) {
                         setSelectedPlanList(editRow.plans);

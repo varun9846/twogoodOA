@@ -166,7 +166,6 @@ export default function CPForm({ cp, config }: Props) {
       isLoading: true,
     }));
     let formData = getValues(); // Get validated form values
-    console.log("Values ", formData);
     formData = { ...formData };
     formData.logo = formData.logo?.imageURL;
     formData.favicon = formData.favicon?.imageURL;

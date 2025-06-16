@@ -90,8 +90,6 @@ const SessionComponent = () =>
       }
     }, [data]);
 
-    console.log(vlan);
-
     if (error) return <p>{error.message}</p>;
 
     const userSessions: MySession[] = data?.sessionData?.data.session;

@@ -250,11 +250,6 @@ export default function Page() {
             getRowId={(r) => r.id}
             isPagination={true}
             getRowClassName={(params) => {
-              console.log(params.row.status);
-              // if (params.row.status === "failed")
-              //   return "bg-rose-300 text-rose-800";
-              // if (params.row.status === "completed")
-              //   return "bg-green-100 text-green-800";
               if (params.row.status === "pending")
                 return "bg-yellow-50 text-yellow-700 dark:bg-yellow-800 dark:text-yellow-100";
 

@@ -24,7 +24,6 @@ const request = async ({ url, method, data = {}, token = null, noAlerts }) => {
 
   } catch(e) {
     if (!noAlerts) {
-      console.log({error: e});
       if (e && e.response && e.response.data && e.response.data.statusCode == "403") {
         ShowToast("error", "You are not authorized to access this screen.");
       } else if (e && e.response && e.response.data && e.response.data.statusCode == "400" && e.response.data.message) {

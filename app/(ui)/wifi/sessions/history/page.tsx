@@ -331,7 +331,6 @@ export default function Page() {
         ...exportData,
         ...pageState.filter
       });
-      console.log("Exported", data);
       if (data) {
         confirmAlert({
           title: "Export Started",

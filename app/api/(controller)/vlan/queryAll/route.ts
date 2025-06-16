@@ -40,13 +40,6 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
                 userId: { equals: null }
             }
         }
-
-        console.log("include", {
-                User: includeUser,
-                cp: includeCP,
-                site: includeSites,
-                plans: includePlans
-            });
         
         const list = await db.vlan.findMany({
             where: {

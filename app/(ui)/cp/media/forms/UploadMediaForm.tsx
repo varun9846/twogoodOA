@@ -46,7 +46,6 @@ export default function UploadMediaForm({ onSubmit, onCancel }) {
   useEffect(() => {});
 
   const handleDrop = (acceptedFiles: File[]) => {
-    console.log("File seelected", acceptedFiles);
     if (acceptedFiles.length > 0) {
       const file = acceptedFiles[0];
       setValue("imageFile", file, { shouldValidate: true });
@@ -81,14 +80,12 @@ export default function UploadMediaForm({ onSubmit, onCancel }) {
             const percentage = Math.round(
               (progressEvent.loaded * 100) / progressEvent.total
             );
-            console.log("Progress called", progressEvent);
             setUploadProgress(percentage); // Update progress bar
           }
         }
       );
 
       // Handle success response
-      console.log(response.data);
       onSubmit(response.data);
     } catch (error) {
       console.error("Error uploading image", error);
@@ -114,11 +111,9 @@ export default function UploadMediaForm({ onSubmit, onCancel }) {
     <div className="flex align-middle justify-center">
       <form
         onSubmit={(e) => {
-          console.log("Called", e);
           handleSubmit(handleUpload)(e);
           e.stopPropagation(); // Stop event from bubbling
           e.preventDefault();  // Stop default form behavior
-          
         }}
         className="flex-1 max-w-screen-lg p-4"
       >

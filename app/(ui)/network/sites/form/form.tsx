@@ -55,7 +55,6 @@ const Form = ({ onCancel, onSubmit, editRow = {} as SiteSchemaType }) => {
     if (editRow && editRow.id) {
       reqData.id = editRow.id;
     }
-    console.log(d);
     await onSubmit(reqData);
     setIsSubmmitting(false);
   };

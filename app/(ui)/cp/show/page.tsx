@@ -78,7 +78,7 @@ export default function Page() {
         }
         media = temp;
       } catch (e) {
-        console.log("filterMediaByType", e);
+        console.log("filterMediaByType Error", e);
       }
 
       return media;
