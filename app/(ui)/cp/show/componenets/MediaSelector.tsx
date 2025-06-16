@@ -5,15 +5,16 @@ import { useEffect, useState } from "react";
 import { Control, Controller, useForm } from "react-hook-form";
 import { MediaType } from "@/app/core/models/schemas";
 import { Drawer, IconButton, Paper } from "@mui/material";
-import { ImageCard, Media } from "../../media/page";
+import ImageCard from "../../media/components/ImageCard";
 import { values } from "lodash";
 import { Icon } from "@iconify/react/dist/iconify.js";
+import MediaComponent from "../../media/components/MediaComponent";
 
 type Props = {
   name?: string;
   control?: Control<any>;
   label?: string;
-  error?: string;
+  error?: any;
   sliderSelector?: boolean;
   onRemove?: () => void;
   value?: MediaType; // used in uncontrolled mode
@@ -85,7 +86,7 @@ export const MediaSelector = ({
         onClose={toggleDrawer}
       >
         <div className="p-4">
-          <Media
+          <MediaComponent
             isInDrawer={true}
             onCancel={toggleDrawer}
             onSelect={(media) => handleMediaSelect(media, onChange)}

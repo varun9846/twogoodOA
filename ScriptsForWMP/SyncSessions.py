@@ -4,8 +4,8 @@ import datetime
 
 # Constants
 API_ENDPOINT = "http://localhost:3000/api/asp/sessions/sync"
-START_DATE = "2024-09-01 00:00:00"
-END_DATE = "2024-09-30 23:59:59"
+START_DATE = "2025-05-21 00:00:00"
+END_DATE = "2025-06-01 23:59:59"
 MAX_RECORDS = 10000
 INITIAL_INTERVAL_HOURS = 24
 
@@ -31,13 +31,20 @@ def fetch_data(from_datetime, to_datetime):
 
             # 648 # PDO Marmul Camp
 
-            623,   #Mall of Oman
-            234,    #City Centre Seeb
-            233,    #City Centre Qurum
-            518,    #City Centre Sohar
+            # 623,   #Mall of Oman
+            # 234,    #City Centre Seeb
+            # 233,    #City Centre Qurum
+            # 518,    #City Centre Sohar
 
             # 642, 643, 644, 662,  #Salalah Khareef
             # 601, 604  #LNG
+
+            #Bank Sohar
+            706, #Bank Sohar Al - Khuwair VLAN - 706
+            707, #Bank Sohar Al - Khuwair Guest VLAN - 707
+            708, #Bank Sohar Water Front VLAN - 708
+            709 #Bank Sohar Water Front Guest - 709
+
         ]
     }
 

@@ -17,11 +17,12 @@ import axios from "axios";
 //     return null;
 // }
 
-export const fetchTopSites = async () => {
+export const fetchTopSites = async (reqData) => {
 
     let res = await request({
         url: 'api/reports/asp/topSites',
-        method: "post"
+        method: "post",
+        data: reqData
     });
 
   if (res && res.data) {
@@ -31,11 +32,12 @@ export const fetchTopSites = async () => {
   return [];
 }
 
-export const fetchDevicesByOS = async () => {
+export const fetchDevicesByOS = async (reqData) => {
 
     let res = await request({
         url: 'api/reports/asp/devicesByOS',
-        method: "post"
+        method: "post",
+        data: reqData
     });
 
     if (res && res.data) {
@@ -43,14 +45,15 @@ export const fetchDevicesByOS = async () => {
         return data;
     }
 
-  return [];
+    return [];
 }
 
-export const fetchDurationUsage = async () => {
+export const fetchDurationUsage = async (reqData) => {
 
     let res = await request({
         url: 'api/reports/asp/durationUsage',
-        method: "post"
+        method: "post",
+        data: reqData
     });
 
     if (res && res.data) {
@@ -61,11 +64,12 @@ export const fetchDurationUsage = async () => {
 
 }
 
-export const fetchSessionSummary = async () => {
+export const fetchSessionSummary = async (reqData) => {
 
     let res = await request({
         url: 'api/reports/asp/sessionSummary',
-        method: "post"
+        method: "post",
+        data: reqData
     });
     if (res && res.data) {
         const data = res.data;

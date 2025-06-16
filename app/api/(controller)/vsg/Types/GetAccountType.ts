@@ -26,5 +26,6 @@ export default interface GetAccount extends Response {
     account_type: string; // Example: "local"
     plan_name: string; // Example: "MOH_Unlimited"
     plan: string; // Example: "MOH_Unlimited"
+    vlanId: any
   }
   

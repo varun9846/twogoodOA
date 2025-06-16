@@ -29,7 +29,9 @@ export async function POST(
         let endDateTime = requestData.endDateTime;
 
         // Adjusting hours 4 as sendquick db time is 4 hours ahead
-        let startTime = moment().subtract(1, 'day').startOf('day').add(4, 'hours');
+        // let startTime = moment().subtract(1, 'day').startOf('day').add(4, 'hours');
+        // Removed Adjustment of 4 hrs cause seems like sendquick db time is same as oman time
+        let startTime = moment().subtract(1, 'day').startOf('day');
         let endTime = moment(startTime).add(24, 'hours');
 
         if ( startDateTime && endDateTime) {

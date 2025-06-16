@@ -1,27 +1,36 @@
+// @ts-nocheck
 "use client";
-import React, { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import React, { use, useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AccountCreateSchema, AccountCreateType } from "@/app/core/models/schemas";
+import {
+  AccountCreateSchema,
+  AccountCreateType,
+} from "@/app/core/models/schemas";
 import { Paper, TextField, Typography } from "@mui/material";
-import { LoadingButton } from '@mui/lab';
+import { LoadingButton } from "@mui/lab";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import Select from "@/app/core/components/Select";
 import { planQueryAllDB } from "@/app/(ui)/_api/plan";
 import { formatToOptions } from "@/app/core/utils/utils";
 import { useSession } from "next-auth/react";
+import { vlansQueryAll } from "@/app/(ui)/_api/vlans";
 
-const Form = ({ onCancel, onSubmit }) => {
-
-  const [isSubmitting, setIsSubmmitting] = useState(false);
+const Form = ({ onCancel, onSubmit, isLoading }) => {
+  const [isSubmitting, setIsSubmmitting] = useState(isLoading);
   const [selectPlanState, setSelectPlanState] = useState({
     options: [],
     isLoading: true,
-    selected: null
+    selected: null,
   });
-  
+
   const session = useSession();
   const [userName, setUserName] = useState(null);
+
+  const [vlanOptions, setVlanOptions] = useState([]);
+  const [isVlanLoading, setIsVlanLoading] = useState(true);
+  const [planOptions, setPlanOptions] = useState([]);
+  const [isPlanLoading, setIsPlanLoading] = useState(true);
 
   useEffect(() => {
     if (session && session.data && session.data.user.name) {
@@ -29,176 +38,238 @@ const Form = ({ onCancel, onSubmit }) => {
     }
   }, [session]);
 
-  useEffect(() => {
-    loadPlans();
-  }, []);
-
-  //Plan
-  const loadPlans = async () => {
-    const req = {
-        "noPagination": true,
-        "noUserPlan": false,
-        "onlyUserPlans": true
-    }
-    let res = await planQueryAllDB(req);
-    if (res) {
-        const options = formatToOptions(res.list, { valueColumn: "planId", nameColumn: "planName", isIdWithNameLabel: true });
-        setSelectPlanState({
-            options: options,
-            isLoading: false,
-            selected: (options && options[0])
-        });
-    } else {
-        setSelectPlanState({
-            options: [],
-            isLoading: false,
-            selected: null
-        });
-    }
-  }
-  const handlePlanSelectChange = (selectedOption) => {
-    if (selectedOption) {
-        setSelectPlanState((prev) => ({
-          ...prev,
-          selected: selectedOption
-        }));
-    }
-  };
-
   const {
     register,
+    control,
     handleSubmit,
+    setError,
     watch,
-    formState: { errors }
+    setValue,
+    formState: { errors },
   } = useForm<AccountCreateType>({
     resolver: zodResolver(AccountCreateSchema),
     defaultValues: {
-        userid: "",
-        password: "",
-        phone: "",
-        description: "",
-        sharing_max: "1" 
-    }
+      userid: "",
+      password: "",
+      phone: "",
+      description: "",
+      sharing_max: "1",
+      vlan: null,
+      plan: null,
+    },
   });
 
-  const submitData = async (d) => {
-    
-    const planName = (selectPlanState && selectPlanState.selected && selectPlanState.selected.planName) || null;
-    if (!planName || planName.length == 0)  return;
+  useEffect(() => {
+    console.log(errors);
+  }, [errors]);
 
+  useEffect(() => {
+    setIsSubmmitting(isLoading);
+  }, [isLoading]);  
+
+  useEffect(() => {
+    loadVlans();
+  }, []);
+
+  const loadVlans = async () => {
+    const req = {
+      noPagination: true,
+      noUserVlan: false,
+      onlyUserVlans: true,
+      includePlans: true,
+    };
+    let res = await vlansQueryAll(req);
+    if (res) {
+      const options = formatToOptions(res.list, {
+        valueColumn: "vlan",
+        nameColumn: "vlanName",
+        isIdWithNameLabel: true,
+      });
+      setVlanOptions(options);
+    }
+    setIsVlanLoading(false);
+  };
+
+  const selectedVlan = watch("vlan");
+
+  useEffect(() => {
+    setIsPlanLoading(false);
+    // Whenever VLAN changes, reset the plan field to null
+    if (selectedVlan && selectedVlan.plans && selectedVlan.plans.length > 0) {
+      const options = formatToOptions(selectedVlan.plans, {
+        valueColumn: "id",
+        nameColumn: "planName",
+      });
+      setPlanOptions(options);
+      setValue("plan", options[0]);
+    } else {
+      setValue("plan", null);
+      setPlanOptions([]);
+    }
+  }, [selectedVlan]);
+
+  const submitData = async (d) => {
     setIsSubmmitting(true);
     if (userName !== null && userName !== "" && userName.length > 0) {
       await onSubmit({
-          ...d,
-          plan_name: planName,
-          creator: userName
+        ...d,
+        creator: userName,
       });
     } else {
       alert("Authentication Failure, Try after Relogin. try CTRL+SHIFT+R.");
     }
     setIsSubmmitting(false);
+  };
 
-  }
-
-  const proccess = async (data: AccountCreateType) => {    
+  const proccess = async (data: AccountCreateType) => {
     submitData(data);
   };
 
   return (
-        <form className="flex flex-1 flex-col justify-center" onSubmit={handleSubmit(proccess)}>
-            <div className="flex flex-1 flex-col p-2" >
-                <div className="grid grid-cols-3 gap-3" >
-                    
-                    <TextField
-                        label="User ID"
-                        fullWidth
-                        variant="outlined"
-                        defaultValue={""}
-                        size={"small"}
-                        {...register("userid")}
-                        error={!!errors.userid}
-                        helperText={errors.userid?.message}
-                    />
+    <form
+      className="flex flex-1 flex-col justify-center"
+      onSubmit={handleSubmit(proccess)}
+    >
+      <div className="flex flex-1 flex-col p-2">
+        <div className="grid grid-cols-3 gap-3">
 
-                    <TextField
-                        label="Password"
-                        fullWidth
-                        variant="outlined"
-                        defaultValue={""}
-                        size={"small"}
-                        {...register("password")}
-                        error={!!errors.password}
-                        helperText={errors.password?.message}
-                    />
+          <Paper variant="outlined">
+            <Controller
+              control={control}
+              name="vlan"
+              render={({ field }) => (
+                <>
+                  <Select
+                    value={field.value}
+                    options={vlanOptions}
+                    isLoading={isVlanLoading}
+                    placeholder="Select a Location or Vlan"
+                    closeMenuOnSelect={true}
+                    onChange={(val) => field.onChange(val)}
+                  />
+                </>
+              )}
+            />
+            {errors.vlan && (
+              <Typography
+                fontSize={12}
+                style={{ color: "red" }}
+                className="mb-2 pl-2"
+              >
+                Required
+              </Typography>
+            )}
+          </Paper>
 
-                    <Select
-                        value={selectPlanState.selected}
-                        onChange={handlePlanSelectChange}
-                        options={selectPlanState.options}
-                        isLoading={selectPlanState.isLoading}
-                        placeholder={"Plan"}
-                    />
+          <Paper variant="outlined">
+            <Controller
+              control={control}
+              name="plan"
+              render={({ field }) => (
+                <Select
+                  value={field.value}
+                  isDisabled={isVlanLoading || !selectedVlan}
+                  options={planOptions || []}
+                  isLoading={isPlanLoading}
+                  placeholder={
+                    !selectedVlan
+                      ? "Select a Vlan"
+                      : !selectedVlan.plans || selectedVlan.plans.length === 0
+                      ? "No Plan Found For Vlan"
+                      : "Select a Plan"
+                  }
+                  closeMenuOnSelect={true}
+                  onChange={(val) => field.onChange(val)}
+                />
+              )}
+            />
+            {errors.plan && (
+              <Typography
+                fontSize={12}
+                style={{ color: "red" }}
+                className="mb-2 pl-2"
+              >
+                Required
+              </Typography>
+            )}
+          </Paper>
 
-                    <TextField
-                        label="Sharing max"
-                        type="number"
-                        fullWidth
-                        variant="outlined"
-                        defaultValue={"1"}
-                        size={"small"}
-                        {...register("sharing_max")}
-                        error={!!errors.sharing_max}
-                        helperText={errors.sharing_max?.message}
-                    />
+          <TextField
+            label="User ID"
+            fullWidth
+            variant="outlined"
+            defaultValue={""}
+            size={"small"}
+            {...register("userid")}
+            error={!!errors.userid}
+            helperText={errors.userid?.message}
+          />
 
-                    <TextField
-                        label="Contact +968"
-                        fullWidth
-                        variant="outlined"
-                        defaultValue={""}
-                        size={"small"}
-                        {...register("phone")}
-                        error={!!errors.phone}
-                        helperText={errors.phone?.message}
-                    />
+          <TextField
+            label="Password"
+            fullWidth
+            variant="outlined"
+            defaultValue={""}
+            size={"small"}
+            {...register("password")}
+            error={!!errors.password}
+            helperText={errors.password?.message}
+          />
 
+          <TextField
+            label="Sharing max"
+            type="number"
+            fullWidth
+            variant="outlined"
+            defaultValue={"1"}
+            size={"small"}
+            {...register("sharing_max")}
+            error={!!errors.sharing_max}
+            helperText={errors.sharing_max?.message}
+          />
 
-                </div>
-                <div className="mt-3" >
-                    <TextField
-
-                        label="Description"
-                        fullWidth
-                        variant="outlined"
-                        defaultValue={""}
-                        size={"small"}
-
-                        {...register("description")}
-                        error={!!errors.description}
-                        helperText={errors.description?.message}
-
-                        multiline
-                        rows={4}
-
-                    />
-                </div>
-            </div>
-            <Paper className="flex flex-row justify-end p-2" >
-                <div className="w-40 mr-5" >
-                    <LoadingButton
-                        type="submit"
-                        loading={isSubmitting}
-                        disabled={(isSubmitting || (!selectPlanState.selected) || (!userName))}
-                        variant="contained"
-                        size="small"
-                        startIcon={<Icon icon="line-md:upload-loop" />}
-                        fullWidth
-                    >
-                        Submit
-                    </LoadingButton>
-                </div>
-            </Paper>
-        </form>
+          <TextField
+            label="Contact +968"
+            fullWidth
+            variant="outlined"
+            defaultValue={""}
+            size={"small"}
+            {...register("phone")}
+            error={!!errors.phone}
+            helperText={errors.phone?.message}
+          />
+        </div>
+        <div className="mt-3">
+          <TextField
+            label="Description"
+            fullWidth
+            variant="outlined"
+            defaultValue={""}
+            size={"small"}
+            {...register("description")}
+            error={!!errors.description}
+            helperText={errors.description?.message}
+            multiline
+            rows={4}
+          />
+        </div>
+      </div>
+      <Paper className="flex flex-row justify-end p-2">
+        <div className="w-40 mr-5">
+          <LoadingButton
+            type="submit"
+            loading={isSubmitting}
+            disabled={isSubmitting || !selectedVlan || !userName}
+            variant="contained"
+            size="small"
+            startIcon={<Icon icon="line-md:upload-loop" />}
+            fullWidth
+          >
+            Submit
+          </LoadingButton>
+        </div>
+      </Paper>
+    </form>
   );
 };
 

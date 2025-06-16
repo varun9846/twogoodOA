@@ -17,6 +17,7 @@ import accountParser from "../accountParser";
 import { sendsms } from "@/app/(ui)/_api/sendquick";
 import { confirmAlert } from "react-confirm-alert";
 import ShowToast from "@/app/core/components/ToastProvider/ShowToast";
+import page from "@/app/(ui)/users/page";
 
 export default function Page() {
   
@@ -33,6 +34,7 @@ export default function Page() {
     isLoading: true,
     userId: searchParams.get("userId") || null,
     code: searchParams.get("code") || null,
+    vlanId: searchParams.get("vlanId") || null,
     isUpdatePassword: false
   });
 
@@ -56,7 +58,8 @@ export default function Page() {
     }))
     let data = await getOneById({
       id: userId,
-      code: code
+      code: code,
+      vlanId: pageState.vlanId
     });
     
     if (data && data.result == "ok") {
@@ -144,6 +147,7 @@ export default function Page() {
       }));
       let reqData = {
         userid: user.userid || user.code,
+        vlanId: pageState.vlanId
       };
 
       let data = await removeAccount(reqData);
@@ -274,6 +278,7 @@ export default function Page() {
                     </Typography>
                     <ActiveSessionList
                       userId={pageState.userId}
+                      vlanId={pageState.vlanId}
                       refresh={(refresh) => {refreshActiveSessionList = refresh}}
                       sessionData={(count) => { setsessionCount(count) }}
                     />
@@ -291,7 +296,7 @@ export default function Page() {
                 refreshData();
                 setPageState((prev) => ({ ...prev, isUpdatePassword: false }));
               }}
-              userData={pageState.data}
+              userData={{...pageState.data, vlanId: pageState.vlanId}}
             />
           </Drawer>
         </div>

@@ -8,7 +8,7 @@ interface Props {
   name: string;
   control: any;
   label?: string;
-  error?: string;
+  error?: any;
 }
 
 export const ColorSelector = ({ name, control, label, error }: Props) => {
@@ -33,7 +33,7 @@ export const ColorSelector = ({ name, control, label, error }: Props) => {
           <Paper
             variant="elevation"
             elevation={3}
-            className="p-3 flex flex-col gap-2"
+            className="flex-1 p-3 flex flex-col gap-2"
           >
             <div className="flex flex-row items-center justify-between">
               <div className="text-sm">{label && <label>{label}</label>}</div>

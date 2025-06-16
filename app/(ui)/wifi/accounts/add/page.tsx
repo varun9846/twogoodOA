@@ -11,6 +11,7 @@ import { sendsms } from "@/app/(ui)/_api/sendquick";
 import { LoadingButton } from "@mui/lab";
 import { useRouter } from 'next/navigation';
 import { confirmAlert } from "react-confirm-alert";
+import ShowToast from "@/app/core/components/ToastProvider/ShowToast";
 
 export default function Page() {
   
@@ -40,6 +41,7 @@ export default function Page() {
         "tar_num": "968"+formData.phone,
         "tar_msg": `Welcome To ${org || ""} WiFi User Id is ${formData.userid} Password is ${formData.password}`
       };
+      ShowToast("info", "Sending SMS....");
       const res = await sendsms(smsReq);
       setPageState(old => ({ 
         ...old, 
@@ -138,6 +140,7 @@ export default function Page() {
             onCancel={() => {
             }}
             onSubmit={saveData}
+            isLoading={pageState.isLoading}
           />
       </DefaultLayout>
     </>

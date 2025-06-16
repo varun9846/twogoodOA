@@ -3,7 +3,6 @@ import prisma from "@/prisma/client";
 import instance from "@/util/axiosInstance";
 
 const ASP_URL = process.env.API_URL;
-const OmantelToken = process.env.SITE_TOKEN_OMANTEL;
 
 // Api
 export async function getToken() {
@@ -30,14 +29,14 @@ export async function getToken() {
 
 }
 
-export async function getReportByOS(params: any) {
+export async function getReportByOS(params: any, siteToken) {
 
     try {  
       let tokenValue = await getToken();
       let report = null;
       await instance
       .get(
-        `${ASP_URL}/sites/${OmantelToken}/reports/os`,
+        `${ASP_URL}/sites/${siteToken}/reports/os`,
         {
           params: params,
           headers: {
@@ -57,14 +56,14 @@ export async function getReportByOS(params: any) {
 
 }
 
-export async function getTopSites(params: any) {
+export async function getTopSites(params: any, siteToken) {
 
   try {  
     let tokenValue = await getToken();
     let report = null;
     await instance
     .get(
-      `${ASP_URL}/sites/${OmantelToken}/reports/topsite`,
+      `${ASP_URL}/sites/${siteToken}/reports/topsite`,
       {
         params: params,
         headers: {
@@ -84,14 +83,14 @@ export async function getTopSites(params: any) {
 
 }
 
-export async function getDurationUsage(params: any) {
+export async function getDurationUsage(params: any, siteToken) {
 
   try {  
     let tokenValue = await getToken();
     let report = null;
     await instance
     .get(
-      `${ASP_URL}/sites/${OmantelToken}/reports/durationusage`,
+      `${ASP_URL}/sites/${siteToken}/reports/durationusage`,
       {
         params: params,
         headers: {
@@ -111,14 +110,14 @@ export async function getDurationUsage(params: any) {
 
 }
 
-export async function getSessionSummary(params: any) {
+export async function getSessionSummary(params: any, siteToken) {
 
   try {  
     let tokenValue = await getToken();
     let report = null;
     await instance
     .get(
-      `${ASP_URL}/sites/${OmantelToken}/reports/sessionsummary`,
+      `${ASP_URL}/sites/${siteToken}/reports/sessionsummary`,
       {
         params: params,
         headers: {

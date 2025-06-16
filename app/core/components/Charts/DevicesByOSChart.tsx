@@ -17,7 +17,7 @@ const options: ApexOptions = {
   },
   legend: {
     show: false,
-    position: "bottom",
+    position: "top",
   },
 
   plotOptions: {
@@ -29,7 +29,7 @@ const options: ApexOptions = {
     },
   },
   dataLabels: {
-    enabled: false,
+    enabled: true,
   },
   responsive: [
     {
@@ -51,9 +51,11 @@ const options: ApexOptions = {
   ],
 };
 
-const ChartThree: React.FC = () => {
+const ChartThree = ({ site }) => {
   const [state, setState] = useState(null);
   const [data, setData] = useState(null);
+  const [selectedDuration, setSelectedDuration] = useState("today");
+  const [optionsState, setOptionsState] = useState(null);
 
   const handleReset = () => {
     setState((prevState) => ({
@@ -64,38 +66,34 @@ const ChartThree: React.FC = () => {
 
   useEffect(() => {
     LoadData();
-  }, [])
+  }, [site]);
 
-  const LoadData = async () => {
-    const res = await fetchDevicesByOS();
+  const LoadData = async (range = selectedDuration) => {
+    setData(null);
+    setState(null);
+
+    const res = await fetchDevicesByOS({ siteId: site.id, range });
 
     if (res && res.length) {
-      // color: "#7BB4EC"
-      // name: "Android"
-      // y: 100719
-      // colors: ["#3C50E0", "#6577F3", "#8FD0EF", "#0FADCF"],
-      // labels: ["Desktop", "Tablet", "Mobile", "Unknown"],
-
       const colors = [];
       const labels = [];
       const series = [];
 
       res.map((r) => {
-
         colors.push(r.color);
         labels.push(r.name);
         series.push(r.y);
-
       });
 
       options.colors = colors;
       options.labels = labels;
 
+      setOptionsState({...options});
+
       setData(res);
       setState({ series });
-
     }
-  }
+  };
 
   return (
     <div className="rounded-sm border border-stroke bg-white px-5 pb-5 pt-7.5 shadow-default dark:border-strokedark dark:bg-boxdark sm:px-7.5">
@@ -108,15 +106,27 @@ const ChartThree: React.FC = () => {
         <div>
           <div className="relative z-20 inline-block">
             <select
-              name=""
-              id=""
+              name="duration"
+              id="duration"
+              value={selectedDuration}
+              onChange={(e) => {
+                const val = e.target.value;
+                setSelectedDuration(val);
+                LoadData(val); // Call your data load function
+              }}
               className="relative z-20 inline-flex appearance-none bg-transparent py-1 pl-3 pr-8 text-sm font-medium outline-none"
             >
-              <option value="" className="dark:bg-boxdark">
+              <option value="today" className="dark:bg-boxdark">
+                Today
+              </option>
+              <option value="1w" className="dark:bg-boxdark">
+                Weekly
+              </option>
+              <option value="1m" className="dark:bg-boxdark">
                 Monthly
               </option>
-              <option value="" className="dark:bg-boxdark">
-                Yearly
+              <option value="2m" className="dark:bg-boxdark">
+                2 Months
               </option>
             </select>
             <span className="absolute right-3 top-1/2 z-10 -translate-y-1/2">
@@ -143,43 +153,37 @@ const ChartThree: React.FC = () => {
         </div>
       </div>
 
-      {
-        data && (
-          <>
-            <div className="mb-2">
-              <div id="chartThree" className="mx-auto flex justify-center">
-                <ReactApexChart
-                  options={options}
-                  series={state.series}
-                  type="donut"
-                />
+      {data && (
+        <>
+          <div className="mb-2">
+            <div id="chartThree" className="mx-auto flex justify-center">
+              <ReactApexChart
+                options={optionsState}
+                series={state.series}
+                type="donut"
+              />
+            </div>
+          </div>
+          <div className="-mx-8 flex flex-wrap items-center justify-center gap-y-3 ">
+            {data.map((d, k) => (
+              <div className="w-full px-8 sm:w-1/2" key={k}>
+                <div className="flex w-full items-center">
+                  <span
+                    style={{ backgroundColor: d.color }}
+                    className={`mr-2 block h-3 w-full max-w-3 rounded-full bg-[${d.color}] `}
+                  ></span>
+                  <p className="flex w-full justify-between text-sm font-medium text-black dark:text-white">
+                    <span> {d.name} </span>
+                    <span> {d.y} </span>
+                  </p>
+                </div>
               </div>
-            </div>
-            <div className="-mx-8 flex flex-wrap items-center justify-center gap-y-3 ">
-              
-              {
-                data.map((d, k) => (
-                  <div className="w-full px-8 sm:w-1/2" key={k}>
-                    <div className="flex w-full items-center">
-                      <span style={{ backgroundColor: d.color }} className={`mr-2 block h-3 w-full max-w-3 rounded-full bg-[${d.color}] `}></span>
-                      <p className="flex w-full justify-between text-sm font-medium text-black dark:text-white">
-                        <span> {d.name} </span>
-                        <span> {d.y} </span>
-                      </p>
-                    </div>
-                  </div>
-                ))
-              }
-              
-            </div>
-          </>
-        )
-      }
-
-      {!data && (
-        <LoadingSpinner />
+            ))}
+          </div>
+        </>
       )}
 
+      {!data && <LoadingSpinner />}
     </div>
   );
 };

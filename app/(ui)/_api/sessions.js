@@ -37,7 +37,7 @@ export const queryActive = async (reqData) => {
     
 }
 
-export const logoutSession = async (mac) => {
+export const logoutSession = async (mac, vlanId) => {
 
     if (!mac) {
         ShowToast("warning", "MAC is missing");
@@ -48,6 +48,7 @@ export const logoutSession = async (mac) => {
         method: "post",
         data: { 
             client_mac: mac,
+            vlanId,
             data: null
         }
     });

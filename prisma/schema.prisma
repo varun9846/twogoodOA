@@ -26,10 +26,12 @@ model User {
   isActive Boolean @default(true)
 
   vlans Vlan[] @relation("userVlans")
-  plans Plan[] @relation("userPlans")
 
   images Images[] @relation("userImages")
   exports ExportJobs[] @relation("userExports")
+
+  dedicatedSite           Sites? @relation("dedicatedSite", fields: [dedicatedSiteId], references: [id])
+  dedicatedSiteId         String?
 
   organization String? @default("")
 
@@ -59,19 +61,36 @@ model Vlan {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   description    String   @default("")
+
   User           User?    @relation("userVlans", fields: [userId], references: [id])
   userId         String?
-}
+
+  cp             CaptivePortal? @relation("cpVlan", fields: [cpid], references: [id])
+  cpid           String?
+  
+  site           Sites? @relation("sitesVlan", fields: [siteId], references: [id])
+  siteId         String?
+
+  plans Plan[] @relation("vlanPlans")
+
+} 
 
 model Plan {
   id          String   @id @default(cuid())
-  planId      String   @unique
+  planId      String
   planName    String   @default("")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   description String   @default("")
-  User        User?    @relation("userPlans", fields: [userId], references: [id])
-  userId      String?
+
+  vlan        Vlan?    @relation("vlanPlans", fields: [vlanId], references: [id])
+  vlanId      String?
+
+  site           Sites? @relation("sitesPlan", fields: [siteId], references: [id])
+  siteId         String?
+  
+  @@unique([planId, siteId])
+
 }
 
 model Session {
@@ -144,17 +163,88 @@ model ExportJobs {
 }
 
 model Images {
-  id        String   @id @default(cuid())
+  id        String     @id @default(cuid())
   imagePath String
   serverIp  String
   imageURL  String
-  User           User?    @relation("userImages", fields: [userId], references: [id])
-  userId         String?
+  User      User?      @relation("userImages", fields: [userId], references: [id])
+  userId    String?
   imageName String
   dimension String
   uploadAt  DateTime
   size      Int
   status    String
+
+  cpMediaImages CPMediaImage[] @relation("ImagesCPMedia")
+}
+
+model CaptivePortal {
+  id          String     @id @default(cuid())
+  name        String
+  customer    String
+  template    String     @default("")
+  description  String?    @default("")
+  thumbnailURL String?    @default("")
+  
+  vlans       Vlan[]     @relation("cpVlan")
+  media       CPMedia[]  @relation("media")
+  config      Json
+
+  isDefault   Boolean    @default(false)
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+enum MediaType {
+  logo
+  favicon
+  bgImage
+  slider
+}
+
+model CPMedia {
+  id        String         @id @default(cuid())
+  type      MediaType      // e.g., "logo", "favicon", "bgImage", "slider"
+  isActive  Boolean        @default(true)
+  cp        CaptivePortal? @relation("media", fields: [cpId], references: [id])
+  cpId      String?
+  media     CPMediaImage[] @relation("CPMediaImage")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CPMediaImage {
+  id         String   @id @default(cuid())
+  cpMedia    CPMedia  @relation("CPMediaImage", fields: [cpMediaId], references: [id], onDelete: Cascade)
+  cpMediaId  String
+  image      Images   @relation("ImagesCPMedia", fields: [imageId], references: [id])
+  imageId    String
+  createdAt  DateTime @default(now())
+
+  @@unique([cpMediaId, imageId])
+}
+
+model Sites {
+  id          String     @id @default(cuid())
+  name        String
+  url         String
+  password    String
+  siteToken   String      @default("")
+  customer    String?     @default("")
+  description  String?    @default("")
+  GPSCoordinates String?    @default("")
+  
+  vlans       Vlan[]     @relation("sitesVlan")
+  plans       Plan[]     @relation("sitesPlan")
+  usersSiteDedicatedTo   User[]     @relation("dedicatedSite")
+
+
+  isCore      Boolean    @default(false)
+  isDefault   Boolean    @default(false)
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 }
 
 // ############# Prisma cli comamnds ##########################

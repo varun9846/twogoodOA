@@ -33,7 +33,7 @@ export default function Page() {
       logged_in_end: moment(new Date()).format("yyyy-MM-DD") + " 23:59",
       client_ip: "",
       client_mac: "",
-      vlan: "",
+      vlan: null,
       userId: ""
     }
   });
@@ -44,11 +44,11 @@ export default function Page() {
 
   const loadData = async (req = pageState) => {
     if (
-      (session &&
-        session.data &&
-        session.data.user &&
-        session.data.user.role == "admin") ||
-      (req.filter.vlan && req.filter.vlan.length > 0)
+      // (session &&
+      //   session.data &&
+      //   session.data.user &&
+      //   session.data.user.role == "admin") ||
+      req.filter.vlan
     ) {
       setPageState((old) => ({
         ...old,
@@ -173,16 +173,12 @@ export default function Page() {
   ];
 
   const submitFilter = (d) => {
-    let vlan = "";
-    if (d.selectedVlan && d.selectedVlan.vlan) {
-      vlan = `${d.selectedVlan.vlan} (${d.selectedVlan.vlanName})`;
-    }
 
     const filter = {
       ...d.data,
       logged_in_start: d.dateRange.startDate + " 00:00",
       logged_in_end: d.dateRange.endDate + " 23:59",
-      vlan
+      vlan: d.selectedVlan
     };
 
     setPageState((prev) => {
@@ -203,7 +199,7 @@ export default function Page() {
               <h1 className="text-title-lg font-bold"> Session Monitoring </h1>
             </div>
           </div>
-          <Accordion>
+          <Accordion defaultExpanded >
             <AccordionSummary
               expandIcon={<GridExpandMoreIcon />}
               aria-controls="filter"

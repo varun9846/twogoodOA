@@ -28,7 +28,7 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
             take: take,
             include: {
                 vlans: true,
-                plans: true
+                dedicatedSite: true
             }
         });
 

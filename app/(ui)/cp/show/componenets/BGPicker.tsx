@@ -1,11 +1,8 @@
 "use client";
 // @ts-nocheck
 import Button from "@mui/material/Button";
-import { useState } from "react";
-import { Control, Controller, useForm } from "react-hook-form";
-import { MediaType } from "@/app/core/models/schemas";
-import { ButtonGroup, Drawer, Paper, Typography } from "@mui/material";
-import { ImageCard, Media } from "../../media/page";
+import { Control, Controller } from "react-hook-form";
+import { ButtonGroup, Paper, Typography } from "@mui/material";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import { MediaSelector } from "./MediaSelector";
 import { ColorSelector } from "./ColorSelector";
@@ -13,7 +10,7 @@ import { ColorSelector } from "./ColorSelector";
 type InputProps = {
   name: string;
   label?: string;
-  error?: string;
+  error?: any;
 };
 
 type Props = {

@@ -6,55 +6,66 @@ import { callVSG } from "../../VSGHelper";
 import VSGApis from "../../VSGApis";
 import parser from "../../parsers/GetAllParser";
 import GetAllResponse from "../../Types/GetAllResponse";
+import { StopError } from "@/app/core/utils/utils";
 
-export async function POST( request: NextRequest, nextResponse: NextResponse) {
-    const response = new ResponseDTO();
-    try {
+export async function POST(request: NextRequest) {
+  const response = new ResponseDTO();
 
-        const res = await callVSG(
-            VSGApis.plan_get_all
-        );
+  try {
+    const body = await request.json();
+    const { id } = SearchSchema.parse(body);
 
-        if (res) {
-            const parsedRes: GetAllResponse  = parser(res);
-            const planDetails = parsedRes.records;
-
-            // parsedRes.records have those details from vsg
-            // code here to insert in table and sync update if same vlan already exists don't add check on plan_id 
-            for (const plan of planDetails) {
-                await db.plan.upsert({
-                  where: { planId: plan.plan_id },
-                  update: {
-                    planName: plan.plan_name,
-                    description: JSON.stringify(plan),
-                    updatedAt: new Date(),
-                  },
-                  create: {
-                    planId: plan.plan_id,
-                    planName: plan.plan_name,
-                    description: JSON.stringify(plan),
-                    createdAt: new Date(),
-                    updatedAt: new Date(),
-                  },
-                });
-              }
-        
-              response.setData({
-                list: planDetails,
-                total: planDetails.length,
-              });
-        
-        } else {
-            response.setData({
-                list: [],
-                total: 0
-            });
-        }
-
-    } catch (error) {
-        response.handleError(error, request);
-    } finally {
-        await db.$disconnect();
+    if (!id) {
+      throw new StopError("Missing required field: `id` (Site ID).");
     }
-    return NextResponse.json(response, { status: response.statusCode });    
+
+    const site = await db.sites.findFirst({ where: { id } });
+
+    if (!site || !site.url) {
+      throw new StopError(`Site not found or URL not configured for ID: ${id}`);
+    }
+
+    const rawRes = await callVSG(VSGApis.plan_get_all, site);
+    const parsed: GetAllResponse = parser(rawRes);
+    const plans = parsed.records;
+
+    await db.$transaction(
+      plans.map((plan) =>
+        db.plan.upsert({
+          where: {
+            planId_siteId: {
+              planId: plan.plan_id,
+              siteId: site.id,
+            },
+          },
+          update: {
+            planName: plan.plan_name,
+            description: JSON.stringify(plan),
+            updatedAt: new Date(),
+          },
+          create: {
+            planId: plan.plan_id,
+            planName: plan.plan_name,
+            description: JSON.stringify(plan),
+            site: {
+              connect: { id: site.id },
+            },
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
+        })
+      )
+    );
+
+    response.setData({
+      list: plans,
+      total: plans.length,
+    });
+  } catch (error) {
+    response.handleError(error, request);
+  } finally {
+    await db.$disconnect();
+  }
+
+  return NextResponse.json(response, { status: response.statusCode });
 }

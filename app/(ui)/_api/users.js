@@ -38,3 +38,21 @@ export const createUser = async (reqData) => {
     return null;
     
 }
+
+export const updateUser = async (reqData) => {
+
+    let res = await request({
+        url: '/api/users/update',
+        method: "post",
+        data: { 
+            ...reqData
+        }
+    });
+
+    if (res && res.data) {
+        ShowToast("success", "Saved");
+        return res.data;
+    }
+    return null;
+    
+}
