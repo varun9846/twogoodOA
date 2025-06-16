@@ -1,6 +1,6 @@
 import { AuthenticationTypes, Role, Images, User } from "@prisma/client";
 import { includes } from "lodash";
-import { z } from "zod";
+import { any, z } from "zod";
 
 export type MediaType = Images & {
   User: User; // or `User: User | null` if it's optional
@@ -89,6 +89,7 @@ export const SearchSchema = PaginationSchema.extend({
 export type SearchSchemaType = z.infer<typeof SearchSchema>;
 
 export const ActiveSessionSearchSchema = z.object({
+  vlanId: z.any().optional(),
   userId: z.string().optional(),
   logged_in_start: z.string().optional(),
   logged_in_end: z.string().optional(),
@@ -231,7 +232,16 @@ export const AccountCreateSchema = z.object({
   count: z.string().optional(),
   enabled: z.string().optional(),
   add_transaction: z.string().optional(),
-  plan_name: z.string().optional(),
+  vlan: z.object({
+    value: z.string().optional(),
+    label: z.string().optional(),
+    id: z.string().min(1)
+  }),
+  plan: z.object({
+    value: z.string().optional(),
+    label: z.string().optional(),
+    id: z.string().min(1)
+  }),
 });
 export type AccountCreateType = z.infer<typeof AccountCreateSchema>;
 
@@ -248,6 +258,7 @@ export const AccountPasswordChangeSchema = z.object({
   description: z.any().optional(),
   phone: z.any().optional(),
   creator: z.any().optional(),
+  vlanId: z.any()
 });
 export type AccountPasswordChangeType = z.infer<
   typeof AccountPasswordChangeSchema
@@ -255,6 +266,7 @@ export type AccountPasswordChangeType = z.infer<
 
 export const AccountDeleteSchema = z.object({
   userid: z.any().optional(),
+  vlanId: any().optional(),
 });
 export type AccountDeleteSchemaType = z.infer<typeof AccountDeleteSchema>;
 

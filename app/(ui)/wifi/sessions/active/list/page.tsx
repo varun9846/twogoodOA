@@ -14,6 +14,7 @@ import { PageProps } from "@/.next/types/app/layout";
 interface ActiveSessionListProps extends PageProps {
   filter?: Record<string, any> | null; // filter as an object or null
   userId?: string;                    // Assuming userId is a string
+  vlanId?: any;
   sessionData?: (count: number) => void; // Function type with count as a number
   refresh?: (activityListLoadData: any) => void; // Replace `any` with the exact type if possible
 }
@@ -22,6 +23,7 @@ interface ActiveSessionListProps extends PageProps {
 export default function ActiveSessionList({
   filter = null,
   userId,
+  vlanId,
   sessionData = () => {},
   refresh = () => {}
 }: ActiveSessionListProps) {
@@ -45,14 +47,15 @@ export default function ActiveSessionList({
       state = {
         ...pageState,
         filter: {
-          userId
+          userId,
+          vlan: { id: vlanId }
         }
       };
     }
     setPageState(state);
     loadData(state);
     refresh(loadData);
-  }, [filter, userId]);
+  }, [filter, userId, vlanId]);
 
   const loadData = async (req = pageState) => {
     setPageState(old => ({ 
@@ -86,7 +89,7 @@ export default function ActiveSessionList({
         ...old, 
         isLoading: true 
       }))
-      let data = await logoutSession(mac);
+      let data = await logoutSession(mac, pageState.filter?.vlan?.id);
       if (data) {
         ShowToast("success", "Logout Successfuly");
         loadData(pageState);

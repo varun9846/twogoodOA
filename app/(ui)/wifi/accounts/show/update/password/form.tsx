@@ -94,7 +94,8 @@ const Form: React.FC<props> = ({ onCancel, userData }) => {
         code: userData.code,
         phone: userData.phone || "",
         description: userData.description || "",
-        creator: userName
+        creator: userName,
+        vlanId: userData.vlanId
       };
 
       let data = await updateAccount(reqData);

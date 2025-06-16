@@ -14,8 +14,16 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
     try {
 
         const requestBody = SearchSchema.parse(await request.json());
-        const { id, code } = requestBody;
+        const { id, code, vlanId } = requestBody;
         
+        const vlanExist = await db.vlan.findFirst({ where: { id: vlanId }, include: { site: true } });
+        
+        if (!vlanExist || !vlanExist.site || !vlanExist.site.url) {
+            throw new StopError(
+                "Error: No Vlan or No Site Defined for Vlan or URL not defined"
+            );
+        }
+
         if ((!id || isEmpty(id) || id == null) && (!code || isEmpty(code) || code == null)) {
             throw new StopError("UserId or Code is must be provded!");
         }
@@ -33,7 +41,8 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
 
         const res = await callVSG(
             VSGApis.account_get,
-            reqData            
+            vlanExist.site,
+            reqData  
         );
 
         if (res) {

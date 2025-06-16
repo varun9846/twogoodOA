@@ -119,7 +119,7 @@ export default function Page() {
         return [
           // eslint-disable-next-line react/jsx-key
           <Link
-            href={`/wifi/accounts/show?userId=${params.row.userid}&code=${params.row.code}`}
+            href={`/wifi/accounts/show?userId=${params.row.userid}&code=${params.row.code}&vlanId=${pageState.filter.vlan.id}`}
           >
             <GridActionsCellItem
               icon={<Icon icon="mdi:show" width={20} />}

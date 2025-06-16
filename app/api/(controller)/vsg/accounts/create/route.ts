@@ -29,11 +29,27 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
             count,
             enabled,
             add_transaction,
-            plan_name
+            plan,
+            vlan
         } = requestBody;
+
+        const vlanExist = await db.vlan.findFirst({ where: { id: vlan.id }, include: { site: true } });
+
+        if (!vlanExist || !vlanExist.site || !vlanExist.site.url) {
+            throw new StopError(
+                "Error: No Vlan or No Site Defined for Vlan found or URL not defined"
+            );
+        }
+
+        if (!plan || !plan.label) {
+            throw new StopError(
+                "Error: Plan name is must"
+            );
+        }
 
         const res = await callVSG(
             VSGApis.account_add,
+            vlanExist.site,
             {
                 userid,
                 password,
@@ -44,7 +60,7 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
                 count,
                 enabled,
                 add_transaction,
-                plan_name
+                plan_name: plan.label,
             }
         );
 

@@ -6,14 +6,24 @@ import parseResponse from "../../parsers/VSGResParser";
 import { callVSG } from "../../VSGHelper";
 import VSGApis from "../../VSGApis";
 import { isEmpty } from "lodash";
+import { db } from "@/app/db/prisma/mysql";
 
 export async function POST( request: NextRequest, nextResponse: NextResponse) {
     const response = new ResponseDTO();
     try {
         const requestBody = AccountDeleteSchema.parse(await request.json());
         const {
-            userid
+            userid,
+            vlanId
         } = requestBody;
+
+        const vlanExist = await db.vlan.findFirst({ where: { id: vlanId }, include: { site: true } });
+
+        if (!vlanExist || !vlanExist.site || !vlanExist.site.url) {
+            throw new StopError(
+                "Error: No Vlan or No Site Defined for Vlan or URL not defined"
+            );
+        }
 
         if ((!userid || isEmpty(userid) || userid == null)) {
             throw new StopError("UserId is must be provded!");
@@ -25,6 +35,7 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
 
         const res = await callVSG(
             VSGApis.account_delete,
+            vlanExist.site,
             reqData            
         );
 
