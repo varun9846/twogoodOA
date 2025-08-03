@@ -4,8 +4,8 @@ import datetime
 
 # Constants
 API_ENDPOINT = "http://localhost:3000/api/asp/sessions/sync"
-START_DATE = "2025-05-21 00:00:00"
-END_DATE = "2025-06-01 23:59:59"
+START_DATE = "2025-07-31 20:00:00"
+END_DATE = "2025-08-01 20:00:00"
 MAX_RECORDS = 10000
 INITIAL_INTERVAL_HOURS = 24
 
@@ -19,15 +19,15 @@ def fetch_data(from_datetime, to_datetime):
         "pageSize": MAX_RECORDS,
         "vlan": [
 
-            # 656    #PDO Fahud Camp
-            # ,648    #PDO Marmul Camp
-            # ,649    #PDO Nimr Camp
-            # ,655    #PDO Rima Camp
-            # ,660    #PDO - Bhaja - Camp
-            # ,670    #PDO - Kawther - Camp
-            # ,658    #PDO - Lekhwair - Camp
-            # ,661    #PDO - Qran - Alam - Camp
-            # ,659    #PDO - Yabil - Camp
+            # 656    #PDO Fahud Camp.
+            # ,648    #PDO Marmul Camp.
+            # ,649    #PDO Nimr Camp.
+            # ,655    #PDO Rima Camp.
+            # ,660    #PDO - Bhaja - Camp.
+            # ,670    #PDO - Kawther - Camp.
+            # ,658    #PDO - Lekhwair - Camp.
+            # ,661    #PDO - Qran - Alam - Camp.
+            # ,659    #PDO - Yabil - Camp.
 
             # 648 # PDO Marmul Camp
 
@@ -36,14 +36,20 @@ def fetch_data(from_datetime, to_datetime):
             # 233,    #City Centre Qurum
             # 518,    #City Centre Sohar
 
-            # 642, 643, 644, 662,  #Salalah Khareef
+            # 642, 643, 644, 662,  #Salalah
+            643,	#Omantel-Awqad-Park
+            662,	#Omantel-ITIN-Park-New
+            715,	#Awdhat-Almadhi-Salalah
+            716,	#Omantel-Uptown
+            717,    #Khareef Al - Haffa    Salalah
+            718,    #Al - Marouj Salalah
             # 601, 604  #LNG
 
             #Bank Sohar
-            706, #Bank Sohar Al - Khuwair VLAN - 706
-            707, #Bank Sohar Al - Khuwair Guest VLAN - 707
-            708, #Bank Sohar Water Front VLAN - 708
-            709 #Bank Sohar Water Front Guest - 709
+            # 706, #Bank Sohar Al - Khuwair VLAN - 706
+            # 707, #Bank Sohar Al - Khuwair Guest VLAN - 707
+            # 708, #Bank Sohar Water Front VLAN - 708
+            # 709 #Bank Sohar Water Front Guest - 709
 
         ]
     }
