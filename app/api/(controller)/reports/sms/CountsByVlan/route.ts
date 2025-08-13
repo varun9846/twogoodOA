@@ -13,6 +13,7 @@ export async function POST(request: NextRequest) {
     const body = await request.formData();
     const csvFile = body.get("csv") as File;
     const toEmail = body.get("toEmail")?.toString() || ""; // optional now
+    const ccEmails = body.get("ccEmails")?.toString() || ""; // optional now
     const viewBy = body.get("viewBy")?.toString() || "day"; // day, hour, or month
     const startDate = body.get("startDate")?.toString() || "";
     const endDate = body.get("endDate")?.toString() || "";
@@ -77,7 +78,6 @@ export async function POST(request: NextRequest) {
       endDate,
       viewBy
     );
-    console.log("Data fetched from DB:", data.length, "rows");
 
     const htmlReport = generateHtmlReport(
       data,
@@ -105,6 +105,7 @@ export async function POST(request: NextRequest) {
       console.log("Sending email to:", toEmail);
       await sendMailWithAttachment({
         to: toEmail,
+        cc: ccEmails,
         subject: `VLAN Usage Report (${startDate} to ${endDate})`,
         text: `Attached is the VLAN usage report grouped by ${viewBy}.`,
         attachments: [{ filename: fileName, path: pdfPath }]
