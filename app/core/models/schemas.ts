@@ -220,6 +220,98 @@ export type AccountSearchSchemaType = z.infer<
   typeof AccountSearchSchema
 >;
 
+export const AccountExportSchema = z
+  .object({
+    userId: z.string().optional(),
+
+    site: z
+      .object({
+        value: z.string().optional(),
+        label: z.string().optional(),
+        id: z.string().min(1, "Site ID is required"),
+      })
+      .optional(),
+
+    vlan: z
+      .object({
+        value: z.string().optional(),
+        label: z.string().optional(),
+        id: z.string().min(1, "VLAN ID is required"),
+      })
+      .optional(),
+
+    plan: z
+      .object({
+        value: z.string().optional(),
+        label: z.string().min(1, "Plan label is required"),
+        id: z.string().min(1, "Plan ID is required"),
+      })
+      .optional(),
+
+    // Optional if cron is defined
+    dateRange: z
+      .object({
+        startDate: z.any(),
+        endDate: z.any(),
+      })
+      .partial()
+      .optional(),
+
+    // Define cron schedule
+    cronSchedule: z
+      .object({
+        type: z.enum(["hourly", "daily", "weekly", "monthly", "interval"]),
+        intervalMinutes: z.number().positive().optional(), // only for "interval"
+      })
+      .optional(),
+  })
+  .superRefine((data, ctx) => {
+    const hasSite = data.site?.id;
+    const hasCron = !!data.cronSchedule;
+
+    if (!hasSite) {
+      if (!data.vlan?.id) {
+        ctx.addIssue({
+          path: ["vlan", "id"],
+          code: z.ZodIssueCode.custom,
+          message: "VLAN is required if Site is not selected",
+        });
+      }
+
+      if (!data.plan?.id) {
+        ctx.addIssue({
+          path: ["plan", "id"],
+          code: z.ZodIssueCode.custom,
+          message: "Plan is required if Site is not selected",
+        });
+      }
+    }
+
+    // dateRange is required only if cronSchedule is not set
+    if (!hasCron) {
+      if (!data.dateRange?.startDate || !data.dateRange?.endDate) {
+        ctx.addIssue({
+          path: ["dateRange"],
+          code: z.ZodIssueCode.custom,
+          message: "Start and end date are required unless using a cron schedule",
+        });
+      }
+    }
+
+    // If interval type, intervalMinutes must be given
+    if (data.cronSchedule?.type === "interval" && !data.cronSchedule.intervalMinutes) {
+      ctx.addIssue({
+        path: ["cronSchedule", "intervalMinutes"],
+        code: z.ZodIssueCode.custom,
+        message: "Interval minutes must be specified when using interval cron type",
+      });
+    }
+  });
+
+export type AccountExportSchemaType = z.infer<
+  typeof AccountExportSchema
+>;
+
 export const AccountCreateSchema = z.object({
   userid: z.string().min(1).max(30),
   password: z.string().min(1).max(30),

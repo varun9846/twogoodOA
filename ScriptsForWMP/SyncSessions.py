@@ -4,8 +4,8 @@ import datetime
 
 # Constants
 API_ENDPOINT = "http://localhost:3000/api/asp/sessions/sync"
-START_DATE = "2025-05-21 00:00:00"
-END_DATE = "2025-06-01 23:59:59"
+START_DATE = "2025-08-01 20:00:00"
+END_DATE = "2025-08-2 20:00:00"
 MAX_RECORDS = 10000
 INITIAL_INTERVAL_HOURS = 24
 
@@ -19,15 +19,15 @@ def fetch_data(from_datetime, to_datetime):
         "pageSize": MAX_RECORDS,
         "vlan": [
 
-            # 656    #PDO Fahud Camp
-            # ,648    #PDO Marmul Camp
-            # ,649    #PDO Nimr Camp
-            # ,655    #PDO Rima Camp
-            # ,660    #PDO - Bhaja - Camp
-            # ,670    #PDO - Kawther - Camp
-            # ,658    #PDO - Lekhwair - Camp
-            # ,661    #PDO - Qran - Alam - Camp
-            # ,659    #PDO - Yabil - Camp
+            # 656    #PDO Fahud Camp.
+            # ,648    #PDO Marmul Camp.
+            # ,649    #PDO Nimr Camp.
+            # ,655    #PDO Rima Camp.
+            # ,660    #PDO - Bhaja - Camp.
+            # ,670    #PDO - Kawther - Camp.
+            # ,658    #PDO - Lekhwair - Camp.
+            # ,661    #PDO - Qran - Alam - Camp.
+            # ,659    #PDO - Yabil - Camp.
 
             # 648 # PDO Marmul Camp
 
@@ -36,14 +36,64 @@ def fetch_data(from_datetime, to_datetime):
             # 233,    #City Centre Qurum
             # 518,    #City Centre Sohar
 
-            # 642, 643, 644, 662,  #Salalah Khareef
-            # 601, 604  #LNG
+            # Khareef Salalah
+            643,	#Omantel-Awqad-Park
+            662,	#Omantel-ITIN-Park-New
+            715,	#Awdhat-Almadhi-Salalah
+            716,	#Omantel-Uptown
+            717,    #Khareef Al - Haffa    Salalah
+            718,    #Al - Marouj Salalah
+
+            # LNG
+            # 601, 604
+
 
             #Bank Sohar
-            706, #Bank Sohar Al - Khuwair VLAN - 706
-            707, #Bank Sohar Al - Khuwair Guest VLAN - 707
-            708, #Bank Sohar Water Front VLAN - 708
-            709 #Bank Sohar Water Front Guest - 709
+            # 706, #Bank Sohar Al - Khuwair VLAN - 706
+            # 707, #Bank Sohar Al - Khuwair Guest VLAN - 707
+            # 708, #Bank Sohar Water Front VLAN - 708
+            # 709 #Bank Sohar Water Front Guest - 709
+
+
+            #PDO-Tac
+            # 704,  # PDO-TAC-Amaal-Extension-Camp
+            # 702,  # PDO-TAC-Bahja-STS
+            # 698,  # PDO-TAC-Qarnalam-IFM
+            # 694,  # PDO-TAC-Marmul-IFM
+            # 693,  # PDO-TAC-Marmul-Schlumberger
+            # 703,  # PDO-TAC-Amal-Arabian-Industry
+            # 700,  # PDO-TAC-Saih-Rawl-STS
+            # 699,  # PDO-TAC-Saih-Rawl-Arabian-Ind
+            # 696,  # PDO-TAC-Marmul-NCC
+            # 695,  # PDO-TAC-Marmul-STS
+            # 692,  # PDO-TAC-Marmul-Truck-Oman
+            # 689,  # PDO-TAC-Nimr-STS
+            # 690,  # PDO-TAC-Nimr-Al-Ghoubra
+            # 684,  # PDO-TAC-Rima-Anwar-Sadad
+            # 687,  # PDO-TAC-Nimr-Shaleem-Petroleum
+            # 688,  # PDO-TAC-Nimr-Al-Haroosy
+            # 686,  # PDO-TAC-Nimr-IFM
+            # 685,  # PDO-TAC-Nimr-Rabua-Camp
+            # 683,  # PDO-TAC-Nimr-Maha Jadit
+            # 212,  # Markaz-Al-Bhaja
+            # 697,  # PDO-TAC-Bahja-MTC
+            # 675,  # PDO-TAC-Glafar-Camp
+            # 680,  # PDO-TAC-Enerflex
+            # 678,  # PDO-TAC-IFM-Rehab
+            # 679,  # PDO-TAC-Arabian-Industry-Lekhwair
+            # 677,  # PDO-TAC-Najed-Al-Ahlia-Camp
+            # 673,  # PDO TAC-Haima-Camp-2
+            # 672,  # PDO TAC-Haima-Camp-1
+            # 669,  # PDO TAC-IFM-Kawther
+            # 668,  # PDO TAC-Yabil-STS
+            # 667,  # PDO TAC-Yabil-Arabian
+            # 665,  # PDO TAC-Bahja-Power-TECH
+            # 674,  # PDO TAC-Harweel-Arabian-Industry
+            # 654,  # Fahud
+            # 682,  # PDO-TAC-STS - Amal
+            # 653,  # PDO TAC-Lekhwair-IFM
+            # 652,  # Lekhwair
+            # 676,  # PDO-TAC-Offset-2-Camp
 
         ]
     }

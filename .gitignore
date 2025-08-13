@@ -60,3 +60,4 @@ certificates
 public/images/uploads/
 
 tmp/
+session_sync.log

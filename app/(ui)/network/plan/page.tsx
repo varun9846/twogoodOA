@@ -55,13 +55,13 @@ function Plans({ site }) {
     pageSize: 20,
     keyword: "",
     isForm: false,
-    editRow: null,
+    editRow: null
   });
 
   const setIsForm = (f) => {
     setPageState((old) => ({
       ...old,
-      isForm: f,
+      isForm: f
     }));
   };
 
@@ -69,7 +69,7 @@ function Plans({ site }) {
     if (site) {
       loadData({
         ...pageState,
-        id: site.id,
+        id: site.id
       });
     }
   }, [pageState.page, pageState.pageSize, pageState.keyword, site]);
@@ -78,6 +78,8 @@ function Plans({ site }) {
     setPageState((old) => ({
       ...old,
       isLoading: true,
+      data: [],
+      total: 0
     }));
     let data = await planQueryAll(req);
     if (data && data.list && data.total) {
@@ -85,12 +87,14 @@ function Plans({ site }) {
         ...old,
         isLoading: false,
         data: data.list,
-        total: data.total,
+        total: data.total
       }));
     } else {
       setPageState((old) => ({
         ...old,
         isLoading: false,
+        data: [],
+        total: 0
       }));
     }
   };
@@ -103,24 +107,24 @@ function Plans({ site }) {
           label: "Yes",
           onClick: async () => {
             syncVlansToDB();
-          },
+          }
         },
         {
-          label: "Cancel",
-        },
-      ],
+          label: "Cancel"
+        }
+      ]
     });
   };
 
   const syncVlansToDB = async () => {
     setPageState((old) => ({
       ...old,
-      isLoading: true,
+      isLoading: true
     }));
     let data = await syncPlans({ id: site.id });
     setPageState((old) => ({
       ...old,
-      isLoading: false,
+      isLoading: false
     }));
   };
 
@@ -145,13 +149,13 @@ function Plans({ site }) {
               setPageState((old) => ({
                 ...old,
                 isForm: true,
-                editRow: params.row,
+                editRow: params.row
               }));
             }}
             showInMenu
-          />,
+          />
         ];
-      },
+      }
     },
     {
       field: "Sr",
@@ -164,12 +168,12 @@ function Plans({ site }) {
           params.api.state.pagination.paginationModel.page *
             params.api.state.pagination.paginationModel.pageSize
         );
-      },
+      }
     },
     {
       field: "plan_id",
       headerName: "Plan ID",
-      width: 60,
+      width: 60
     },
     {
       field: "plan_name",
@@ -183,27 +187,27 @@ function Plans({ site }) {
             amountOfWords={2}
           />
         );
-      },
+      }
     },
     {
       field: "duration_mins",
       headerName: "Duration Mins",
-      width: 100,
+      width: 100
     },
     {
       field: "volume_limit",
       headerName: "Volume Limit",
-      width: 100,
+      width: 100
     },
     {
       field: "Volume_megabytes",
       headerName: "Volume MB",
-      width: 100,
+      width: 100
     },
     {
       field: "dl_limit",
       headerName: "DL Limit",
-      width: 70,
+      width: 70
     },
     {
       field: "dl_bandwidth",
@@ -220,12 +224,12 @@ function Plans({ site }) {
             amountOfWords={3}
           />
         );
-      },
+      }
     },
     {
       field: "up_limit",
       headerName: "UP Limit",
-      width: 70,
+      width: 70
     },
     {
       field: "up_bandwidth",
@@ -242,18 +246,18 @@ function Plans({ site }) {
             amountOfWords={3}
           />
         );
-      },
+      }
     },
     {
       field: "public_ip",
       headerName: "Public IP",
-      width: 70,
+      width: 70
     },
     {
       field: "relogin",
       headerName: "Relogin",
-      width: 60,
-    },
+      width: 60
+    }
   ];
 
   return (
@@ -283,14 +287,14 @@ function Plans({ site }) {
           onChange={(e) => {
             setPageState((old) => ({
               ...old,
-              ...e,
+              ...e
             }));
           }}
           getRowId={(r) => r.plan_id}
         />
       </div>
-      {/* <Drawer 
-          anchor="right" 
+      {/* <Drawer
+          anchor="right"
           open={pageState.isForm}
         >
           <Form
