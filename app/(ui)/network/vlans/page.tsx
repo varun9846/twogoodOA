@@ -14,11 +14,14 @@ import {
   GridDeleteIcon,
   GridRenderCellParams,
   GridAlignment,
+  GridExpandMoreIcon,
 } from "@mui/x-data-grid";
 import Readmore from "@/app/core/components/Readmore";
 import { createVlan, updateVlan, vlansQueryAll } from "../../_api/vlans";
 import { LoadingButton } from "@mui/lab";
 import { includes } from "lodash";
+import VlanFilterForm from "./filterForm/filterForm";
+import { Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
 
 export default function Page() {
   //const session = useSession();
@@ -70,6 +73,8 @@ export default function Page() {
       setPageState((old) => ({
         ...old,
         isLoading: false,
+        data: [],
+        total: 0
       }));
     }
   };
@@ -317,6 +322,23 @@ export default function Page() {
               </LoadingButton>
             </div>
           </div>
+          <Accordion>
+            <AccordionSummary expandIcon={<GridExpandMoreIcon />}>
+              Filters
+            </AccordionSummary>
+            <AccordionDetails>
+              <VlanFilterForm
+                onSubmit={({ keyword }) => {
+                  setPageState((old) => ({
+                    ...old,
+                    keyword,
+                    page: 0, // Reset to first page
+                  }));
+                }}
+                isLoading={pageState.isLoading}
+              />
+            </AccordionDetails>
+          </Accordion>
         </div>
         <div className="px-2">
           <DataTable
