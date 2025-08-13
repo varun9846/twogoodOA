@@ -1376,7 +1376,7 @@ export async function getSMSSummaryOutbox({
   return await runQuery(query);
 }
 
-export async function getCountFromAntlabsLogTableByVlan(
+export async function querySMSUsageReport(
   vlanIds: string[],
   start: string,
   end: string,
@@ -1384,34 +1384,86 @@ export async function getCountFromAntlabsLogTableByVlan(
 ) {
   if (!vlanIds || vlanIds.length === 0) return [];
 
-  // Determine PostgreSQL date format
-  let dateFormat = "YYYY-MM-DD";
-  if (viewBy === "hour") dateFormat = "YYYY-MM-DD HH24:00";
-  else if (viewBy === "month") dateFormat = "YYYY-MM";
-
-  // Escape VLAN IDs and prepare string for IN clause
+  // Prepare the VLAN list for SQL (quoted and comma-separated)
   const quotedVlans = vlanIds.map((v) => `'${v}'`).join(",");
 
+  // Determine the date format for grouping
+  const groupByFormat =
+    viewBy === "hour"
+      ? "YYYY-MM-DD HH24:00"
+      : viewBy === "month"
+      ? "YYYY-MM"
+      : "YYYY-MM-DD";
+
   const query = `
+    WITH params AS (
+      SELECT
+        ARRAY[${quotedVlans}]::text[] AS vlan_list,
+        '${viewBy}'::text AS group_by,
+        '${start}'::timestamp AS start_date,
+        '${end}'::timestamp AS end_date
+    ),
+
+    grouping AS (
+      SELECT
+        CASE
+          WHEN group_by = 'hour' THEN 'YYYY-MM-DD HH24:00'
+          WHEN group_by = 'month' THEN 'YYYY-MM'
+          ELSE 'YYYY-MM-DD'
+        END AS fmt
+      FROM params
+    ),
+
+    sent AS (
+      SELECT
+        l.vlan_id,
+        TO_CHAR(o.created_dtm, (SELECT fmt FROM grouping)) AS period,
+        COUNT(*) AS sent_count
+      FROM outbox AS o
+      JOIN antlabs_log AS l ON l.msg_id = o.msgid
+      CROSS JOIN params p
+      WHERE
+        o.created_dtm BETWEEN p.start_date AND p.end_date
+        AND l.vlan_id = ANY(p.vlan_list)
+      GROUP BY l.vlan_id, period
+    ),
+
+    unsent AS (
+      SELECT
+        l.vlan_id,
+        TO_CHAR(o.created_dtm, (SELECT fmt FROM grouping)) AS period,
+        COUNT(*) AS unsent_count
+      FROM unsent AS o
+      JOIN antlabs_log AS l ON l.msg_id = o.msgid
+      CROSS JOIN params p
+      WHERE
+        o.created_dtm BETWEEN p.start_date AND p.end_date
+        AND l.vlan_id = ANY(p.vlan_list)
+      GROUP BY l.vlan_id, period
+    )
+
     SELECT
-      l.vlan_id,
-      TO_CHAR(l.created_dtm, '${dateFormat}') AS date,
-      COUNT(*) AS total
-    FROM antlabs_log AS l
-    WHERE
-      l.vlan_id IN (${quotedVlans})
-      AND l.created_dtm BETWEEN '${start}' AND '${end}'
-    GROUP BY l.vlan_id, TO_CHAR(l.created_dtm, '${dateFormat}')
-    ORDER BY l.vlan_id, date
+      COALESCE(s.vlan_id, u.vlan_id) AS vlan_id,
+      COALESCE(s.period, u.period) AS period,
+      COALESCE(s.sent_count, 0) + COALESCE(u.unsent_count, 0) AS total,
+      COALESCE(s.sent_count, 0) AS sent,
+      COALESCE(u.unsent_count, 0) AS unsent,
+      ROUND(
+        CASE
+          WHEN (COALESCE(s.sent_count, 0) + COALESCE(u.unsent_count, 0)) > 0
+          THEN (COALESCE(s.sent_count, 0) * 100.0) /
+               (COALESCE(s.sent_count, 0) + COALESCE(u.unsent_count, 0))
+          ELSE 0
+        END, 2
+      ) AS sent_ratio_percent
+    FROM sent s
+    FULL OUTER JOIN unsent u
+      ON s.vlan_id = u.vlan_id AND s.period = u.period
+    ORDER BY vlan_id, period;
   `;
 
-  console.log(
-    "------------------------------------------------------------------------------------------------------------------------------"
-  );
+  console.log("Generated SQL Query:");
   console.log(query);
-  console.log(
-    "------------------------------------------------------------------------------------------------------------------------------"
-  );
 
   return await runQuery(query);
 }
