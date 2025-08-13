@@ -18,6 +18,7 @@ export async function POST(request: NextRequest) {
     const toEmail = body.get("toEmail")?.toString() || ""; // optional now
     const title = body.get("title")?.toString() || ""; // optional title
     const description = body.get("description")?.toString() || ""; // optional description
+    const ccEmails = body.get("ccEmails")?.toString() || ""; // optional now
     const viewBy = body.get("viewBy")?.toString() || "day"; // day, hour, or month
     const startDate = body.get("startDate")?.toString() || "";
     const endDate = body.get("endDate")?.toString() || "";
@@ -113,6 +114,7 @@ export async function POST(request: NextRequest) {
           description && description != ""
             ? description
             : `Attached is the SMS usage report grouped by ${viewBy}.`,
+        cc: ccEmails,
         attachments: [{ filename: fileName, path: pdfPath }]
       });
       console.log("Email sent successfully");

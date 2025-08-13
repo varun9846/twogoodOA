@@ -141,6 +141,7 @@ enum Status {
 
 enum ExportType {
   session_csv
+  accounts_csv
 }
 
 model ExportJobs {
