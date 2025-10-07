@@ -1,0 +1,274 @@
+D:\Projects\OmantelApp\ScriptsForWMP\venv\Scripts\python.exe D:\Projects\OmantelApp\ScriptsForWMP\SyncSessions.py
+Fetching data from 2025-02-28 00:00:00 to 2025-03-01 00:00:00
+Success: Success
+Some sessions failed to store: 4 failed records.
+VLAN 656 error: Sessions are 0
+VLAN 704 error: Sessions are 0
+VLAN 699 error: Sessions are 0
+VLAN 697 error: Sessions are 0
+VLAN counts: 212 - 478
+VLAN counts: 648 - 1095
+VLAN counts: 649 - 660
+VLAN counts: 652 - 447
+VLAN counts: 653 - 152
+VLAN counts: 654 - 73
+VLAN counts: 655 - 1063
+VLAN counts: 658 - 393
+VLAN counts: 659 - 861
+VLAN counts: 660 - 706
+VLAN counts: 661 - 965
+VLAN counts: 665 - 381
+VLAN counts: 667 - 303
+VLAN counts: 668 - 556
+VLAN counts: 669 - 132
+VLAN counts: 670 - 118
+VLAN counts: 672 - 216
+VLAN counts: 673 - 156
+VLAN counts: 674 - 659
+VLAN counts: 675 - 1
+VLAN counts: 676 - 87
+VLAN counts: 677 - 167
+VLAN counts: 678 - 142
+VLAN counts: 679 - 982
+VLAN counts: 680 - 79
+VLAN counts: 682 - 778
+VLAN counts: 683 - 81
+VLAN counts: 684 - 74
+VLAN counts: 685 - 89
+VLAN counts: 686 - 262
+VLAN counts: 687 - 25
+VLAN counts: 688 - 198
+VLAN counts: 689 - 459
+VLAN counts: 690 - 9
+VLAN counts: 692 - 71
+VLAN counts: 693 - 15
+VLAN counts: 694 - 275
+VLAN counts: 695 - 558
+VLAN counts: 696 - 56
+VLAN counts: 698 - 166
+VLAN counts: 700 - 312
+VLAN counts: 702 - 333
+VLAN counts: 703 - 394
+Successfully fetched 15027 records.
+Fetching data from 2025-03-01 00:00:00 to 2025-03-02 00:00:00
+
+Process finished with exit code -1
+\\
+
+D:\Projects\OmantelApp\ScriptsForWMP\venv\Scripts\python.exe D:\Projects\OmantelApp\ScriptsForWMP\SyncSessions.py
+Fetching data from 2025-03-01 00:00:00 to 2025-03-04 00:00:00
+Success: Success
+Some sessions failed to store: 4 failed records.
+VLAN 656 error: Sessions are 0
+VLAN 704 error: Sessions are 0
+VLAN 699 error: Sessions are 0
+VLAN 697 error: Sessions are 0
+VLAN counts: 212 - 1355
+VLAN counts: 648 - 3562
+VLAN counts: 649 - 1957
+VLAN counts: 652 - 1200
+VLAN counts: 653 - 468
+VLAN counts: 654 - 244
+VLAN counts: 655 - 3691
+VLAN counts: 658 - 1754
+VLAN counts: 659 - 3691
+VLAN counts: 660 - 2789
+VLAN counts: 661 - 3809
+VLAN counts: 665 - 1091
+VLAN counts: 667 - 937
+VLAN counts: 668 - 1798
+VLAN counts: 669 - 450
+VLAN counts: 670 - 602
+VLAN counts: 672 - 607
+VLAN counts: 673 - 336
+VLAN counts: 674 - 2127
+VLAN counts: 675 - 22
+VLAN counts: 676 - 351
+VLAN counts: 677 - 491
+VLAN counts: 678 - 397
+VLAN counts: 679 - 2654
+VLAN counts: 680 - 272
+VLAN counts: 682 - 2530
+VLAN counts: 683 - 261
+VLAN counts: 684 - 206
+VLAN counts: 685 - 326
+VLAN counts: 686 - 714
+VLAN counts: 687 - 96
+VLAN counts: 688 - 785
+VLAN counts: 689 - 1271
+VLAN counts: 690 - 26
+VLAN counts: 692 - 327
+VLAN counts: 693 - 38
+VLAN counts: 694 - 842
+VLAN counts: 695 - 1890
+VLAN counts: 696 - 176
+VLAN counts: 698 - 414
+VLAN counts: 700 - 730
+VLAN counts: 702 - 1100
+VLAN counts: 703 - 1449
+Successfully fetched 49836 records.
+Fetching data from 2025-03-04 00:00:00 to 2025-03-07 00:00:00
+Waiting for next call:   0%|          | 0/5 [00:00<?, ?s/s]Success: Success
+Some sessions failed to store: 5 failed records.
+VLAN 656 error: Sessions are 0
+VLAN 704 error: Sessions are 0
+VLAN 693 error: Sessions are 0
+VLAN 699 error: Sessions are 0
+VLAN 697 error: Sessions are 0
+VLAN counts: 212 - 1303
+VLAN counts: 648 - 3739
+VLAN counts: 649 - 2273
+VLAN counts: 652 - 1240
+VLAN counts: 653 - 433
+VLAN counts: 654 - 194
+VLAN counts: 655 - 3566
+VLAN counts: 658 - 1395
+VLAN counts: 659 - 3054
+VLAN counts: 660 - 2544
+VLAN counts: 661 - 3866
+VLAN counts: 665 - 1071
+VLAN counts: 667 - 1086
+VLAN counts: 668 - 1943
+VLAN counts: 669 - 508
+VLAN counts: 670 - 617
+VLAN counts: 672 - 625
+VLAN counts: 673 - 354
+VLAN counts: 674 - 2143
+VLAN counts: 675 - 21
+VLAN counts: 676 - 316
+VLAN counts: 677 - 438
+VLAN counts: 678 - 404
+VLAN counts: 679 - 2911
+VLAN counts: 680 - 283
+VLAN counts: 682 - 2566
+VLAN counts: 683 - 275
+VLAN counts: 684 - 208
+VLAN counts: 685 - 294
+VLAN counts: 686 - 723
+VLAN counts: 687 - 134
+VLAN counts: 688 - 765
+VLAN counts: 689 - 1316
+VLAN counts: 690 - 37
+VLAN counts: 692 - 260
+VLAN counts: 694 - 874
+VLAN counts: 695 - 2093
+VLAN counts: 696 - 247
+VLAN counts: 698 - 492
+VLAN counts: 700 - 788
+VLAN counts: 702 - 1118
+VLAN counts: 703 - 1394
+Successfully fetched 49911 records.
+Fetching data from 2025-03-07 00:00:00 to 2025-03-10 00:00:00
+Traceback (most recent call last):
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python38\lib\socket.py", line 669, in readinto
+    return self._sock.recv_into(b)
+ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Projects\OmantelApp\ScriptsForWMP\SyncSessions.py", line 185, in <module>
+    failed_records, total_records_collected, vlan_counts_total = sync_data(START_DATE, END_DATE)
+  File "D:\Projects\OmantelApp\ScriptsForWMP\SyncSessions.py", line 122, in sync_data
+    result = fetch_data(from_datetime_str, to_datetime_str)
+  File "D:\Projects\OmantelApp\ScriptsForWMP\SyncSessions.py", line 101, in fetch_data
+    response = requests.post(API_ENDPOINT, json=payload, verify=False)
+  File "D:\Projects\OmantelApp\ScriptsForWMP\venv\lib\site-packages\requests\api.py", line 115, in post
+    return request("post", url, data=data, json=json, **kwargs)
+  File "D:\Projects\OmantelApp\ScriptsForWMP\venv\lib\site-packages\requests\api.py", line 59, in request
+    return session.request(method=method, url=url, **kwargs)
+  File "D:\Projects\OmantelApp\ScriptsForWMP\venv\lib\site-packages\requests\sessions.py", line 589, in request
+    resp = self.send(prep, **send_kwargs)
+  File "D:\Projects\OmantelApp\ScriptsForWMP\venv\lib\site-packages\requests\sessions.py", line 703, in send
+    r = adapter.send(request, **kwargs)
+  File "D:\Projects\OmantelApp\ScriptsForWMP\venv\lib\site-packages\requests\adapters.py", line 667, in send
+    resp = conn.urlopen(
+  File "D:\Projects\OmantelApp\ScriptsForWMP\venv\lib\site-packages\urllib3\connectionpool.py", line 789, in urlopen
+    response = self._make_request(
+  File "D:\Projects\OmantelApp\ScriptsForWMP\venv\lib\site-packages\urllib3\connectionpool.py", line 536, in _make_request
+    response = conn.getresponse()
+  File "D:\Projects\OmantelApp\ScriptsForWMP\venv\lib\site-packages\urllib3\connection.py", line 464, in getresponse
+    httplib_response = super().getresponse()
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python38\lib\http\client.py", line 1344, in getresponse
+    response.begin()
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python38\lib\http\client.py", line 307, in begin
+    version, status, reason = self._read_status()
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python38\lib\http\client.py", line 268, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python38\lib\socket.py", line 669, in readinto
+    return self._sock.recv_into(b)
+KeyboardInterrupt
+
+Process finished with exit code -1073741510 (0xC000013A: interrupted by Ctrl+C)
+
+
+
+
+
+
+
+
+
+
+
+
+# 🔹 VLANs
+vlans = {
+    658: "PDO - Lekhwair - Camp",
+    659: "PDO - Yabil - Camp",
+    660: "PDO - Bhaja - Camp",
+    661: "PDO - Qran - Alam - Camp",
+    670: "PDO - Kawther - Camp",
+    648: "PDO Marmul Camp",
+    649: "PDO Nimr Camp",
+    655: "PDO Rima Camp",
+    656: "PDO Fahud Camp",
+    212: "Markaz-Al-Bhaja",
+    652: "Lekhwair",
+    653: "PDO TAC-Lekhwair-IFM",
+    654: "Fahud",
+    665: "PDO TAC-Bahja-Power-TECH",
+    667: "PDO TAC-Yabil-Arabian",
+    668: "PDO TAC-Yabil-STS",
+    669: "PDO TAC-IFM-Kawther",
+    672: "PDO TAC-Haima-Camp-1",
+    673: "PDO TAC-Haima-Camp-2",
+    674: "PDO TAC-Harweel-Arabian-Industry",
+    675: "PDO-TAC-Glafar-Camp",
+    676: "PDO-TAC-Offset-2-Camp",
+    677: "PDO-TAC-Najed-Al-Ahlia-Camp",
+    678: "PDO-TAC-IFM-Rehab",
+    679: "PDO-TAC-Arabian-Industry-Lekhwair",
+    680: "PDO-TAC-Enerflex",
+    682: "PDO-TAC-STS - Amal",
+    683: "PDO-TAC-Nimr-Maha Jadit",
+    684: "PDO-TAC-Rima-Anwar-Sadad",
+    685: "PDO-TAC-Nimr-Rabua-Camp",
+    686: "PDO-TAC-Nimr-IFM",
+    687: "PDO-TAC-Nimr-Shaleem-Petroleum",
+    688: "PDO-TAC-Nimr-Al-Haroosy",
+    689: "PDO-TAC-Nimr-STS",
+    690: "PDO-TAC-Nimr-Al-Ghoubra",
+    692: "PDO-TAC-Marmul-Truck-Oman",
+    693: "PDO-TAC-Marmul-Schlumberger",
+    694: "PDO-TAC-Marmul-IFM",
+    695: "PDO-TAC-Marmul-STS",
+    696: "PDO-TAC-Marmul-NCC",
+    697: "PDO-TAC-Bahja-MTC",
+    698: "PDO-TAC-Qarnalam-IFM",
+    699: "PDO-TAC-Saih-Rawl-Arabian-Ind",
+    700: "PDO-TAC-Saih-Rawl-STS",
+    702: "PDO-TAC-Bahja-STS",
+    703: "PDO-TAC-Amal-Arabian-Industry",
+    704: "PDO-TAC-Amaal-Extension-Camp"
+}
+
+
+
+
+
+
+
+
+
+
