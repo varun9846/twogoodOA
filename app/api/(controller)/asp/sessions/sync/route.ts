@@ -53,7 +53,12 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
         // sessionStopDateTimeStart: fromDate,
         sessionStartDateTimeEnd: toDate,
         // sessionStopDateTimeEnd,
-        vlan: singleVlan // Pass one VLAN at a time
+        ...(singleVlan != "null"
+          ? {
+              vlan: singleVlan
+            }
+          : {})
+        // Pass one VLAN at a time
       };
 
       if (ipAddress && ipAddress.length > 0) params["ipAddress"] = ipAddress;
