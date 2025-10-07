@@ -16,3 +16,19 @@ export const totalSessionForCardsByrangeAndVlan = async (reqData) => {
   }
   return null;
 };
+
+export const dataConsumptionByDay = async (reqData) => {
+  let res = await request({
+    url: "/api/reports/session/dataConsumptionByDay",
+    method: "post",
+    data: {
+      ...reqData,
+      data: null,
+    },
+  });
+
+  if (res && res.data) {
+    return res.data;
+  }
+  return null;
+};

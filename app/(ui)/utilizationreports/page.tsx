@@ -304,7 +304,7 @@ export default function Page() {
 
             {/* DataConsumptionChart */}
             <div className="space-y-8 mb-5">
-              <DataConsumptionChart />
+              <DataConsumptionChart vlan={vlan} from={from} to={to} />
             </div>
 
             {/* <PeakHoursChart /> */}
