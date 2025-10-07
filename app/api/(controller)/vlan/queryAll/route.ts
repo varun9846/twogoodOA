@@ -44,13 +44,8 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
         const list = await db.vlan.findMany({
             where: {
                 OR: [
-                    { vlan: { contains: keyword  } },
-                    { vlanName: { contains: keyword } },
-                    { ownerName: { contains: keyword } },
-                    { locationType: { contains: keyword } },
-                    { description: { contains: keyword } },
-                    { GPSCoordinates: { contains: keyword } },
-                    { city: { contains: keyword } }
+                    { vlan: { contains: keyword , mode: "insensitive" } },
+                    { vlanName: { contains: keyword , mode: "insensitive" } }
                 ],
                 ...userIdWhere
             },
@@ -71,13 +66,8 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
         const total = await db.vlan.count({
             where: {
                 OR: [
-                    { vlan: { contains: keyword  } },
-                    { vlanName: { contains: keyword } },
-                    { ownerName: { contains: keyword } },
-                    { locationType: { contains: keyword } },
-                    { description: { contains: keyword } },
-                    { GPSCoordinates: { contains: keyword } },
-                    { city: { contains: keyword } }
+                    { vlan: { contains: keyword , mode: "insensitive" } },
+                    { vlanName: { contains: keyword , mode: "insensitive"} }
                 ],
                 ...userIdWhere
             }
