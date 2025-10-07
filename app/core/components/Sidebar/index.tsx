@@ -610,6 +610,24 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                     );
                   }}
                 </SidebarLinkGroup>
+
+                {/* <!-- Menu Item Utilization Report --> */}
+                {isAdmin && (
+                  <li>
+                    <Link
+                      href="/utilizationreports"
+                      className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                        pathname == "/utilizationreports" && "bg-graydark dark:bg-meta-4"
+                      }`}
+                    >
+                      <>
+                        <Icon icon="streamline-plump:file-report-remix" width={18} />
+                        Utilization Report
+                      </>
+                    </Link>
+                  </li>
+                )}
+
                 {/* <!-- Menu Item Users --> */}
 
                 {/* <!-- Menu Item Settings --> */}

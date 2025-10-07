@@ -7,7 +7,9 @@ export const publicRoutes = [
   "/api/initialize",
   "/api/asp/sessions/sync",
   "/api/reports/sms/byVlan",
-  "/api/reports/sms/CountsByVlan"
+  "/api/reports/sms/CountsByVlan",
+  "/api/reports/htmlToPdf",
+  "/wifi/exports"
 ];
 
 /**

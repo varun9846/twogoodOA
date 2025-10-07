@@ -24,20 +24,22 @@ export const UserSchema = z.object({
   role: z.nativeEnum(Role).optional().default(Role.user),
   organization: z.string().min(1, "Organization name is must to identify"),
   vlans: z.array(z.string()).optional().default([]),
-  site: z.object({
-    value: z.string().optional(),
-    label: z.string().optional(),
-    id: z.string().min(1),
-    name: z.string().optional()
-  }).optional().nullable(),
+  site: z
+    .object({
+      value: z.string().optional(),
+      label: z.string().optional(),
+      id: z.string().min(1),
+      name: z.string().optional(),
+    })
+    .optional()
+    .nullable(),
   image: z.string().optional().nullable(),
 });
 
 export type UserType = z.infer<typeof UserSchema>;
 
-
 export const UserCreateSchema = UserSchema.extend({
-  password: z.string().min(6, "Min 6 Digit").max(12, "Max 12 Digit")
+  password: z.string().min(6, "Min 6 Digit").max(12, "Max 12 Digit"),
 });
 
 export type UserCreateType = z.infer<typeof UserCreateSchema>;
@@ -83,7 +85,6 @@ export const SearchSchema = PaginationSchema.extend({
   includeUser: z.boolean().optional().default(false),
 
   range: z.string().optional().default("1w"),
-
 });
 
 export type SearchSchemaType = z.infer<typeof SearchSchema>;
@@ -93,11 +94,13 @@ export const ActiveSessionSearchSchema = z.object({
   userId: z.string().optional(),
   logged_in_start: z.string().optional(),
   logged_in_end: z.string().optional(),
-    vlan: z.object({
-    value: z.string().optional(),
-    label: z.string().optional(),
-    id: z.string().min(1)
-  }).optional(),
+  vlan: z
+    .object({
+      value: z.string().optional(),
+      label: z.string().optional(),
+      id: z.string().min(1),
+    })
+    .optional(),
   client_mac: z
     .string()
     .optional()
@@ -144,7 +147,7 @@ export const VlanCreateSchema = z.object({
     value: z.string().optional(),
     label: z.string().optional(),
     id: z.string().min(1),
-    name: z.string().optional()
+    name: z.string().optional(),
   }),
   plans: z.array(z.any()).optional().default([]),
 });
@@ -196,16 +199,23 @@ export type ExtendedSessionSearchSchemaType = z.infer<
 
 export const AccountSearchSchema = z.object({
   userId: z.string().optional(),
-  vlan: z.object({
-    value: z.string().optional(),
-    label: z.string().optional(),
-    id: z.string().min(1)
-  }).refine((v) => v?.id, { message: "VLAN ID is required", path: ["id"] }),
-  plan: z.object({
-    value: z.string().optional(),
-    label: z.string().optional(),
-    id: z.string().min(1)
-  }).refine((p) => p?.label, { message: "Plan label is required", path: ["label"] }),
+  vlan: z
+    .object({
+      value: z.string().optional(),
+      label: z.string().optional(),
+      id: z.string().min(1),
+    })
+    .refine((v) => v?.id, { message: "VLAN ID is required", path: ["id"] }),
+  plan: z
+    .object({
+      value: z.string().optional(),
+      label: z.string().optional(),
+      id: z.string().min(1),
+    })
+    .refine((p) => p?.label, {
+      message: "Plan label is required",
+      path: ["label"],
+    }),
   dateRange: z
     .object({
       startDate: z.any(),
@@ -213,12 +223,9 @@ export const AccountSearchSchema = z.object({
     })
     .partial()
     .optional(),
-
 });
 
-export type AccountSearchSchemaType = z.infer<
-  typeof AccountSearchSchema
->;
+export type AccountSearchSchemaType = z.infer<typeof AccountSearchSchema>;
 
 export const AccountExportSchema = z
   .object({
@@ -293,24 +300,27 @@ export const AccountExportSchema = z
         ctx.addIssue({
           path: ["dateRange"],
           code: z.ZodIssueCode.custom,
-          message: "Start and end date are required unless using a cron schedule",
+          message:
+            "Start and end date are required unless using a cron schedule",
         });
       }
     }
 
     // If interval type, intervalMinutes must be given
-    if (data.cronSchedule?.type === "interval" && !data.cronSchedule.intervalMinutes) {
+    if (
+      data.cronSchedule?.type === "interval" &&
+      !data.cronSchedule.intervalMinutes
+    ) {
       ctx.addIssue({
         path: ["cronSchedule", "intervalMinutes"],
         code: z.ZodIssueCode.custom,
-        message: "Interval minutes must be specified when using interval cron type",
+        message:
+          "Interval minutes must be specified when using interval cron type",
       });
     }
   });
 
-export type AccountExportSchemaType = z.infer<
-  typeof AccountExportSchema
->;
+export type AccountExportSchemaType = z.infer<typeof AccountExportSchema>;
 
 export const AccountCreateSchema = z.object({
   userid: z.string().min(1).max(30),
@@ -327,12 +337,12 @@ export const AccountCreateSchema = z.object({
   vlan: z.object({
     value: z.string().optional(),
     label: z.string().optional(),
-    id: z.string().min(1)
+    id: z.string().min(1),
   }),
   plan: z.object({
     value: z.string().optional(),
     label: z.string().optional(),
-    id: z.string().min(1)
+    id: z.string().min(1),
   }),
 });
 export type AccountCreateType = z.infer<typeof AccountCreateSchema>;
@@ -350,7 +360,7 @@ export const AccountPasswordChangeSchema = z.object({
   description: z.any().optional(),
   phone: z.any().optional(),
   creator: z.any().optional(),
-  vlanId: z.any()
+  vlanId: z.any(),
 });
 export type AccountPasswordChangeType = z.infer<
   typeof AccountPasswordChangeSchema
@@ -586,3 +596,41 @@ export const SiteSchema = z.object({
 });
 
 export type SiteSchemaType = z.infer<typeof SiteSchema>;
+
+export const ReportsUISearchParamsSchema = z
+  .object({
+    vlan: z
+      .string({
+        required_error: "VLAN parameter is missing",
+        invalid_type_error: "VLAN must be a string",
+      })
+      .min(1, "VLAN cannot be empty"),
+
+    from: z
+      .string({
+        required_error: "From date is missing",
+        invalid_type_error: "From must be a string",
+      })
+      .refine((val) => !isNaN(Date.parse(val)), {
+        message: "From date is invalid",
+      }),
+
+    to: z
+      .string({
+        required_error: "To date is missing",
+        invalid_type_error: "To must be a string",
+      })
+      .refine((val) => !isNaN(Date.parse(val)), {
+        message: "To date is invalid",
+      }),
+  })
+  .refine(
+    (data) => {
+      const fromDate = new Date(data.from);
+      const toDate = new Date(data.to);
+      return fromDate <= toDate;
+    },
+    { message: "`From` date cannot be after `To` date", path: ["to"] }
+  );
+
+export type SearchParamsType = z.infer<typeof ReportsUISearchParamsSchema>;
