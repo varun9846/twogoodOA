@@ -1,13 +1,14 @@
 import requests
 import time
 import datetime
+from tqdm import tqdm
 
 # Constants
 API_ENDPOINT = "http://localhost:3000/api/asp/sessions/sync"
-START_DATE = "2025-08-01 20:00:00"
-END_DATE = "2025-08-2 20:00:00"
+START_DATE = "2025-09-26 00:00:00"
+END_DATE = "2025-10-01 23:59:59"
 MAX_RECORDS = 10000
-INITIAL_INTERVAL_HOURS = 24
+INITIAL_INTERVAL_HOURS = (24)
 
 
 # Function to call the API
@@ -18,18 +19,14 @@ def fetch_data(from_datetime, to_datetime):
         "page": 0,
         "pageSize": MAX_RECORDS,
         "vlan": [
+            # "null" # give "null" to pull data without vlan filter.
 
-            # 656    #PDO Fahud Camp.
-            # ,648    #PDO Marmul Camp.
-            # ,649    #PDO Nimr Camp.
-            # ,655    #PDO Rima Camp.
-            # ,660    #PDO - Bhaja - Camp.
-            # ,670    #PDO - Kawther - Camp.
-            # ,658    #PDO - Lekhwair - Camp.
-            # ,661    #PDO - Qran - Alam - Camp.
-            # ,659    #PDO - Yabil - Camp.
+            # Ahli bank
+            342,
+            341,
+            331,
 
-            # 648 # PDO Marmul Camp
+            # 213, #Salalah Airport
 
             # 623,   #Mall of Oman
             # 234,    #City Centre Seeb
@@ -37,12 +34,12 @@ def fetch_data(from_datetime, to_datetime):
             # 518,    #City Centre Sohar
 
             # Khareef Salalah
-            643,	#Omantel-Awqad-Park
-            662,	#Omantel-ITIN-Park-New
-            715,	#Awdhat-Almadhi-Salalah
-            716,	#Omantel-Uptown
-            717,    #Khareef Al - Haffa    Salalah
-            718,    #Al - Marouj Salalah
+            # 643,	#Omantel-Awqad-Park
+            # 662,	#Omantel-ITIN-Park-New
+            # 715,	#Awdhat-Almadhi-Salalah
+            # 716,	#Omantel-Uptown
+            # 717,    #Khareef Al - Haffa    Salalah
+            # 718,    #Al - Marouj Salalah
 
             # LNG
             # 601, 604
@@ -54,6 +51,17 @@ def fetch_data(from_datetime, to_datetime):
             # 708, #Bank Sohar Water Front VLAN - 708
             # 709 #Bank Sohar Water Front Guest - 709
 
+            #PDO Camps
+            # 656  # PDO Fahud Camp.
+            # , 648  # PDO Marmul Camp.
+            # , 649  # PDO Nimr Camp.
+            # , 655  # PDO Rima Camp.
+            # , 660  # PDO - Bhaja - Camp.
+            # , 670  # PDO - Kawther - Camp.
+            # , 658  # PDO - Lekhwair - Camp.
+            # , 661  # PDO - Qran - Alam - Camp.
+            # , 659  # PDO - Yabil - Camp.
+            # , 648,  # PDO Marmul Camp
 
             #PDO-Tac
             # 704,  # PDO-TAC-Amaal-Extension-Camp
@@ -170,7 +178,13 @@ def sync_data(start_date, end_date):
             })
             break
 
-        time.sleep(10)  # Sleep between requests to avoid overwhelming the server
+        # time.sleep(30)  # Sleep between requests to avoid overwhelming the server
+        # replace this part in your loop:
+        # time.sleep(10)
+
+        # with this:
+        for _ in tqdm(range(5), desc="Waiting for next call", unit="s", leave=False):
+            time.sleep(1)
 
     return failed_records_report, total_records_collected, vlan_counts_total
 
