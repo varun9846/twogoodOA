@@ -16,6 +16,7 @@ import { Divider, Skeleton } from "@mui/material";
 import { useSearchParams } from "next/navigation";
 import { ReportsUISearchParamsSchema } from "@/app/core/models/schemas";
 import Link from "next/link";
+import TotalSessionCards from "./components/TotalSessionCards";
 
 // import DataTable from "@/app/core/components/Tables/DataTable";
 // import { GridColDef } from "@mui/x-data-grid/models/colDef/gridColDef";
@@ -227,18 +228,6 @@ export default function Page() {
     },
   });
 
-  useEffect(() => {
-    const testSessionData = async () => {
-      console.log("Testing session data...");
-      const response = await fetch("./api/reports/utilReport");
-      const result = await response.json();
-      const total_sessions = result.data?.[0]?.total_sessions;
-      setTotalSessions(total_sessions);
-    };
-
-    testSessionData();
-  }, []);
-
   // Simple Test data - end
   return (
     <>
@@ -311,38 +300,7 @@ export default function Page() {
             </div>
 
             {/* Overview Sessions Section */}
-            <div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 gap-5 mb-6">
-                <div className="border-2 border-gray-300 p-5 text-center rounded-lg">
-                  <p className="text-lg">Total Session</p>
-                  <div className="text-2xl font-bold">{totalSessions}</div>
-                </div>
-                <div className="border-2 border-gray-300 p-5 text-center rounded-lg">
-                  <p className="text-lg">Total Download</p>
-                  <div className="text-2xl font-bold">2.794 TB</div>
-                </div>
-                <div className="border-2 border-gray-300 p-5 text-center rounded-lg">
-                  <p className="text-lg">Total Upload</p>
-                  <div className="text-2xl font-bold">678 GB</div>
-                </div>
-              </div>
-
-              {/* Second Data Cards Section */}
-              <div className="grid rid-cols-2 sm:grid-cols-3  md:grid-cols-3 gap-5 mb-8">
-                <div className="border-2 border-gray-300 p-5 text-center rounded-lg">
-                  <p className="text-lg">11 Sept Session</p>
-                  <div className="text-2xl font-bold">6,145</div>
-                </div>
-                <div className="border-2 border-gray-300 p-5 text-center rounded-lg">
-                  <p className="text-lg">11 Sept Download</p>
-                  <div className="text-2xl font-bold">664.12 GB</div>
-                </div>
-                <div className="border-2 border-gray-300 p-5 text-center rounded-lg">
-                  <p className="text-lg">11 Sept Upload</p>
-                  <div className="text-2xl font-bold">150.72 GB</div>
-                </div>
-              </div>
-            </div>
+            <TotalSessionCards vlan={vlan} from={from} to={to} />
 
             {/* DataConsumptionChart */}
             <div className="space-y-8 mb-5">
