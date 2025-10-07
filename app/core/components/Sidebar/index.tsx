@@ -367,7 +367,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                   }`}
                                 >
                                   <>
-                                    <Icon icon="fluent-color:design-ideas-48" width={15} />
+                                    <Icon
+                                      icon="fluent-color:design-ideas-48"
+                                      width={15}
+                                    />
                                     List Captive Portals
                                   </>
                                 </Link>
@@ -381,7 +384,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                   }`}
                                 >
                                   <>
-                                    <Icon icon="ic:baseline-perm-media" width={15} />
+                                    <Icon
+                                      icon="ic:baseline-perm-media"
+                                      width={15}
+                                    />
                                     Media
                                   </>
                                 </Link>
@@ -456,10 +462,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                   }`}
                                 >
                                   <>
-                                    <Icon
-                                      icon="vaadin:server"
-                                      width={15}
-                                    />
+                                    <Icon icon="vaadin:server" width={15} />
                                     Sites Management
                                   </>
                                 </Link>
@@ -507,7 +510,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                 )}
                 {/* <!-- Menu Item Network --> */}
 
-                {/* <!-- Menu Item Users --> */}
+                {/* <!-- Menu Item WiFi --> */}
                 <SidebarLinkGroup
                   activeCondition={
                     pathname === "/wifi" || pathname.includes("wifi")
@@ -591,26 +594,104 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                               </Link>
                             </li>
                             <li>
-                                <Link
-                                  href="/wifi/exports"
-                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    pathname == "/wifi/exports" && "bg-graydark dark:bg-meta-4"
-                                  }`}
-                                  
-                                >
-                                  <>
-                                    <Icon icon="game-icons:files" width={15} />
-                                    Exports Management
-                                  </>
-                                </Link>
-                              </li>
+                              <Link
+                                href="/wifi/exports"
+                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                                  pathname == "/wifi/exports" &&
+                                  "bg-graydark dark:bg-meta-4"
+                                }`}
+                              >
+                                <>
+                                  <Icon icon="game-icons:files" width={15} />
+                                  Exports Management
+                                </>
+                              </Link>
+                            </li>
                           </ul>
                         </div>
                       </React.Fragment>
                     );
                   }}
                 </SidebarLinkGroup>
-                {/* <!-- Menu Item Users --> */}
+                {/* <!-- Menu Item WiFi --> */}
+
+                {/* <!-- Menu Item Reports --> */}
+                {isAdmin && (
+                  <SidebarLinkGroup
+                    activeCondition={
+                      pathname === "/reports" || pathname.includes("reports")
+                    }
+                  >
+                    {(handleClick, open) => {
+                      return (
+                        <React.Fragment>
+                          <Link
+                            href="#"
+                            className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                              (pathname === "/reports" ||
+                                pathname.includes("/reports")) &&
+                              "bg-graydark dark:bg-meta-4"
+                            }`}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              sidebarExpanded
+                                ? handleClick()
+                                : setSidebarExpanded(true);
+                            }}
+                          >
+                            <>
+                              <Icon icon="icon-park-twotone:analysis" />
+                              Reports
+                              <svg
+                                className={`absolute right-4 top-1/2 -translate-y-1/2 fill-current ${
+                                  open && "rotate-180"
+                                }`}
+                                width="20"
+                                height="20"
+                                viewBox="0 0 20 20"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  clipRule="evenodd"
+                                  d="M4.41107 6.9107C4.73651 6.58527 5.26414 6.58527 5.58958 6.9107L10.0003 11.3214L14.4111 6.91071C14.7365 6.58527 15.2641 6.58527 15.5896 6.91071C15.915 7.23614 15.915 7.76378 15.5896 8.08922L10.5896 13.0892C10.2641 13.4147 9.73651 13.4147 9.41107 13.0892L4.41107 8.08922C4.08563 7.76378 4.08563 7.23614 4.41107 6.9107Z"
+                                  fill=""
+                                />
+                              </svg>
+                            </>
+                          </Link>
+                          <div
+                            className={`translate transform overflow-hidden ${
+                              !open && "hidden"
+                            }`}
+                          >
+                            <ul className="mb-2 mt-2 flex flex-col gap-1 pl-5">
+                              <li>
+                                <Link
+                                  href="/reports/sessionUsage"
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                                    pathname == "/reports/sessionUsage" &&
+                                    "bg-graydark dark:bg-meta-4"
+                                  }`}
+                                >
+                                  <>
+                                    <Icon
+                                      icon="ix:dashboard-filled"
+                                      width={15}
+                                    />
+                                    Session Usage
+                                  </>
+                                </Link>
+                              </li>
+                            </ul>
+                          </div>
+                        </React.Fragment>
+                      );
+                    }}
+                  </SidebarLinkGroup>
+                )}
+                {/* <!-- Menu Item Reports --> */}
 
                 {/* <!-- Menu Item Settings --> */}
                 {/* <li>
@@ -672,9 +753,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                 <Link
                   href="/Sessions"
                   className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                    pathname.includes("Sessions") && "bg-graydark dark:bg-meta-4"
+                    pathname.includes("Sessions") &&
+                    "bg-graydark dark:bg-meta-4"
                   }`}
-
                 >
                   <>
                     <Icon icon="mdi:report-scatter-plot-hexbin" />
@@ -691,7 +772,6 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                   className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
                     pathname.includes("devices") && "bg-graydark dark:bg-meta-4"
                   }`}
-
                 >
                   <>
                     <Icon icon="material-symbols:devices-other-outline-rounded" />
@@ -708,7 +788,6 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                   className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
                     pathname.includes("summery") && "bg-graydark dark:bg-meta-4"
                   }`}
-
                 >
                   <>
                     <Icon icon="line-md:document-report-twotone" />
@@ -717,7 +796,6 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                 </Link>
               </li>
             </ul>
-
           </div> */}
         </nav>
       </div>

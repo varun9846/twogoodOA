@@ -5,10 +5,10 @@ from tqdm import tqdm
 
 # Constants
 API_ENDPOINT = "http://localhost:3000/api/asp/sessions/sync"
-START_DATE = "2025-09-26 00:00:00"
-END_DATE = "2025-10-01 23:59:59"
+START_DATE = "2025-09-22 00:00:00"
+END_DATE = "2025-10-06 23:59:59"
 MAX_RECORDS = 10000
-INITIAL_INTERVAL_HOURS = (24)
+INITIAL_INTERVAL_HOURS = (1)
 
 
 # Function to call the API
@@ -19,12 +19,12 @@ def fetch_data(from_datetime, to_datetime):
         "page": 0,
         "pageSize": MAX_RECORDS,
         "vlan": [
-            # "null" # give "null" to pull data without vlan filter.
+            "null" # give "null" to pull data without vlan filter.
 
             # Ahli bank
-            342,
-            341,
-            331,
+            # 342,
+            # 341,
+            # 331,
 
             # 213, #Salalah Airport
 
