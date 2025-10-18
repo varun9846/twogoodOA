@@ -1,17 +1,56 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
+import { getPeakHoursByVlanAndDateRange } from "@/app/(ui)/_api/reports";
 
-const PeakHoursChart: React.FC = () => {
-  const [state] = useState({
+interface PeakHoursChartProps {
+  vlan: string;
+  from: string;
+  to: string;
+}
+
+const PeakHoursChart: React.FC<PeakHoursChartProps> = ({ vlan, from, to }) => {
+  const [state, setState] = useState({
     series: [
       {
         name: "Total Sessions",
-        data: [2450, 2200, 2100, 1950, 1850, 1750, 1650, 1550, 1450, 1350],
+        data: [],
       },
     ],
   });
+
+  const [categories, setCategories] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchPeakHoursData = async () => {
+      if (!vlan || !from || !to) return;
+
+      try {
+        setIsLoading(true);
+        const data = await getPeakHoursByVlanAndDateRange({ vlan, from, to });
+
+        if (data && data.hod && data.sessions) {
+          setCategories(data.hod);
+          setState({
+            series: [
+              {
+                name: "Total Sessions",
+                data: data.sessions,
+              },
+            ],
+          });
+        }
+      } catch (error) {
+        console.error("Error fetching peak hours data:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchPeakHoursData();
+  }, [vlan, from, to]);
 
   const options: ApexOptions = {
     chart: {
@@ -27,14 +66,35 @@ const PeakHoursChart: React.FC = () => {
         borderRadius: 3,
         barHeight: "80%",
         distributed: true,
+        dataLabels: {
+          position: "center",
+        },
       },
     },
     dataLabels: {
-      enabled: false, // Disabled data labels on bars
+      enabled: true,
+      textAnchor: "start",
+      style: {
+        colors: ["#fff"],
+        fontSize: "12px",
+        fontWeight: "bold",
+      },
+      formatter: function (val: number) {
+        return val.toLocaleString(); // Format numbers with commas
+      },
+      offsetX: 10, // Position the text inside the bar
     },
     colors: [
-      "#3C50E0", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", 
-      "#06B6D4", "#84CC16", "#F97316", "#EC4899", "#6366F1"
+      "#3C50E0",
+      "#10B981",
+      "#F59E0B",
+      "#EF4444",
+      "#8B5CF6",
+      "#06B6D4",
+      "#84CC16",
+      "#F97316",
+      "#EC4899",
+      "#6366F1",
     ],
     grid: {
       show: true,
@@ -53,7 +113,7 @@ const PeakHoursChart: React.FC = () => {
       },
     },
     xaxis: {
-      categories: ["5:00 AM", "8:00 AM", "2:00 PM", "9:00 AM", "1:00 PM", "10:00 AM", "6:00 AM", "12:00 PM", "7:00 AM", "11:00 AM"],
+      categories: categories,
       labels: {
         show: true,
         style: {
@@ -99,31 +159,40 @@ const PeakHoursChart: React.FC = () => {
       },
     },
     tooltip: {
-      enabled: false, // Disabled hover tooltip
+      enabled: false,
     },
     states: {
       hover: {
         filter: {
-          type: 'none', // Disable hover effects
-        }
+          type: "none",
+        },
       },
       active: {
         filter: {
-          type: 'none', // Disable active state effects
-        }
-      }
+          type: "none",
+        },
+      },
     },
   };
 
   return (
-    <div className="p-5 border border-gray-200 rounded-lg bg-white shadow-sm">
-      <ReactApexChart
-        options={options}
-        series={state.series}
-        type="bar"
-        height={400}
-        width={"100%"}
-      />
+    <div>
+      {!isLoading && (
+        <div className="px-4 border border-gray-200 rounded-lg">
+          <ReactApexChart
+            options={options}
+            series={state.series}
+            type="bar"
+            height={400}
+            width={"100%"}
+          />
+        </div>
+      )}
+      {isLoading && (
+        <div className="flex justify-center items-center h-32">
+          <div className="text-red-500">Loading Data...</div>
+        </div>
+      )}
     </div>
   );
 };

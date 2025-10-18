@@ -1,11 +1,16 @@
 "use client";
-import React from "react";
+import React, { useState, useEffect } from "react";
 import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
+import { getNewReturnByVlanAndDateRange } from "@/app/(ui)/_api/reports";
 
-const Chart: React.FC = () => {
-  const series = [40, 60]; // 40% New Users, 60% Returning Users
+interface NewReturnChartProps {
+  vlan: string;
+  from: string;
+  to: string;
+}
 
+const Chart: React.FC<{ series: number[] }> = ({ series }) => {
   const options: ApexOptions = {
     chart: {
       type: "pie",
@@ -25,7 +30,7 @@ const Chart: React.FC = () => {
       style: {
         fontSize: "14px",
         fontWeight: "bold",
-        colors: ["#fff"], // white text inside slices
+        colors: ["#fff"],
       },
       dropShadow: {
         enabled: false,
@@ -103,8 +108,59 @@ const Chart: React.FC = () => {
   );
 };
 
-const NewReturnChart: React.FC = () => {
-  const series = [40, 60]; // 40% New Users, 60% Returning Users
+const NewReturnChart: React.FC<NewReturnChartProps> = ({ vlan, from, to }) => {
+  const [series, setSeries] = useState<number[]>([0, 0]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchNewReturnData = async () => {
+      if (!vlan || !from || !to) return;
+
+      try {
+        setIsLoading(true);
+        const data = await getNewReturnByVlanAndDateRange({ vlan, from, to });
+
+        if (
+          data &&
+          data.new_user_percent !== undefined &&
+          data.returning_user_percent !== undefined
+        ) {
+          setSeries([
+            parseFloat(data.new_user_percent[0]) || 0,
+            parseFloat(data.returning_user_percent[0]) || 0,
+          ]);
+        }
+      } catch (error) {
+        console.error("Error fetching new vs return data:", error);
+        setSeries([0, 0]); // Fallback to zeros on error
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchNewReturnData();
+  }, [vlan, from, to]);
+
+  if (isLoading) {
+    return (
+      <div
+        id="new-return-users-section"
+        className="flex flex-col md:flex-row p-2"
+      >
+        <div className="flex flex-col">
+          <h3 className="text-title-lg font-bold">
+            New vs Return Users Analysis
+          </h3>
+          <div className="mb-6 p-4 bg-gray-50 rounded-lg">
+            <p className="text-sm text-gray-700">Loading data...</p>
+          </div>
+        </div>
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-gray-500">Loading chart...</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -112,7 +168,7 @@ const NewReturnChart: React.FC = () => {
       className="flex flex-col md:flex-row p-2"
     >
       {/* Header Section */}
-      <div className="flex flex-col ">
+      <div className="flex flex-col">
         <h3 className="text-title-lg font-bold">
           New vs Return Users Analysis
         </h3>
@@ -134,7 +190,7 @@ const NewReturnChart: React.FC = () => {
 
       {/* New vs Returning Chart Section */}
       <div className="flex-1 flex items-center justify-center">
-        <Chart />
+        <Chart series={series} />
       </div>
     </div>
   );

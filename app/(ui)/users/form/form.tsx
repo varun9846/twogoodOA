@@ -76,7 +76,7 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
 
   useEffect(() => {
     console.log(errors);
-  }, [errors])
+  }, [errors]);
 
   const submitData = async (d) => {
     setIsSubmmitting(true);
@@ -403,7 +403,6 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
 };
 
 const Form = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
-
   let processedRow = {};
 
   if (editRow && editRow.id) {

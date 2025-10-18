@@ -32,3 +32,115 @@ export const dataConsumptionByDay = async (reqData) => {
   }
   return null;
 };
+
+export const sessionByDay = async (reqData) => {
+  let res = await request({
+    url: "/api/reports/session/sessionByDay",
+    method: "post",
+    data: {
+      ...reqData,
+      data: null,
+    },
+  });
+
+  if (res && res.data) {
+    return res.data;
+  }
+  return null;
+};
+
+export const getPeakHoursByVlanAndDateRange = async (reqData) => {
+  let res = await request({
+    url: "/api/reports/session/top10PeakHours",
+    method: "post",
+    data: {
+      ...reqData,
+      data: null,
+    },
+  });
+
+  if (res && res.data) {
+    return res.data;
+  }
+  return null;
+};
+
+export const getNewReturnByVlanAndDateRange = async (reqData) => {
+  let res = await request({
+    url: "/api/reports/session/newReturn",
+    method: "post",
+    data: {
+      ...reqData,
+      data: null,
+    },
+  });
+
+  if (res && res.data) {
+    return res.data;
+  }
+  return null;
+};
+
+export const peakHoursAnalysis = async (reqData) => {
+  let res = await request({
+    url: "/api/reports/session/peakHoursAnalysis",
+    method: "post",
+    data: {
+      ...reqData,
+      data: null,
+    },
+  });
+
+  if (res && res.data) {
+    return res.data;
+  }
+  return null;
+};
+
+export const OSAnalysis = async (reqData) => {
+  let res = await request({
+    url: "/api/reports/session/OSAnalysis",
+    method: "post",
+    data: {
+      ...reqData,
+      data: null,
+    },
+  });
+
+  if (res && res.data) {
+    return res.data;
+  }
+  return null;
+};
+
+export const browserAnalysis = async (reqData) => {
+  let res = await request({
+    url: "/api/reports/session/browserAnalysis",
+    method: "post",
+    data: {
+      ...reqData,
+      data: null,
+    },
+  });
+
+  if (res && res.data) {
+    return res.data;
+  }
+  return null;
+};
+
+export const deviceAnalysis = async (reqData) => {
+  let res = await request({
+    url: "/api/reports/session/deviceAnalysis",
+    method: "post",
+    data: {
+      ...reqData,
+      data: null,
+    },
+  });
+
+  if (res && res.data) {
+    return res.data;
+  }
+  return null;
+};

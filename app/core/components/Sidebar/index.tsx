@@ -616,7 +616,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                 {/* <!-- Menu Item WiFi --> */}
 
                 {/* <!-- Menu Item Reports --> */}
-                {isAdmin && (
+                {/* {isAdmin && (
                   <SidebarLinkGroup
                     activeCondition={
                       pathname === "/reports" || pathname.includes("reports")
@@ -690,8 +690,249 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                       );
                     }}
                   </SidebarLinkGroup>
-                )}
+                )} */}
                 {/* <!-- Menu Item Reports --> */}
+
+                {/* <!-- Menu Item Usage Reports --> */}
+                {isAdmin && (
+                  <SidebarLinkGroup
+                    activeCondition={
+                      pathname === "/reports" || pathname.includes("reports")
+                    }
+                  >
+                    {(handleClick, open) => {
+                      return (
+                        <React.Fragment>
+                          <Link
+                            href="#"
+                            className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                              (pathname === "/reports" ||
+                                pathname.includes("/reports")) &&
+                              "bg-graydark dark:bg-meta-4"
+                            }`}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              sidebarExpanded
+                                ? handleClick()
+                                : setSidebarExpanded(true);
+                            }}
+                          >
+                            <>
+                              <Icon icon="mdi:file-multiple" />
+                              Reports
+                              <svg
+                                className={`absolute right-4 top-1/2 -translate-y-1/2 fill-current ${
+                                  open && "rotate-180"
+                                }`}
+                                width="20"
+                                height="20"
+                                viewBox="0 0 20 20"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  clipRule="evenodd"
+                                  d="M4.41107 6.9107C4.73651 6.58527 5.26414 6.58527 5.58958 6.9107L10.0003 11.3214L14.4111 6.91071C14.7365 6.58527 15.2641 6.58527 15.5896 6.91071C15.915 7.23614 15.915 7.76378 15.5896 8.08922L10.5896 13.0892C10.2641 13.4147 9.73651 13.4147 9.41107 13.0892L4.41107 8.08922C4.08563 7.76378 4.08563 7.23614 4.41107 6.9107Z"
+                                  fill=""
+                                />
+                              </svg>
+                            </>
+                          </Link>
+                          <div
+                            className={`translate transform overflow-hidden ${
+                              !open && "hidden"
+                            }`}
+                          >
+                            <ul className="mb-2 mt-2 flex flex-col gap-1 pl-5">
+                              <li>
+                                <Link
+                                  href="/reports/usage-reports?vlan=649&from=2025-09-01&to=2025-09-19"
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                                    pathname ==
+                                      "/reports/usage-reports?vlan=649&from=2025-09-01&to=2025-09-19" &&
+                                    "bg-graydark dark:bg-meta-4"
+                                  }`}
+                                >
+                                  <>
+                                    <Icon
+                                      icon="mdi:file-report-outline"
+                                      width={15}
+                                    />
+                                    Usage Reports
+                                  </>
+                                </Link>
+                              </li>
+                              <li>
+                                <Link
+                                  href="/reports/overview-section?vlan=649&from=2025-09-01&to=2025-09-19"
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                                    pathname ==
+                                      "/reports/overview-section?vlan=649&from=2025-09-01&to=2025-09-19" &&
+                                    "bg-graydark dark:bg-meta-4"
+                                  }`}
+                                >
+                                  <>
+                                    <Icon
+                                      icon="fluent-mdl2:diet-plan-notebook"
+                                      width={15}
+                                    />
+                                    Overview
+                                  </>
+                                </Link>
+                              </li>
+                              <li>
+                                <Link
+                                  href="/reports/data-consumption-graph?vlan=649&from=2025-09-01&to=2025-09-19"
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                                    pathname ==
+                                      "/reports/data-consumption-graph?vlan=649&from=2025-09-01&to=2025-09-19" &&
+                                    "bg-graydark dark:bg-meta-4"
+                                  }`}
+                                >
+                                  <>
+                                    <Icon
+                                      icon="flat-color-icons:line-chart"
+                                      width={15}
+                                    />
+                                    Data Consumption By Day
+                                  </>
+                                </Link>
+                              </li>
+                              <li>
+                                <Link
+                                  href="/reports/top-peak-hours-graph?vlan=649&from=2025-09-01&to=2025-09-19"
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                                    pathname ==
+                                      "/reports/top-peak-hours-graph?vlan=649&from=2025-09-01&to=2025-09-19" &&
+                                    "bg-graydark dark:bg-meta-4"
+                                  }`}
+                                >
+                                  <>
+                                    <Icon
+                                      icon="mdi:chart-bar-stacked"
+                                      width={15}
+                                    />
+                                    Top 10 Peak Hours
+                                  </>
+                                </Link>
+                              </li>
+                              <li>
+                                <Link
+                                  href="/reports/session-report-by-day?vlan=649&from=2025-09-01&to=2025-09-19"
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                                    pathname ==
+                                      "/reports/session-report-by-day?vlan=649&from=2025-09-01&to=2025-09-19" &&
+                                    "bg-graydark dark:bg-meta-4"
+                                  }`}
+                                >
+                                  <>
+                                    <Icon
+                                      icon="fluent-mdl2:diet-plan-notebook"
+                                      width={15}
+                                    />
+                                    Session Report By Day
+                                  </>
+                                </Link>
+                              </li>
+                              <li>
+                                <Link
+                                  href="/reports/new-return-users-graph?vlan=649&from=2025-09-01&to=2025-09-19"
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                                    pathname ==
+                                      "/reports/new-return-users-graph?vlan=649&from=2025-09-01&to=2025-09-19" &&
+                                    "bg-graydark dark:bg-meta-4"
+                                  }`}
+                                >
+                                  <>
+                                    <Icon
+                                      icon="fluent-mdl2:diet-plan-notebook"
+                                      width={15}
+                                    />
+                                    New vs Return Users
+                                  </>
+                                </Link>
+                              </li>
+                              <li>
+                                <Link
+                                  href="/reports/peak-hours-analysis?vlan=649&from=2025-09-01&to=2025-09-19"
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                                    pathname ==
+                                      "/reports/peak-hours-analysis?vlan=649&from=2025-09-01&to=2025-09-19" &&
+                                    "bg-graydark dark:bg-meta-4"
+                                  }`}
+                                >
+                                  <>
+                                    <Icon
+                                      icon="fluent-mdl2:diet-plan-notebook"
+                                      width={15}
+                                    />
+                                    Peak Hours Analysis
+                                  </>
+                                </Link>
+                              </li>
+                              <li>
+                                <Link
+                                  href="/reports/os-analysis?vlan=649&from=2025-09-01&to=2025-09-19"
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                                    pathname ==
+                                      "/reports/os-analysis?vlan=649&from=2025-09-01&to=2025-09-19" &&
+                                    "bg-graydark dark:bg-meta-4"
+                                  }`}
+                                >
+                                  <>
+                                    <Icon
+                                      icon="fluent-mdl2:diet-plan-notebook"
+                                      width={15}
+                                    />
+                                    OS Analysis
+                                  </>
+                                </Link>
+                              </li>
+                              <li>
+                                <Link
+                                  href="/reports/browser-analysis?vlan=649&from=2025-09-01&to=2025-09-19"
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                                    pathname ==
+                                      "/reports/browser-analysis?vlan=649&from=2025-09-01&to=2025-09-19" &&
+                                    "bg-graydark dark:bg-meta-4"
+                                  }`}
+                                >
+                                  <>
+                                    <Icon
+                                      icon="fluent-mdl2:diet-plan-notebook"
+                                      width={15}
+                                    />
+                                    Browser Analysis
+                                  </>
+                                </Link>
+                              </li>
+                              <li>
+                                <Link
+                                  href="/reports/device-analysis?vlan=649&from=2025-09-01&to=2025-09-19"
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                                    pathname ==
+                                      "/reports/device-analysis?vlan=649&from=2025-09-01&to=2025-09-19" &&
+                                    "bg-graydark dark:bg-meta-4"
+                                  }`}
+                                >
+                                  <>
+                                    <Icon
+                                      icon="fluent-mdl2:diet-plan-notebook"
+                                      width={15}
+                                    />
+                                    Device Analysis
+                                  </>
+                                </Link>
+                              </li>
+                            </ul>
+                          </div>
+                        </React.Fragment>
+                      );
+                    }}
+                  </SidebarLinkGroup>
+                )}
+                {/* <!-- Menu Item Usage Reports --> */}
 
                 {/* <!-- Menu Item Settings --> */}
                 {/* <li>

@@ -20,7 +20,6 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
     );
 
     const diff = to.diff(from, "days");
-    console.log("diff---------  ", diff);
     let lastDaySessionsData = null;
     if (diff > 1) {
       let temp = await getSessionsByDateAndVlan(

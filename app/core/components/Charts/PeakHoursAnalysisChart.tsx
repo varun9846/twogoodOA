@@ -1,18 +1,34 @@
 "use client";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
+import { peakHoursAnalysis } from "@/app/(ui)/_api/reports";
 
-const PeakHoursAnalysisChart: React.FC = () => {
+interface PeakHoursData {
+  hour_of_day: number[];
+  hod: string[];
+  sessions: number[];
+  download_gb: number[];
+  upload_gb: number[];
+}
+
+// Format date function
+const formatDateForDisplay = (dateString: string): string => {
+  const date = new Date(dateString);
+  const month = date.toLocaleString("en-US", { month: "long" });
+  const day = date.getDate().toString().padStart(2, "0");
+  return `${month} ${day}`;
+};
+
+const PeakHoursAnalysisChart: React.FC<{ data: PeakHoursData | null }> = ({
+  data,
+}) => {
+  if (!data) return null;
+
   const series = [
     {
       name: "Sessions",
-      data: [
-        41.00, 40.00, 107.00, 263.00, 720.00, 1594.00,
-        2358.00, 2383.00, 1668.00, 2094.00, 2300.00, 2422.00,
-        2367.00, 2242.00, 1791.00, 1311.00, 632.00, 329.00,
-        184.00, 125.00, 76.00, 44.00, 29.00, 30.00
-      ],
+      data: data.sessions,
     },
   ];
 
@@ -49,12 +65,7 @@ const PeakHoursAnalysisChart: React.FC = () => {
       enabled: false,
     },
     xaxis: {
-      categories: [
-        "12:00 AM", "1:00 AM", "2:00 AM", "3:00 AM", "4:00 AM", "5:00 AM",
-        "6:00 AM", "7:00 AM", "8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM",
-        "12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM",
-        "6:00 PM", "7:00 PM", "8:00 PM", "9:00 PM", "10:00 PM", "11:00 PM"
-      ],
+      categories: data.hod,
       labels: {
         style: {
           fontSize: "12px",
@@ -71,18 +82,16 @@ const PeakHoursAnalysisChart: React.FC = () => {
     },
     yaxis: {
       title: {
-        text: "Number of Sessions",
+        text: "Sessions",
         style: {
           fontSize: "14px",
           fontWeight: "bold",
         },
       },
       min: 0,
-      max: 3000,
-      tickAmount: 6,
       labels: {
-        formatter: function(val: number) {
-          return val.toFixed(2);
+        formatter: function (val: number) {
+          return val.toFixed(0);
         },
       },
     },
@@ -90,7 +99,7 @@ const PeakHoursAnalysisChart: React.FC = () => {
       borderColor: "#f1f1f1",
     },
     title: {
-      text: "Peak Hours",
+      text: "Peak Hours Analysis",
       align: "center",
       style: {
         fontSize: "18px",
@@ -101,15 +110,15 @@ const PeakHoursAnalysisChart: React.FC = () => {
     colors: ["#3C50E0"],
     tooltip: {
       y: {
-        formatter: function(val: number) {
-          return val.toFixed(2);
+        formatter: function (val: number) {
+          return val.toFixed(0);
         },
       },
     },
   };
 
   return (
-    <div className="bg-white border border-gray-300 p-5 rounded-lg">
+    <div className="border border-gray-300 p-5 rounded-lg">
       <ReactApexChart
         options={options}
         series={series}
@@ -121,4 +130,134 @@ const PeakHoursAnalysisChart: React.FC = () => {
   );
 };
 
-export default PeakHoursAnalysisChart;
+const PeakHoursAnalysisReport = ({ chartOnly, vlan, from, to }) => {
+  const [peakData, setPeakData] = useState<PeakHoursData | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchPeakData = async () => {
+      if (!vlan || !from || !to) return;
+
+      try {
+        setLoading(true);
+        const data = await peakHoursAnalysis({
+          vlan,
+          from,
+          to,
+        });
+
+        if (data) {
+          setPeakData(data);
+        }
+      } catch (error) {
+        console.error("Error fetching peak hours data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPeakData();
+  }, [vlan, from, to]);
+
+  if (loading) {
+    return (
+      <div id="peak-hours-section">
+        <div className="flex flex-row items-center justify-between pb-3 mt-5">
+          <h3 className="text-title-lg font-bold">Peak Hours Analysis</h3>
+        </div>
+        <div className="flex justify-center items-center h-32">
+          <div className="text-gray-500">Loading data...</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!peakData) {
+    return (
+      <div id="peak-hours-section">
+        <div className="flex flex-row items-center justify-between pb-3 mt-5">
+          <h3 className="text-title-lg font-bold">Peak Hours Analysis</h3>
+        </div>
+        <div className="flex justify-center items-center h-32">
+          <div className="text-red-500">No data</div>
+        </div>
+      </div>
+    );
+  }
+
+  // Prepare table data
+  const tableRows = peakData.hour_of_day.map((hour, index) => ({
+    hour: hour,
+    time: peakData.hod[index],
+    sessions: Number(peakData.sessions[index]) || 0,
+    download: Number(peakData.download_gb[index]) || 0,
+    upload: Number(peakData.upload_gb[index]) || 0,
+  }));
+
+  return (
+    <div id="peak-hours-section">
+      {/* Header Section */}
+      <div className="flex flex-row items-center justify-between pb-3 mt-5">
+        <h3 className="text-title-lg font-bold">Peak Hours Analysis</h3>
+      </div>
+
+      {/* Peak Hours Analysis Description */}
+      <div className="mb-6 p-4 bg-gray-50 rounded-lg">
+        <p className="text-sm text-gray-700 mb-2">
+          The report analyzes session counts from{" "}
+          {from ? formatDateForDisplay(from) : ""} to{" "}
+          {to ? formatDateForDisplay(to) : ""}, showing how sessions are
+          distributed across each hour of the day and their share of the total.
+        </p>
+      </div>
+
+      {/* Peak Hours Analysis Chart Section */}
+      <div className="space-y-8 mb-5">
+        <PeakHoursAnalysisChart data={peakData} />
+      </div>
+
+      {!chartOnly && (
+        <div className="border border-gray-200 rounded-lg mb-5">
+          <table className="min-w-full">
+            <thead>
+              <tr className="border-b border-gray-200">
+                <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                  Hour
+                </th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                  Time
+                </th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                  Total Sessions
+                </th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                  Download (GB)
+                </th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                  Upload (GB)
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {tableRows.map((row, index) => (
+                <tr key={index} className="border-b border-gray-100">
+                  <td className="px-4 py-3 text-sm">{row.hour}</td>
+                  <td className="px-4 py-3 text-sm">{row.time}</td>
+                  <td className="px-4 py-3 text-sm">
+                    {row.sessions.toLocaleString()}
+                  </td>
+                  <td className="px-4 py-3 text-sm">
+                    {row.download.toFixed(2)}
+                  </td>
+                  <td className="px-4 py-3 text-sm">{row.upload.toFixed(2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default PeakHoursAnalysisReport;

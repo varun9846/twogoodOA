@@ -77,6 +77,11 @@ const options: ApexOptions = {
       },
     },
     min: 0,
+    labels: {
+      formatter: function (value) {
+        return value.toFixed(2);
+      },
+    },
   },
   title: {
     text: "Data Consumption by Day",
@@ -91,7 +96,7 @@ const options: ApexOptions = {
 
 const DataConsumptionChart = ({ vlan, from, to }) => {
   const [series, setSeries] = useState([]);
-  const [optionsState, setOptionsState] = useState(null);
+  const [optionsState, setOptionsState] = useState(options);
   const [pageState, setPageState] = useState({
     settings: {
       isLoading: false,
@@ -100,7 +105,7 @@ const DataConsumptionChart = ({ vlan, from, to }) => {
   });
 
   useEffect(() => {
-    //loadData();
+    loadData();
   }, [vlan, from, to]);
 
   const loadData = async () => {
@@ -120,18 +125,25 @@ const DataConsumptionChart = ({ vlan, from, to }) => {
     if (data) {
       setSeries([
         {
-          name: "download_gb",
+          name: "Download (GB)",
           data: data.download_gb,
         },
         {
-          name: "upload_gb",
+          name: "Upload (GB)",
           data: data.upload_gb,
         },
       ]);
 
-      options.xaxis.categories = data.day_label;
+      // Update options with categories
+      const updatedOptions = {
+        ...options,
+        xaxis: {
+          ...options.xaxis,
+          categories: data.day_label || [],
+        },
+      };
 
-      setOptionsState({ ...options });
+      setOptionsState(updatedOptions);
 
       setPageState((old) => ({
         ...old,
@@ -154,14 +166,24 @@ const DataConsumptionChart = ({ vlan, from, to }) => {
   };
 
   return (
-    <div className={"border border-gray-200 bg-gray-800 rounded-lg "}>
-      <ReactApexChart
-        options={optionsState}
-        series={series}
-        type="line"
-        height={350}
-        width={"100%"}
-      />
+    <div>
+      {!pageState.settings.isLoading && (
+        <div className={"border border-gray-200 rounded-lg "}>
+          <ReactApexChart
+            options={optionsState}
+            series={series}
+            type="line"
+            height={350}
+            width={"100%"}
+          />
+        </div>
+      )}
+
+      {pageState.settings.isLoading && (
+        <div className="flex justify-center items-center h-32">
+          <div className="text-red-500">Loading Data...</div>
+        </div>
+      )}
     </div>
   );
 };
