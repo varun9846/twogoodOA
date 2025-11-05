@@ -18,7 +18,7 @@ import { formatToOptions } from "@/app/core/utils/utils";
 import Datepicker, { DateRangeType } from "react-tailwindcss-datepicker";
 import moment from "moment";
 
-export default ({ onSubmit }) => {
+export default ({ onSubmit, onLogout, selectedRowsCount }) => {
   const [selectedVlan, setSelectedVlan] = useState(null);
   const [isSubmitting, setIsSubmmitting] = useState(false);
   const [selectState, setSelectState] = useState({
@@ -154,7 +154,7 @@ export default ({ onSubmit }) => {
           />
         </div>
       </div>
-      <div className="flex flex-row justify-between p-2">
+      <div className="flex flex-row justify-start gap-2 p-2">
         <LoadingButton
           type="submit"
           loading={isSubmitting}
@@ -164,6 +164,15 @@ export default ({ onSubmit }) => {
           startIcon={<Icon icon="line-md:upload-loop" />}
         >
           Search
+        </LoadingButton>
+        <LoadingButton
+          variant="contained"
+          size="small"
+          startIcon={<Icon icon="line-md:logout" />}
+          onClick={onLogout}
+          disabled={selectedRowsCount === 0} // Disabled when no rows selected
+        >
+          Logout
         </LoadingButton>
       </div>
     </form>

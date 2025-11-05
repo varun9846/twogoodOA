@@ -11,15 +11,20 @@ import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
-  Paper
+  Paper,
+  Checkbox,
 } from "@mui/material";
 import FilterForm from "./filterForm/filterForm";
 import moment from "moment";
 import { useSession } from "next-auth/react";
 import ShowToast from "@/app/core/components/ToastProvider/ShowToast";
+import Form from "./form/form";
+import { Drawer } from "@mui/material";
 
 export default function Page() {
   const session = useSession();
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [isLogoutDrawerOpen, setIsLogoutDrawerOpen] = useState(false);
 
   const [pageState, setPageState] = useState({
     isLoading: false,
@@ -34,8 +39,8 @@ export default function Page() {
       client_ip: "",
       client_mac: "",
       vlan: null,
-      userId: ""
-    }
+      userId: "",
+    },
   });
 
   useEffect(() => {
@@ -52,26 +57,26 @@ export default function Page() {
     ) {
       setPageState((old) => ({
         ...old,
-        isLoading: true
+        isLoading: true,
       }));
       let data = await queryActive({
         ...req.filter,
         page: req.page,
-        pageSize: req.pageSize
+        pageSize: req.pageSize,
       });
       if (data && data.list && data.total) {
         setPageState((old) => ({
           ...old,
           isLoading: false,
           data: data.list,
-          total: data.total
+          total: data.total,
         }));
       } else {
         setPageState((old) => ({
           ...old,
           isLoading: false,
           data: [],
-          total: 0
+          total: 0,
         }));
       }
     } else {
@@ -79,7 +84,68 @@ export default function Page() {
     }
   };
 
+  // Handle individual row selection
+  const handleRowSelection = (row) => {
+    setSelectedRows((prev) => {
+      const isSelected = prev.some(
+        (selectedRow) => selectedRow.userid === row.userid
+      );
+      if (isSelected) {
+        return prev.filter((selectedRow) => selectedRow.userid !== row.userid);
+      } else {
+        return [...prev, row];
+      }
+    });
+  };
+
+  // Handle select all/none
+  const handleSelectAll = () => {
+    if (selectedRows.length === pageState.data.length) {
+      setSelectedRows([]);
+    } else {
+      setSelectedRows([...pageState.data]);
+    }
+  };
+
+  //Logout handler function for Logout button
+  const handleLogout = () => {
+    setIsLogoutDrawerOpen(true);
+  };
+
+  // Cancel button handler
+  const handleCancelLogout = (isRefresh = false) => {
+    setIsLogoutDrawerOpen(false);
+    setSelectedRows([]);
+
+    if (isRefresh) loadData();
+  };
+
   const columns: GridColDef[] = [
+    {
+      field: "selection",
+      headerName: "Select",
+      width: 70,
+      sortable: false,
+      renderHeader: () => (
+        <Checkbox
+          checked={
+            pageState.data.length > 0 &&
+            selectedRows.length === pageState.data.length
+          }
+          indeterminate={
+            selectedRows.length > 0 &&
+            selectedRows.length < pageState.data.length
+          }
+          onChange={handleSelectAll}
+        />
+      ),
+      renderCell: (params: GridRenderCellParams) => (
+        <Checkbox
+          checked={selectedRows.some((row) => row.userid === params.row.userid)}
+          onChange={() => handleRowSelection(params.row)}
+        />
+      ),
+    },
     {
       field: "Sr",
       headerName: "#",
@@ -91,7 +157,7 @@ export default function Page() {
           params.api.state.pagination.paginationModel.page *
             params.api.state.pagination.paginationModel.pageSize
         );
-      }
+      },
     },
     {
       field: "logged_in",
@@ -105,12 +171,12 @@ export default function Page() {
             amountOfWords={2}
           />
         );
-      }
+      },
     },
     {
       field: "status",
       headerName: "Status",
-      width: 80
+      width: 80,
     },
     {
       field: "userid",
@@ -124,37 +190,37 @@ export default function Page() {
             amountOfWords={2}
           />
         );
-      }
+      },
     },
     {
       field: "client_ip",
       headerName: "Client IP",
-      width: 120
+      width: 120,
     },
     {
       field: "client_mac",
       headerName: "Client MAC",
-      width: 160
+      width: 160,
     },
     {
       field: "vlan",
       headerName: "vlan",
-      width: 160
+      width: 160,
     },
     {
       field: "download_bandwidth",
       headerName: "Down Band",
-      width: 100
+      width: 100,
     },
     {
       field: "upload_bandwidth",
       headerName: "Upl Band",
-      width: 100
+      width: 100,
     },
     {
       field: "qos_class",
       headerName: "QOS",
-      width: 100
+      width: 100,
     },
     {
       field: "authentication_type",
@@ -168,23 +234,22 @@ export default function Page() {
             amountOfWords={2}
           />
         );
-      }
-    }
+      },
+    },
   ];
 
   const submitFilter = (d) => {
-
     const filter = {
       ...d.data,
       logged_in_start: d.dateRange.startDate + " 00:00",
       logged_in_end: d.dateRange.endDate + " 23:59",
-      vlan: d.selectedVlan
+      vlan: d.selectedVlan,
     };
 
     setPageState((prev) => {
       return {
         ...prev,
-        filter
+        filter,
       };
     });
   };
@@ -208,7 +273,11 @@ export default function Page() {
               Filters
             </AccordionSummary>
             <AccordionDetails>
-              <FilterForm onSubmit={submitFilter} />
+              <FilterForm
+                onSubmit={submitFilter}
+                onLogout={handleLogout}
+                selectedRowsCount={selectedRows.length}
+              />
             </AccordionDetails>
           </Accordion>
         </div>
@@ -220,15 +289,24 @@ export default function Page() {
             onChange={(e) => {
               setPageState((old) => ({
                 ...old,
-                ...e
+                ...e,
               }));
             }}
             slots={{
-              toolbar: null
+              toolbar: null,
             }}
             {...pageState}
           />
         </div>
+
+        {/* Drawer for Logout Confirmation */}
+        <Drawer anchor="bottom" open={isLogoutDrawerOpen}>
+          <Form
+            selectedRows={selectedRows}
+            vlanDetails={pageState.filter.vlan}
+            onCancel={handleCancelLogout}
+          />
+        </Drawer>
       </DefaultLayout>
     </>
   );

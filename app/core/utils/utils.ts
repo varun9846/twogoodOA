@@ -103,3 +103,29 @@ export function bytesToHumanReadable(sizeInBytes: any) {
     return "---";
   }
 }
+
+export function calculatePercentage(part, total) {
+  // Type checks
+  if (typeof part !== "number" || typeof total !== "number") {
+    console.error("calculatePercentage Both part and total must be numbers.");
+    return 0;
+  }
+
+  // Handle invalid or zero total
+  if (total === 0) {
+    console.error("calculatePercentage Total cannot be zero.");
+    return 0;
+  }
+
+  // Handle negative or NaN values
+  if (isNaN(part) || isNaN(total) || part < 0 || total < 0) {
+    console.error(
+      "calculatePercentage Values must be valid non-negative numbers."
+    );
+    return 0;
+  }
+
+  // Calculate and round to 2 decimal places
+  const percentage = (part / total) * 100;
+  return Math.round(percentage * 100) / 100;
+}

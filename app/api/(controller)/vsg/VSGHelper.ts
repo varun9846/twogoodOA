@@ -4,21 +4,6 @@ import ListOfAPI from "./VSGApis";
 import { SiteSchemaType } from "@/app/core/models/schemas";
 const https = require("https");
 
-//List Of VSG's
-const OmantelSite1 = {
-  name: "Omantel Site 1",
-  url: "https://212.72.29.66",
-  password: "admin",
-};
-
-const VSGList = {
-  OmantelSite1: OmantelSite1,
-};
-
-const getVSGConfig = () => {
-  return VSGList.OmantelSite1;
-};
-
 export async function callVSG(api, site: SiteSchemaType, reqData: any = {}) {
   try {
     if (!site.url) {
