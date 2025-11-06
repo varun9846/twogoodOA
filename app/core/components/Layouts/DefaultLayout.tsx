@@ -8,7 +8,7 @@ export default function DefaultLayout({
   hide = false,
 }: {
   children: React.ReactNode;
-  hide: Boolean;
+  hide?: Boolean;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   return (

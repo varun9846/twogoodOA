@@ -8,7 +8,7 @@ import { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { logoutSession } from "@/app/(ui)/_api/sessions";
 import { calculatePercentage } from "@/app/core/utils/utils";
 
-const Form = ({ selectedRows, vlanDetails, onCancel }) => {
+const LogoutForm = ({ selectedRows, vlanDetails, onCancel }) => {
   const [rows, setRows] = useState(
     selectedRows.map((row) => ({ ...row, status: "Pending" }))
   );
@@ -18,10 +18,6 @@ const Form = ({ selectedRows, vlanDetails, onCancel }) => {
     progress: 0,
     buffer: 0,
   });
-  const [processedRows, setProcessedRows] = React.useState({
-    success: 0,
-    processed: 0,
-  });
 
   const handleStartLogout = async () => {
     if (rows.length === 0) {
@@ -29,10 +25,6 @@ const Form = ({ selectedRows, vlanDetails, onCancel }) => {
     }
 
     setIsProcessing(true);
-    setProcessedRows({
-      success: 0,
-      processed: 0,
-    });
     setProgress({
       progress: 0,
       buffer: 0,
@@ -169,7 +161,7 @@ const Form = ({ selectedRows, vlanDetails, onCancel }) => {
   ];
 
   return (
-    <form className="flex flex-1 flex-col justify-center">
+    <div className="flex flex-1 flex-col justify-center">
       <Paper className="p-2 py-4 mb-5">
         <Typography>Logout Selected Sessions</Typography>
       </Paper>
@@ -183,7 +175,7 @@ const Form = ({ selectedRows, vlanDetails, onCancel }) => {
           slots={{
             toolbar: null,
           }}
-          isPagination={false}
+          isPagination={true}
         />
       </Paper>
       <Box sx={{ width: "100%" }}>
@@ -236,8 +228,8 @@ const Form = ({ selectedRows, vlanDetails, onCancel }) => {
           </LoadingButton>
         )}
       </Paper>
-    </form>
+    </div>
   );
 };
 
-export default Form;
+export default LogoutForm;

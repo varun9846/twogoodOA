@@ -4,26 +4,32 @@ import DefaultLayout from "@/app/core/components/Layouts/DefaultLayout";
 import Breadcrumb from "@/app/core/components/Breadcrumbs/Breadcrumb";
 import DataTable from "@/app/core/components/Tables/DataTable";
 import { GridColDef } from "@mui/x-data-grid/models/colDef/gridColDef";
-import { GridExpandMoreIcon, GridRenderCellParams } from "@mui/x-data-grid";
+import {
+  GridExpandMoreIcon,
+  GridRenderCellParams,
+  GridRowSelectionModel,
+} from "@mui/x-data-grid";
 import Readmore from "@/app/core/components/Readmore";
 import { queryActive } from "../../../_api/sessions";
 import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
-  Paper,
-  Checkbox,
 } from "@mui/material";
 import FilterForm from "./filterForm/filterForm";
 import moment from "moment";
 import { useSession } from "next-auth/react";
 import ShowToast from "@/app/core/components/ToastProvider/ShowToast";
-import Form from "./form/form";
+import LogoutForm from "./form/form";
 import { Drawer } from "@mui/material";
 
 export default function Page() {
   const session = useSession();
+  const [selectedRowsIds, setSelectedRowsIds] = useState<GridRowSelectionModel>(
+    []
+  );
   const [selectedRows, setSelectedRows] = useState([]);
+
   const [isLogoutDrawerOpen, setIsLogoutDrawerOpen] = useState(false);
 
   const [pageState, setPageState] = useState({
@@ -84,68 +90,24 @@ export default function Page() {
     }
   };
 
-  // Handle individual row selection
-  const handleRowSelection = (row) => {
-    setSelectedRows((prev) => {
-      const isSelected = prev.some(
-        (selectedRow) => selectedRow.userid === row.userid
-      );
-      if (isSelected) {
-        return prev.filter((selectedRow) => selectedRow.userid !== row.userid);
-      } else {
-        return [...prev, row];
-      }
-    });
-  };
-
-  // Handle select all/none
-  const handleSelectAll = () => {
-    if (selectedRows.length === pageState.data.length) {
-      setSelectedRows([]);
-    } else {
-      setSelectedRows([...pageState.data]);
-    }
-  };
-
   //Logout handler function for Logout button
-  const handleLogout = () => {
+  const handleLogoutButton = () => {
+    setSelectedRows(
+      pageState.data.filter((r) => selectedRowsIds.includes(r.userid))
+    );
     setIsLogoutDrawerOpen(true);
   };
 
-  // Cancel button handler
-  const handleCancelLogout = (isRefresh = false) => {
+  // Cancel button handler in Logout Form
+  const handleCancelButton = (isRefresh = false) => {
     setIsLogoutDrawerOpen(false);
-    setSelectedRows([]);
+    // setSelectedRows([]);
+    // setSelectedRowsIds([]);
 
     if (isRefresh) loadData();
   };
 
   const columns: GridColDef[] = [
-    {
-      field: "selection",
-      headerName: "Select",
-      width: 70,
-      sortable: false,
-      renderHeader: () => (
-        <Checkbox
-          checked={
-            pageState.data.length > 0 &&
-            selectedRows.length === pageState.data.length
-          }
-          indeterminate={
-            selectedRows.length > 0 &&
-            selectedRows.length < pageState.data.length
-          }
-          onChange={handleSelectAll}
-        />
-      ),
-      renderCell: (params: GridRenderCellParams) => (
-        <Checkbox
-          checked={selectedRows.some((row) => row.userid === params.row.userid)}
-          onChange={() => handleRowSelection(params.row)}
-        />
-      ),
-    },
     {
       field: "Sr",
       headerName: "#",
@@ -275,8 +237,8 @@ export default function Page() {
             <AccordionDetails>
               <FilterForm
                 onSubmit={submitFilter}
-                onLogout={handleLogout}
-                selectedRowsCount={selectedRows.length}
+                onLogout={handleLogoutButton}
+                selectedRowsCount={selectedRowsIds.length}
               />
             </AccordionDetails>
           </Accordion>
@@ -295,16 +257,21 @@ export default function Page() {
             slots={{
               toolbar: null,
             }}
+            checkboxSelection
+            disableRowSelectionOnClick
+            onRowSelectionModelChange={(newSelection) =>
+              setSelectedRowsIds(newSelection)
+            }
             {...pageState}
           />
         </div>
 
         {/* Drawer for Logout Confirmation */}
         <Drawer anchor="bottom" open={isLogoutDrawerOpen}>
-          <Form
+          <LogoutForm
             selectedRows={selectedRows}
             vlanDetails={pageState.filter.vlan}
-            onCancel={handleCancelLogout}
+            onCancel={handleCancelButton}
           />
         </Drawer>
       </DefaultLayout>
