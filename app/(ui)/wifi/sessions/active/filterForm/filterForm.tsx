@@ -112,7 +112,11 @@ export default ({ onSubmit, onLogout, selectedRowsCount }) => {
       <div className="flex flex-1 flex-col p-2">
         <div className="grid grid-cols-2 gap-3">
           <Paper variant="outlined">
-            <Datepicker value={dateRange} onChange={handleDateRangeChange} />
+            <Datepicker
+              value={dateRange}
+              onChange={handleDateRangeChange}
+              popoverDirection="down"
+            />
           </Paper>
           <TextField
             label="User ID"

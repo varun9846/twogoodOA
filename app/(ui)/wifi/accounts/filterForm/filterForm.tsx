@@ -120,7 +120,11 @@ export default ({ onSubmit }) => {
             name="dateRange"
             render={({ field: { onChange, value } }) => (
               <Paper variant="outlined">
-                <Datepicker value={value} onChange={onChange} />
+                <Datepicker
+                  value={value}
+                  onChange={onChange}
+                  popoverDirection="down"
+                />
               </Paper>
             )}
           />

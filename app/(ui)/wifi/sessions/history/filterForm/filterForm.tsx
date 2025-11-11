@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   SessionSearchSchema,
-  SessionSearchType
+  SessionSearchType,
 } from "@/app/core/models/schemas";
 import { TextField } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
@@ -22,7 +22,7 @@ export default ({ onSubmit, onExport, canExport }) => {
   const [isSubmitting, setIsSubmmitting] = useState(false);
   const [selectState, setSelectState] = useState({
     options: [],
-    isLoading: true
+    isLoading: true,
   });
 
   const {
@@ -30,7 +30,7 @@ export default ({ onSubmit, onExport, canExport }) => {
     handleSubmit,
     watch,
     getValues,
-    formState: { errors, touchedFields }
+    formState: { errors, touchedFields },
   } = useForm<SessionSearchType>({
     resolver: zodResolver(SessionSearchSchema),
     defaultValues: {
@@ -38,8 +38,8 @@ export default ({ onSubmit, onExport, canExport }) => {
       macAddress: "",
       os: "",
       source: "",
-      localId: ""
-    }
+      localId: "",
+    },
   });
 
   useEffect(() => {
@@ -50,23 +50,23 @@ export default ({ onSubmit, onExport, canExport }) => {
     const req = {
       noPagination: true,
       noUserVlan: false,
-      onlyUserVlans: true
+      onlyUserVlans: true,
     };
     let res = await vlansQueryAll(req);
     if (res) {
       const options = formatToOptions(res.list, {
         valueColumn: "vlan",
         nameColumn: "vlanName",
-        isIdWithNameLabel: true
+        isIdWithNameLabel: true,
       });
       setSelectState({
         options,
-        isLoading: false
+        isLoading: false,
       });
     } else {
       setSelectState({
         options: [],
-        isLoading: false
+        isLoading: false,
       });
     }
   };
@@ -91,9 +91,9 @@ export default ({ onSubmit, onExport, canExport }) => {
         message: "Select Date Range to search.",
         buttons: [
           {
-            label: "Ok"
-          }
-        ]
+            label: "Ok",
+          },
+        ],
       });
     }
   };
@@ -104,7 +104,7 @@ export default ({ onSubmit, onExport, canExport }) => {
 
   const [dateRange, setDateRange] = useState({
     startDate: moment(new Date()).format("yyyy-MM-DD"),
-    endDate: moment(new Date()).format("yyyy-MM-DD")
+    endDate: moment(new Date()).format("yyyy-MM-DD"),
   });
 
   const handleDateRangeChange = (newValue) => {
@@ -119,7 +119,11 @@ export default ({ onSubmit, onExport, canExport }) => {
       >
         <div className="flex flex-1 flex-col p-2">
           <div className="grid grid-cols-2 gap-3">
-            <Datepicker value={dateRange} onChange={handleDateRangeChange} />
+            <Datepicker
+              value={dateRange}
+              onChange={handleDateRangeChange}
+              popoverDirection="down"
+            />
             <TextField
               label="User ID"
               fullWidth
