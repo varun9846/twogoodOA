@@ -4,14 +4,14 @@ import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
 import { getPeakHoursByVlanAndDateRange } from "@/app/(ui)/_api/reports";
 
-const PeakHoursChart = ({ vlan, from, to }) => {
+const PeakHoursChart = ({ vlan, vlanGroup, from, to }) => {
   const [state, setState] = useState({
     series: [
       {
         name: "Total Sessions",
-        data: [],
-      },
-    ],
+        data: []
+      }
+    ]
   });
 
   const [categories, setCategories] = useState<string[]>([]);
@@ -19,11 +19,18 @@ const PeakHoursChart = ({ vlan, from, to }) => {
   const [topPeakData, setTopPeakData] = useState<any>(null);
   useEffect(() => {
     const fetchPeakHoursData = async () => {
-      if (!vlan || !from || !to) return;
+      let vlanList = [];
+
+      if (vlan) vlanList = [vlan];
+      if (vlanGroup) vlanList = vlanGroup.vlans.map((v) => v.vlan);
 
       try {
         setIsLoading(true);
-        const data = await getPeakHoursByVlanAndDateRange({ vlan, from, to });
+        const data = await getPeakHoursByVlanAndDateRange({
+          vlanList,
+          from,
+          to
+        });
         if (data?.hod?.length > 0 && data?.sessions?.length > 0) {
           setTopPeakData(data);
           setCategories(data.hod);
@@ -31,9 +38,9 @@ const PeakHoursChart = ({ vlan, from, to }) => {
             series: [
               {
                 name: "Total Sessions",
-                data: data.sessions,
-              },
-            ],
+                data: data.sessions
+              }
+            ]
           });
         } else {
           setTopPeakData(null);
@@ -54,8 +61,8 @@ const PeakHoursChart = ({ vlan, from, to }) => {
       type: "bar",
       height: 400,
       toolbar: {
-        show: false,
-      },
+        show: false
+      }
     },
     plotOptions: {
       bar: {
@@ -64,9 +71,9 @@ const PeakHoursChart = ({ vlan, from, to }) => {
         barHeight: "80%",
         distributed: true,
         dataLabels: {
-          position: "center",
-        },
-      },
+          position: "center"
+        }
+      }
     },
     dataLabels: {
       enabled: true,
@@ -74,12 +81,12 @@ const PeakHoursChart = ({ vlan, from, to }) => {
       style: {
         colors: ["#fff"],
         fontSize: "12px",
-        fontWeight: "bold",
+        fontWeight: "bold"
       },
       formatter: function (val: any) {
         return Number(val).toLocaleString();
       },
-      offsetX: 10, // Position the text inside the bar
+      offsetX: 10 // Position the text inside the bar
     },
     colors: [
       "#3C50E0",
@@ -91,7 +98,7 @@ const PeakHoursChart = ({ vlan, from, to }) => {
       "#84CC16",
       "#F97316",
       "#EC4899",
-      "#6366F1",
+      "#6366F1"
     ],
     grid: {
       show: true,
@@ -100,14 +107,14 @@ const PeakHoursChart = ({ vlan, from, to }) => {
       position: "back",
       xaxis: {
         lines: {
-          show: true,
-        },
+          show: true
+        }
       },
       yaxis: {
         lines: {
-          show: false,
-        },
-      },
+          show: false
+        }
+      }
     },
     xaxis: {
       categories: categories,
@@ -116,23 +123,23 @@ const PeakHoursChart = ({ vlan, from, to }) => {
         style: {
           colors: "#6B7280",
           fontSize: "12px",
-          fontWeight: 500,
-        },
+          fontWeight: 500
+        }
       },
       axisBorder: {
-        show: false,
+        show: false
       },
       axisTicks: {
-        show: false,
+        show: false
       },
       title: {
         text: "Total Sessions",
         style: {
           fontSize: "14px",
           fontWeight: "bold",
-          color: "#374151",
-        },
-      },
+          color: "#374151"
+        }
+      }
     },
     yaxis: {
       labels: {
@@ -140,11 +147,11 @@ const PeakHoursChart = ({ vlan, from, to }) => {
         style: {
           colors: "#6B7280",
           fontSize: "12px",
-          fontWeight: 500,
+          fontWeight: 500
         },
-        offsetX: -10,
+        offsetX: -10
       },
-      reversed: true,
+      reversed: true
     },
     title: {
       text: "Top 10 Peak Hours",
@@ -152,24 +159,24 @@ const PeakHoursChart = ({ vlan, from, to }) => {
       style: {
         fontSize: "18px",
         fontWeight: "bold",
-        color: "#848C94",
-      },
+        color: "#848C94"
+      }
     },
     tooltip: {
-      enabled: false,
+      enabled: false
     },
     states: {
       hover: {
         filter: {
-          type: "none",
-        },
+          type: "none"
+        }
       },
       active: {
         filter: {
-          type: "none",
-        },
-      },
-    },
+          type: "none"
+        }
+      }
+    }
   };
 
   return (

@@ -106,7 +106,7 @@ export async function getPeakHoursByVlanAndDateRange(vlanId, from, to) {
     FROM
         public."Session" AS se
     WHERE
-        se.vlan IN ('${vlanId}')
+        se.vlan IN (${vlanId})
         AND se."sessionStartDatetimeLocal" BETWEEN '${from}' AND '${to}'
     GROUP BY
         hour_of_day, HOD

@@ -105,7 +105,12 @@ function Report({ vlan, vlanGroup, from, to }) {
 
             {/* PeakHoursChart */}
             <div className="space-y-8 mb-5">
-              <PeakHoursChart vlan={vlan} from={from} to={to} />
+              <PeakHoursChart
+                vlan={vlan}
+                vlanGroup={vlanGroup}
+                from={from}
+                to={to}
+              />
             </div>
             <Divider />
 
