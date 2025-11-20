@@ -20,12 +20,18 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
     );
 
     const transformed = {
-      device: data.map((d) => d.device || "Unknown"),
+      device: data.map((d) => d.device || "Others"),
       sessions: data.map((d) => Number(d.session_count) || 0),
       session_percent: data.map((d) => Number(d.session_share_percent) || 0),
     };
 
-    response.setData({ ...transformed });
+    const tableData = data.map((item) => ({
+      device: item.device || "Others",
+      sessions: Number(item.session_count) || 0,
+      session_percent: Number(item.session_share_percent) || 0,
+    }));
+
+    response.setData({ chartData: transformed, tableData: tableData });
   } catch (error) {
     response.handleError(error, request);
   } finally {

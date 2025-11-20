@@ -25,7 +25,13 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
       session_percent: data.map((d) => Number(d.session_share_percent) || 0),
     };
 
-    response.setData({ ...transformed });
+    const tableData = data.map((item) => ({
+      browser: item.browser || "Unknown",
+      sessions: Number(item.session_count) || 0,
+      session_percent: Number(item.session_share_percent) || 0,
+    }));
+
+    response.setData({ chartData: transformed, tableData: tableData });
   } catch (error) {
     response.handleError(error, request);
   } finally {

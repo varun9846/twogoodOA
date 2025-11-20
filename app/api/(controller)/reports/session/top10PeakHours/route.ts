@@ -21,12 +21,12 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
 
     // Get top 10 hours by session count
     const sortedData = data
-      .sort((a, b) => b.total_sessions - a.total_sessions)
+      .sort((a, b) => b.sessions - a.sessions)
       .slice(0, 10);
 
     const transformed = {
       hod: sortedData.map((d) => d.hod),
-      sessions: sortedData.map((d) => d.total_sessions),
+      sessions: sortedData.map((d) => d.sessions),
     };
 
     response.setData({ ...transformed });

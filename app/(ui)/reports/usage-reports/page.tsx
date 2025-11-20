@@ -17,24 +17,10 @@ import { useSearchParams } from "next/navigation";
 import { ReportsUISearchParamsSchema } from "@/app/core/models/schemas";
 import Link from "next/link";
 import TotalSessionCards from "./components/TotalSessionCards";
-import { vlansQueryAll } from "../../_api/vlans";
-import moment from "moment";
-
-// import DataTable from "@/app/core/components/Tables/DataTable";
-// import { GridColDef } from "@mui/x-data-grid/models/colDef/gridColDef";
-// import { GridExpandMoreIcon, GridRenderCellParams } from "@mui/x-data-grid";
-// import Readmore from "@/app/core/components/Readmore";
-// import { queryAll } from "../_api/exports";
-// import moment from "moment";
-// import { useSession } from "next-auth/react";
-// import ShowToast from "@/app/core/components/ToastProvider/ShowToast";
-// import { Chip, Button, LinearProgress, Tooltip } from "@mui/material";
-// import { Icon } from "@iconify/react";
 
 export default function Page() {
   const searchParams = useSearchParams();
 
-  // Combine params and validate together
   const params = {
     vlan: searchParams.get("vlan"),
     from: searchParams.get("from"),
@@ -79,98 +65,6 @@ export default function Page() {
 
   const { vlan, from, to } = parsed.data;
 
-  // Add state for VLAN details
-  // const [vlanDetails, setVlanDetails] = useState({
-  //   vlanName: "",
-  //   siteName: "",
-  //   planName: "",
-  //   duration: "",
-  //   downloadSpeed: "",
-  //   uploadSpeed: "",
-  // });
-
-  // Fetch VLAN data
-  // useEffect(() => {
-  //   const fetchVlanData = async () => {
-  //     if (!vlan) return;
-
-  //     const data = await vlansQueryAll({
-  //       keyword: vlan,
-  //       page: 0,
-  //       pageSize: 1,
-  //       includeSites: true,
-  //       includePlans: true,
-  //     });
-
-  //     if (data?.list?.[0]) {
-  //       const vlanData = data.list[0];
-
-  //       // Extract plan details
-  //       let planName = "-";
-  //       let duration = "-";
-  //       let downloadSpeed = "-";
-  //       let uploadSpeed = "-";
-
-  //       if (vlanData.plans?.[0]) {
-  //         const plan = vlanData.plans[0];
-  //         const planDesc = JSON.parse(plan.description || "{}");
-
-  //         planName = plan.planName || "-";
-  //         // Convert minutes to hours/days
-  //         const minutes = parseInt(planDesc.duration_mins) || 0;
-  //         duration = convertMinutesToReadable(minutes);
-  //         downloadSpeed =
-  //           planDesc.dl_bandwidth && planDesc.dl_bandwidth !== "0"
-  //             ? `${planDesc.dl_bandwidth} ${(
-  //                 planDesc.dl_bandwidth_unit || "mbps"
-  //               ).replace("mbps", "Mbps")}`
-  //             : "Unlimited";
-
-  //         uploadSpeed =
-  //           planDesc.up_bandwidth && planDesc.up_bandwidth !== "0"
-  //             ? `${planDesc.up_bandwidth} ${(
-  //                 planDesc.up_bandwidth_unit || "mbps"
-  //               ).replace("mbps", "Mbps")}`
-  //             : "Unlimited";
-  //       }
-
-  //       setVlanDetails({
-  //         vlanName: vlanData.vlanName || "-",
-  //         siteName: vlanData.ownerName || "-",
-  //         planName: planName,
-  //         duration: duration,
-  //         downloadSpeed: downloadSpeed,
-  //         uploadSpeed: uploadSpeed,
-  //       });
-  //     }
-  //   };
-
-  //   fetchVlanData();
-  // }, [vlan]);
-
-  // const convertMinutesToReadable = (minutes) => {
-  //   if (!minutes || minutes === 0) return "Unlimited";
-
-  //   if (minutes < 60) {
-  //     return `${minutes} minutes`;
-  //   }
-
-  //   const hours = minutes / 60;
-
-  //   if (hours < 24) {
-  //     return `${Math.round(hours)} hours`;
-  //   }
-
-  //   const days = hours / 24;
-
-  //   if (days < 365) {
-  //     return `${Math.round(days)} days`;
-  //   }
-
-  //   const years = days / 365;
-  //   return `${years.toFixed(1)} years`;
-  // };
-
   const [pageState, setPageState] = useState({
     settings: {
       fullScreen: false,
@@ -184,10 +78,11 @@ export default function Page() {
         <div className="px-2">
           {!pageState.settings.fullScreen && <Breadcrumb />}
           <div className="flex flex-row items-center justify-between pb-3 ">
-            <div>
+            <div className="flex flex-row justify-center items-center gap-4">
+              <Icon icon="mdi:file-report-outline" width={25} />
               <h1 className="text-title-lg font-bold"> Usage Reports</h1>
             </div>
-            <div>
+            <div className="print:hidden">
               <LoadingButton
                 variant="text"
                 size="small"
@@ -229,39 +124,10 @@ export default function Page() {
 
         {/* Report Section */}
         {!pageState.settings.isLoading && (
-          <div className="px-2  border-stroke bg-white dark:border-strokedark dark:bg-boxdark">
+          <div className="mx-2 px-1 dark:border-strokedark dark:bg-boxdark">
             <div className="flex flex-row items-center justify-between pb-3 mt-3">
               <h3 className="text-title-lg font-bold"> Overview </h3>
             </div>
-
-            {/* Info Section */}
-            {/* <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
-              <div>
-                <p>
-                  <strong>Vlan:</strong> {vlan}
-                </p>
-                <p>
-                  <strong>Vlan Name:</strong> {vlanDetails.vlanName}
-                </p>
-                <p>
-                  <strong>Site:</strong> {vlanDetails.siteName}
-                </p>
-              </div>
-              <div className="md:text-right">
-                <p>
-                  <strong>Reporting Period:</strong>{" "}
-                  {moment(from).format("MMM DD")} to{" "}
-                  {moment(to).format("MMM DD")}
-                </p>
-                <p>
-                  <strong>Session Duration:</strong> {vlanDetails.duration}
-                </p>
-                <p>
-                  <strong>Speed Per User:</strong> {vlanDetails.downloadSpeed}{" "}
-                  Download / {vlanDetails.uploadSpeed} Upload
-                </p>
-              </div>
-            </div> */}
 
             {/* Overview Sessions Section */}
             <TotalSessionCards vlan={vlan} from={from} to={to} />
@@ -289,9 +155,12 @@ export default function Page() {
             <Divider />
 
             {/* NewVsReturning ChartChart /> */}
-            <div className="my-2">
-              <NewReturnChart vlan={vlan} from={from} to={to} />
-            </div>
+            <NewReturnChart
+              vlan={vlan}
+              from={from}
+              to={to}
+              title={"New vs Return Users Analysis"}
+            />
 
             <Divider />
 
@@ -300,6 +169,7 @@ export default function Page() {
               from={from}
               to={to}
               chartOnly={false}
+              title={"Peak Hours Analysis"}
             />
 
             <Divider />
@@ -346,7 +216,7 @@ export default function Page() {
 
         {/* Report Section */}
         {pageState.settings.isLoading && (
-          <div className="px-2  border-stroke bg-white dark:border-strokedark dark:bg-boxdark">
+          <div className="px-2 dark:border-strokedark dark:bg-boxdark">
             <Skeleton />
             <Skeleton height={50} />
             <Skeleton height={100} />

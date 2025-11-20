@@ -14,9 +14,18 @@ export default function DefaultLayout({
   return (
     <>
       {hide && (
-        <main>
-          <div className="mx-auto max-w-screen-2xl p-0">{children}</div>
-        </main>
+        // <main>
+        //   <div className="mx-auto max-w-screen-2xl p-0">{children}</div>
+        // </main>
+        <div className="flex h-screen overflow-hidden px-5 pt-5 print:!h-auto print:!overflow-visible print:!px-0 print:!pt-0">
+          <div className="relative flex flex-1 flex-col overflow-y-auto overflow-x-hidden print:!overflow-visible print:!min-h-0">
+            <main>
+              <div className="mx-auto max-w-screen-2xl p-0 print:!max-w-none">
+                {children}
+              </div>
+            </main>
+          </div>
+        </div>
       )}
       {!hide && (
         <>

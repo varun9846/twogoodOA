@@ -1,15 +1,16 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import ReactApexChart from "react-apexcharts";
+import { ApexOptions } from "apexcharts";
 import { sessionByDay } from "@/app/(ui)/_api/reports";
 import moment from "moment";
 import prettyBytes from "pretty-bytes";
 
 interface SessionData {
   day_label: string[];
-  download_gb: number[];
-  upload_gb: number[];
-  sessions: number[];
+  download_gb: string[];
+  upload_gb: string[];
+  sessions: string[];
 }
 
 const SessionByDayChart: React.FC<{ data: SessionData | null }> = ({
@@ -20,43 +21,68 @@ const SessionByDayChart: React.FC<{ data: SessionData | null }> = ({
   const series = [
     {
       name: "Sessions",
-      data: data.sessions,
+      data: data.sessions.map((s) => Number(s)),
     },
   ];
 
-  const options = {
+  const options: ApexOptions = {
     chart: {
-      type: "bar" as const,
+      type: "area" as const,
       height: 350,
       toolbar: { show: false },
+      zoom: {
+        enabled: false,
+      },
     },
-    plotOptions: {
-      bar: {
-        horizontal: true,
-        barHeight: "80%",
-        dataLabels: {
-          position: "center",
-        },
+    stroke: {
+      curve: "smooth" as const,
+      width: 2,
+      colors: ["#FB7185"],
+    },
+    fill: {
+      type: "gradient",
+      gradient: {
+        shadeIntensity: 0,
+        opacityFrom: 0.4,
+        opacityTo: 0.1,
+        stops: [0, 100],
+        colorStops: [
+          {
+            offset: 0,
+            color: "#FB7185",
+            opacity: 0.4,
+          },
+          {
+            offset: 100,
+            color: "#FECACA",
+            opacity: 0.1,
+          },
+        ],
+      },
+    },
+    markers: {
+      size: 5,
+      colors: ["#FB7185"],
+      strokeColors: "#fff",
+      strokeWidth: 2,
+      hover: {
+        size: 7,
       },
     },
     dataLabels: {
-      enabled: true,
-      formatter: function (val: number) {
-        return val.toString();
-      },
-      style: {
-        colors: ["#fff"],
-      },
+      enabled: false,
     },
     xaxis: {
       categories: data.day_label,
-      title: { text: "Sessions" },
-    },
-    yaxis: {
       title: { text: "Date" },
     },
-    colors: ["#3C50E0"],
-    tooltip: { enabled: false },
+    yaxis: {
+      title: { text: "Sessions" },
+    },
+    colors: ["#FB7185"],
+    tooltip: {
+      enabled: true,
+    },
     title: {
       text: "Session By Day",
       align: "center" as const,
@@ -66,6 +92,9 @@ const SessionByDayChart: React.FC<{ data: SessionData | null }> = ({
         color: "#848C94",
       },
     },
+    grid: {
+      borderColor: "#f1f1f1",
+    },
   };
 
   return (
@@ -73,7 +102,7 @@ const SessionByDayChart: React.FC<{ data: SessionData | null }> = ({
       <ReactApexChart
         options={options}
         series={series}
-        type="bar"
+        type="area"
         height={350}
       />
     </div>
@@ -98,7 +127,7 @@ const SessionByDayReport = ({ chartOnly, vlan, from, to, title = null }) => {
           to,
         });
 
-        if (data) {
+        if (data?.chartData?.day_label?.length > 0) {
           setSessionData(data.chartData);
           setTableData(data.tableData);
           const totals = {
@@ -116,9 +145,12 @@ const SessionByDayReport = ({ chartOnly, vlan, from, to, title = null }) => {
             ),
           };
           setTotalCount(totals);
+        } else {
+          setSessionData(null);
         }
       } catch (error) {
         console.error("Error fetching session data:", error);
+        setSessionData(null);
       } finally {
         setLoading(false);
       }
@@ -166,16 +198,18 @@ const SessionByDayReport = ({ chartOnly, vlan, from, to, title = null }) => {
                     return (
                       <tr key={index} className="border-b border-gray-100">
                         <td className="px-4 py-3 text-sm">
-                          {moment(row.day_label).format("DD-MM-YYYY")}
+                          {row.day_label
+                            ? moment(row.day_label).format("DD-MM-YYYY")
+                            : "-"}
                         </td>
                         <td className="px-4 py-3 text-sm">
-                          {row.sessions.toLocaleString()}
+                          {Number(row.sessions)?.toLocaleString() || "-"}
                         </td>
                         <td className="px-4 py-3 text-sm">
-                          {Number(row.download_gb)?.toFixed(2) || "-"}
+                          {Number(row.download_gb || 0)?.toFixed(2) || "-"}
                         </td>
                         <td className="px-4 py-3 text-sm">
-                          {Number(row.upload_gb)?.toFixed(2) || "-"}
+                          {Number(row.upload_gb || 0)?.toFixed(2) || "-"}
                         </td>
                       </tr>
                     );
@@ -201,7 +235,7 @@ const SessionByDayReport = ({ chartOnly, vlan, from, to, title = null }) => {
 
       {!loading && !sessionData && (
         <div className="flex justify-center items-center h-32">
-          <div className="text-red-500">No session data</div>
+          <div className="text-red-500">No Session Data...</div>
         </div>
       )}
       {loading && (

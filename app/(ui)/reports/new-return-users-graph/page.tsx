@@ -69,12 +69,13 @@ export default function Page() {
       <div className="px-2">
         {!pageState.settings.fullScreen && <Breadcrumb />}
         <div className="flex flex-row items-center justify-between pb-3">
-          <div>
+          <div className="flex flex-row justify-center items-center gap-4">
+            <Icon icon="tabler:users" width={25} />
             <h1 className="text-title-lg font-bold">
               New vs Return Users Analysis
             </h1>
           </div>
-          <div>
+          <div className="print:hidden">
             <LoadingButton
               variant="text"
               size="small"
@@ -115,7 +116,7 @@ export default function Page() {
       </div>
 
       {/* New vs Return Users Chart */}
-      <div className="px-2 border-stroke bg-white dark:border-strokedark dark:bg-boxdark">
+      <div className="mx-2 dark:border-strokedark dark:bg-boxdark">
         <div className="space-y-8 mb-5">
           <NewReturnChart vlan={vlan} from={from} to={to} />
         </div>

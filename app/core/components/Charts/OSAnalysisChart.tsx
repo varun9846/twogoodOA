@@ -127,8 +127,9 @@ const OSAnalysisChart: React.FC<{ data: OSData }> = ({ data }) => {
 };
 
 const OSAnalysisReport = ({ chartOnly, vlan, from, to }) => {
-  const [osData, setOSData] = useState<OSData | null>(null);
+  const [OSData, setOSData] = useState<OSData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [tableData, setTableData] = useState<any>(null);
 
   useEffect(() => {
     const fetchOSData = async () => {
@@ -142,11 +143,15 @@ const OSAnalysisReport = ({ chartOnly, vlan, from, to }) => {
           to,
         });
 
-        if (data) {
-          setOSData(data);
+        if (data?.chartData?.session_percent?.length > 0) {
+          setOSData(data.chartData);
+          setTableData(data.tableData);
+        } else {
+          setOSData(null);
         }
       } catch (error) {
         console.error("Error fetching OS data:", error);
+        setOSData(null);
       } finally {
         setLoading(false);
       }
@@ -155,84 +160,68 @@ const OSAnalysisReport = ({ chartOnly, vlan, from, to }) => {
     fetchOSData();
   }, [vlan, from, to]);
 
-  if (loading) {
-    return (
-      <div id="os-section">
-        <div className="flex flex-row items-center justify-between pb-3 mt-5">
-          <h4 className="text-title-sm font-bold">OS</h4>
-        </div>
-        <div className="flex justify-center items-center h-32">
-          <div className="text-gray-500">Loading data...</div>
-        </div>
-      </div>
-    );
-  }
-
-  if (!osData) {
-    return (
-      <div id="os-section">
-        <div className="flex flex-row items-center justify-between pb-3 mt-5">
-          <h4 className="text-title-sm font-bold">OS</h4>
-        </div>
-        <div className="flex justify-center items-center h-32">
-          <div className="text-red-500">No data available</div>
-        </div>
-      </div>
-    );
-  }
-
-  // Prepare table data
-  const tableRows = osData.os.map((os, index) => ({
-    os: os,
-    sessions: osData.sessions[index],
-    session_percent: osData.session_percent[index],
-  }));
-
   return (
     <div id="os-section">
-      {/* Header Section */}
-      <div className="flex flex-row items-center justify-between pb-3 mt-5">
-        <h4 className="text-title-sm font-bold">OS</h4>
-      </div>
-
-      {!chartOnly && (
+      {!loading && OSData && (
         <>
-          {/* OS Table Section */}
-          <div className="border border-gray-200 rounded-lg mb-8">
-            <table className="min-w-full">
-              <thead>
-                <tr className="border-b border-gray-200 bg-gray-50">
-                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
-                    OS
-                  </th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
-                    Session Count
-                  </th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
-                    Session Share %
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {tableRows.map((row, index) => (
-                  <tr key={index} className="border-b border-gray-100">
-                    <td className="px-4 py-3 text-sm">{row.os}</td>
-                    <td className="px-4 py-3 text-sm">
-                      {row.sessions.toLocaleString()}
-                    </td>
-                    <td className="px-4 py-3 text-sm">{row.session_percent}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          {/* Header Section */}
+          <div className="flex flex-row items-center justify-between pb-3 pt-5">
+            <h4 className="text-title-sm font-bold">OS</h4>
           </div>
+
+          {/* OS Analysis Chart Section */}
+          <div className="space-y-8 mb-5">
+            <OSAnalysisChart data={OSData} />
+          </div>
+
+          {!chartOnly && (
+            <>
+              {/* OS Table Section */}
+              <div className="border border-gray-200 rounded-lg mb-8">
+                <table className="min-w-full">
+                  <thead>
+                    <tr className="border-b border-gray-200 bg-gray-50">
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                        OS
+                      </th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                        Session Count
+                      </th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                        Session Share %
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {tableData.map((row, index) => (
+                      <tr key={index} className="border-b border-gray-100">
+                        <td className="px-4 py-3 text-sm">{row.os}</td>
+                        <td className="px-4 py-3 text-sm">
+                          {row.sessions?.toLocaleString()}
+                        </td>
+                        <td className="px-4 py-3 text-sm">
+                          {row.session_percent}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </>
       )}
 
-      {/* OS Analysis Chart Section */}
-      <div className="space-y-8 mb-5">
-        <OSAnalysisChart data={osData} />
-      </div>
+      {!loading && !OSData && (
+        <div className="flex justify-center items-center h-32">
+          <div className="text-red-500">No OS Data...</div>
+        </div>
+      )}
+      {loading && (
+        <div className="flex justify-center items-center h-32">
+          <div className="text-red-500">Loading Data...</div>
+        </div>
+      )}
     </div>
   );
 };

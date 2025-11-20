@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import SidebarLinkGroup from "./SidebarLinkGroup";
 import { Icon } from "@iconify/react";
@@ -28,6 +28,14 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
   }, [session]);
 
   const pathname = usePathname();
+
+  const searchParams = useSearchParams();
+  const nextParam = searchParams.get("next");
+
+  // Checks if a menu item should be active
+  const isActive = (reportPath: string) =>
+    pathname === reportPath ||
+    (pathname === "/reports/filter-section" && nextParam === reportPath);
 
   const trigger = useRef<any>(null);
   const sidebar = useRef<any>(null);
@@ -747,10 +755,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                             <ul className="mb-2 mt-2 flex flex-col gap-1 pl-5">
                               <li>
                                 <Link
-                                  href="/reports/usage-reports?vlan=649&from=2025-09-01&to=2025-09-19"
+                                  href="/reports/filter-section?next=/reports/usage-reports"
                                   className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    pathname ==
-                                      "/reports/usage-reports?vlan=649&from=2025-09-01&to=2025-09-19" &&
+                                    isActive("/reports/usage-reports") &&
                                     "bg-graydark dark:bg-meta-4"
                                   }`}
                                 >
@@ -765,16 +772,15 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                               </li>
                               <li>
                                 <Link
-                                  href="/reports/overview-section?vlan=649&from=2025-09-01&to=2025-09-19"
+                                  href="/reports/filter-section?next=/reports/overview-section"
                                   className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    pathname ==
-                                      "/reports/overview-section?vlan=649&from=2025-09-01&to=2025-09-19" &&
+                                    isActive("/reports/overview-section") &&
                                     "bg-graydark dark:bg-meta-4"
                                   }`}
                                 >
                                   <>
                                     <Icon
-                                      icon="fluent-mdl2:diet-plan-notebook"
+                                      icon="ant-design:fund-view-outlined"
                                       width={15}
                                     />
                                     Overview
@@ -783,10 +789,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                               </li>
                               <li>
                                 <Link
-                                  href="/reports/data-consumption-graph?vlan=649&from=2025-09-01&to=2025-09-19"
+                                  href="/reports/filter-section?next=/reports/data-consumption-graph"
                                   className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    pathname ==
-                                      "/reports/data-consumption-graph?vlan=649&from=2025-09-01&to=2025-09-19" &&
+                                    isActive("/reports/data-consumption-graph") &&
                                     "bg-graydark dark:bg-meta-4"
                                   }`}
                                 >
@@ -801,34 +806,29 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                               </li>
                               <li>
                                 <Link
-                                  href="/reports/top-peak-hours-graph?vlan=649&from=2025-09-01&to=2025-09-19"
+                                  href="/reports/filter-section?next=/reports/top-peak-hours-graph"
                                   className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    pathname ==
-                                      "/reports/top-peak-hours-graph?vlan=649&from=2025-09-01&to=2025-09-19" &&
+                                    isActive("/reports/top-peak-hours-graph") &&
                                     "bg-graydark dark:bg-meta-4"
                                   }`}
                                 >
                                   <>
-                                    <Icon
-                                      icon="mdi:chart-bar-stacked"
-                                      width={15}
-                                    />
+                                    <Icon icon="tabler:chart-bar" width={15} />
                                     Top 10 Peak Hours
                                   </>
                                 </Link>
                               </li>
                               <li>
                                 <Link
-                                  href="/reports/session-report-by-day?vlan=649&from=2025-09-01&to=2025-09-19"
+                                  href="/reports/filter-section?next=/reports/session-report-by-day"
                                   className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    pathname ==
-                                      "/reports/session-report-by-day?vlan=649&from=2025-09-01&to=2025-09-19" &&
+                                    isActive("/reports/session-report-by-day") &&
                                     "bg-graydark dark:bg-meta-4"
                                   }`}
                                 >
                                   <>
                                     <Icon
-                                      icon="fluent-mdl2:diet-plan-notebook"
+                                      icon="ic:baseline-query-stats"
                                       width={15}
                                     />
                                     Session Report By Day
@@ -837,34 +837,29 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                               </li>
                               <li>
                                 <Link
-                                  href="/reports/new-return-users-graph?vlan=649&from=2025-09-01&to=2025-09-19"
+                                  href="/reports/filter-section?next=/reports/new-return-users-graph"
                                   className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    pathname ==
-                                      "/reports/new-return-users-graph?vlan=649&from=2025-09-01&to=2025-09-19" &&
+                                    isActive("/reports/new-return-users-graph") &&
                                     "bg-graydark dark:bg-meta-4"
                                   }`}
                                 >
                                   <>
-                                    <Icon
-                                      icon="fluent-mdl2:diet-plan-notebook"
-                                      width={15}
-                                    />
+                                    <Icon icon="tabler:users" width={15} />
                                     New vs Return Users
                                   </>
                                 </Link>
                               </li>
                               <li>
                                 <Link
-                                  href="/reports/peak-hours-analysis?vlan=649&from=2025-09-01&to=2025-09-19"
+                                  href="/reports/filter-section?next=/reports/peak-hours-analysis"
                                   className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    pathname ==
-                                      "/reports/peak-hours-analysis?vlan=649&from=2025-09-01&to=2025-09-19" &&
+                                    isActive("/reports/peak-hours-analysis") &&
                                     "bg-graydark dark:bg-meta-4"
                                   }`}
                                 >
                                   <>
                                     <Icon
-                                      icon="fluent-mdl2:diet-plan-notebook"
+                                      icon="tabler:clock-hour-4"
                                       width={15}
                                     />
                                     Peak Hours Analysis
@@ -873,16 +868,15 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                               </li>
                               <li>
                                 <Link
-                                  href="/reports/os-analysis?vlan=649&from=2025-09-01&to=2025-09-19"
+                                  href="/reports/filter-section?next=/reports/os-analysis"
                                   className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    pathname ==
-                                      "/reports/os-analysis?vlan=649&from=2025-09-01&to=2025-09-19" &&
+                                    isActive("/reports/os-analysis") &&
                                     "bg-graydark dark:bg-meta-4"
                                   }`}
                                 >
                                   <>
                                     <Icon
-                                      icon="fluent-mdl2:diet-plan-notebook"
+                                      icon="streamline-ultimate-color:analytics-pie-2"
                                       width={15}
                                     />
                                     OS Analysis
@@ -891,34 +885,29 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                               </li>
                               <li>
                                 <Link
-                                  href="/reports/browser-analysis?vlan=649&from=2025-09-01&to=2025-09-19"
+                                  href="/reports/filter-section?next=/reports/browser-analysis"
                                   className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    pathname ==
-                                      "/reports/browser-analysis?vlan=649&from=2025-09-01&to=2025-09-19" &&
+                                    isActive("/reports/browser-analysis") &&
                                     "bg-graydark dark:bg-meta-4"
                                   }`}
                                 >
                                   <>
-                                    <Icon
-                                      icon="fluent-mdl2:diet-plan-notebook"
-                                      width={15}
-                                    />
+                                    <Icon icon="mdi:web" width={15} />
                                     Browser Analysis
                                   </>
                                 </Link>
                               </li>
                               <li>
                                 <Link
-                                  href="/reports/device-analysis?vlan=649&from=2025-09-01&to=2025-09-19"
+                                  href="/reports/filter-section?next=/reports/device-analysis"
                                   className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    pathname ==
-                                      "/reports/device-analysis?vlan=649&from=2025-09-01&to=2025-09-19" &&
+                                    isActive("/reports/device-analysis") &&
                                     "bg-graydark dark:bg-meta-4"
                                   }`}
                                 >
                                   <>
                                     <Icon
-                                      icon="fluent-mdl2:diet-plan-notebook"
+                                      icon="tabler:device-analytics"
                                       width={15}
                                     />
                                     Device Analysis

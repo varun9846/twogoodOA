@@ -95,79 +95,62 @@ const options: ApexOptions = {
 };
 
 const DataConsumptionChart = ({ vlan, from, to }) => {
+  const [consumptionData, setConsumptionData] = useState<any>(null);
   const [series, setSeries] = useState([]);
   const [optionsState, setOptionsState] = useState(options);
-  const [pageState, setPageState] = useState({
-    settings: {
-      isLoading: false,
-    },
-    data: null,
-  });
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    const loadData = async () => {
+      if (!vlan || !from || !to) return;
+
+      try {
+        setIsLoading(true);
+        const data = await dataConsumptionByDay({
+          vlan,
+          from,
+          to,
+        });
+
+        if (data?.day_label?.length > 0) {
+          setConsumptionData(data);
+          setSeries([
+            {
+              name: "Download (GB)",
+              data: data.download_gb.map((val) => Number(val)), // Convert to numbers
+            },
+            {
+              name: "Upload (GB)",
+              data: data.upload_gb.map((val) => Number(val)), // Convert to numbers
+            },
+          ]);
+
+          // Update options with categories
+          const updatedOptions = {
+            ...options,
+            xaxis: {
+              ...options.xaxis,
+              categories: data.day_label || [],
+            },
+          };
+          setOptionsState(updatedOptions);
+        } else {
+          setConsumptionData(null);
+        }
+      } catch (error) {
+        console.error("Error fetching data consumption:", error);
+        setConsumptionData(null);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
     loadData();
   }, [vlan, from, to]);
 
-  const loadData = async () => {
-    setPageState((old) => ({
-      ...old,
-      settings: {
-        ...old.settings,
-        isLoading: true,
-      },
-    }));
-    let data = await dataConsumptionByDay({
-      vlan,
-      from,
-      to,
-    });
-
-    if (data) {
-      setSeries([
-        {
-          name: "Download (GB)",
-          data: data.download_gb,
-        },
-        {
-          name: "Upload (GB)",
-          data: data.upload_gb,
-        },
-      ]);
-
-      // Update options with categories
-      const updatedOptions = {
-        ...options,
-        xaxis: {
-          ...options.xaxis,
-          categories: data.day_label || [],
-        },
-      };
-
-      setOptionsState(updatedOptions);
-
-      setPageState((old) => ({
-        ...old,
-        settings: {
-          ...old.settings,
-          isLoading: false,
-        },
-        data,
-      }));
-    } else {
-      setPageState((old) => ({
-        ...old,
-        settings: {
-          ...old.settings,
-          isLoading: false,
-        },
-        data: null,
-      }));
-    }
-  };
-
   return (
     <div>
-      {!pageState.settings.isLoading && (
+      {!isLoading && consumptionData && (
         <div className={"border border-gray-200 rounded-lg "}>
           <ReactApexChart
             options={optionsState}
@@ -179,9 +162,15 @@ const DataConsumptionChart = ({ vlan, from, to }) => {
         </div>
       )}
 
-      {pageState.settings.isLoading && (
+      {isLoading && (
         <div className="flex justify-center items-center h-32">
           <div className="text-red-500">Loading Data...</div>
+        </div>
+      )}
+
+      {!isLoading && !consumptionData && (
+        <div className="flex justify-center items-center h-32">
+          <div className="text-red-500">No Consumption Data...</div>
         </div>
       )}
     </div>

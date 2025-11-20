@@ -4,13 +4,7 @@ import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
 import { getPeakHoursByVlanAndDateRange } from "@/app/(ui)/_api/reports";
 
-interface PeakHoursChartProps {
-  vlan: string;
-  from: string;
-  to: string;
-}
-
-const PeakHoursChart: React.FC<PeakHoursChartProps> = ({ vlan, from, to }) => {
+const PeakHoursChart = ({ vlan, from, to }) => {
   const [state, setState] = useState({
     series: [
       {
@@ -22,7 +16,7 @@ const PeakHoursChart: React.FC<PeakHoursChartProps> = ({ vlan, from, to }) => {
 
   const [categories, setCategories] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-
+  const [topPeakData, setTopPeakData] = useState<any>(null);
   useEffect(() => {
     const fetchPeakHoursData = async () => {
       if (!vlan || !from || !to) return;
@@ -30,8 +24,8 @@ const PeakHoursChart: React.FC<PeakHoursChartProps> = ({ vlan, from, to }) => {
       try {
         setIsLoading(true);
         const data = await getPeakHoursByVlanAndDateRange({ vlan, from, to });
-
-        if (data && data.hod && data.sessions) {
+        if (data?.hod?.length > 0 && data?.sessions?.length > 0) {
+          setTopPeakData(data);
           setCategories(data.hod);
           setState({
             series: [
@@ -41,9 +35,12 @@ const PeakHoursChart: React.FC<PeakHoursChartProps> = ({ vlan, from, to }) => {
               },
             ],
           });
+        } else {
+          setTopPeakData(null);
         }
       } catch (error) {
         console.error("Error fetching peak hours data:", error);
+        setTopPeakData(null);
       } finally {
         setIsLoading(false);
       }
@@ -79,8 +76,8 @@ const PeakHoursChart: React.FC<PeakHoursChartProps> = ({ vlan, from, to }) => {
         fontSize: "12px",
         fontWeight: "bold",
       },
-      formatter: function (val: number) {
-        return val.toLocaleString(); // Format numbers with commas
+      formatter: function (val: any) {
+        return Number(val).toLocaleString();
       },
       offsetX: 10, // Position the text inside the bar
     },
@@ -177,7 +174,7 @@ const PeakHoursChart: React.FC<PeakHoursChartProps> = ({ vlan, from, to }) => {
 
   return (
     <div>
-      {!isLoading && (
+      {!isLoading && topPeakData && (
         <div className="px-4 border border-gray-200 rounded-lg">
           <ReactApexChart
             options={options}
@@ -191,6 +188,11 @@ const PeakHoursChart: React.FC<PeakHoursChartProps> = ({ vlan, from, to }) => {
       {isLoading && (
         <div className="flex justify-center items-center h-32">
           <div className="text-red-500">Loading Data...</div>
+        </div>
+      )}
+      {!isLoading && !topPeakData && (
+        <div className="flex justify-center items-center h-32">
+          <div className="text-red-500">No Top Peak Hours Data...</div>
         </div>
       )}
     </div>

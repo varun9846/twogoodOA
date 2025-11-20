@@ -69,12 +69,11 @@ export default function Page() {
       <div className="px-2">
         {!pageState.settings.fullScreen && <Breadcrumb />}
         <div className="flex flex-row items-center justify-between pb-3">
-          <div>
-            <h1 className="text-title-lg font-bold">
-              Top 10 Peak Hours Report
-            </h1>
+          <div className="flex flex-row justify-center items-center gap-4">
+            <Icon icon="tabler:chart-bar" width={25} />
+            <h1 className="text-title-lg font-bold">Top 10 Peak Hours</h1>
           </div>
-          <div>
+          <div className="print:hidden">
             <LoadingButton
               variant="text"
               size="small"
@@ -115,7 +114,7 @@ export default function Page() {
       </div>
 
       {/* Top 10 Peak Hours Chart Only */}
-      <div className="px-2 dark:border-strokedark dark:bg-boxdark">
+      <div className="mx-2 dark:border-strokedark dark:bg-boxdark">
         <div className="space-y-8 mb-5">
           <PeakHoursChart vlan={vlan} from={from} to={to} />
         </div>

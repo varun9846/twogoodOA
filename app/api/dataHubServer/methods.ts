@@ -100,9 +100,9 @@ export async function getPeakHoursByVlanAndDateRange(vlanId, from, to) {
     SELECT 	
         EXTRACT(HOUR FROM (se."sessionStartDatetimeLocal" + INTERVAL '4 hour')) AS hour_of_day,
         TO_CHAR(se."sessionStartDatetimeLocal" + INTERVAL '4 hour', 'HH12 AM') AS HOD,
-        COUNT(*) AS total_sessions,
-        SUM(COALESCE(CAST(NULLIF(se."download", '') AS BIGINT), 0)) / (1024 * 1024 * 1024) AS total_download_usage,
-        SUM(COALESCE(CAST(NULLIF(se."upload", '') AS BIGINT), 0)) / (1024 * 1024 * 1024) AS total_upload_usage
+        COUNT(*) AS sessions,
+        SUM(COALESCE(CAST(NULLIF(se."download", '') AS BIGINT), 0)) / (1024 * 1024 * 1024) AS download_gb,
+        SUM(COALESCE(CAST(NULLIF(se."upload", '') AS BIGINT), 0)) / (1024 * 1024 * 1024) AS upload_gb
     FROM 
         public."Session" AS se
     WHERE 

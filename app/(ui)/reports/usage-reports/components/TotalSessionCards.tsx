@@ -258,7 +258,7 @@ export default function Page({ vlan, from, to }) {
 
       {!pageState.settings.isLoading && !vlanFetchData && (
         <div className="flex justify-center items-center h-32">
-          <div className="text-red-500">No Data Available...</div>
+          <div className="text-red-500">No Overview Data...</div>
         </div>
       )}
     </>

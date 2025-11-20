@@ -4,12 +4,6 @@ import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
 import { getNewReturnByVlanAndDateRange } from "@/app/(ui)/_api/reports";
 
-interface NewReturnChartProps {
-  vlan: string;
-  from: string;
-  to: string;
-}
-
 const Chart: React.FC<{ series: number[] }> = ({ series }) => {
   const options: ApexOptions = {
     chart: {
@@ -59,7 +53,7 @@ const Chart: React.FC<{ series: number[] }> = ({ series }) => {
         donut: {
           size: "65%",
           labels: {
-            show: false, // hide donut labels
+            show: false,
           },
         },
       },
@@ -108,9 +102,10 @@ const Chart: React.FC<{ series: number[] }> = ({ series }) => {
   );
 };
 
-const NewReturnChart: React.FC<NewReturnChartProps> = ({ vlan, from, to }) => {
+const NewReturnChart = ({ vlan, from, to, title = null }) => {
   const [series, setSeries] = useState<number[]>([0, 0]);
   const [isLoading, setIsLoading] = useState(true);
+  const [newReturnData, setNewReturnData] = useState<any>(null);
 
   useEffect(() => {
     const fetchNewReturnData = async () => {
@@ -121,18 +116,20 @@ const NewReturnChart: React.FC<NewReturnChartProps> = ({ vlan, from, to }) => {
         const data = await getNewReturnByVlanAndDateRange({ vlan, from, to });
 
         if (
-          data &&
-          data.new_user_percent !== undefined &&
-          data.returning_user_percent !== undefined
+          data?.new_user_percent?.[0] != null &&
+          data?.returning_user_percent?.[0] != null
         ) {
+          setNewReturnData(data);
           setSeries([
             parseFloat(data.new_user_percent[0]) || 0,
             parseFloat(data.returning_user_percent[0]) || 0,
           ]);
+        } else {
+          setNewReturnData(null);
         }
       } catch (error) {
         console.error("Error fetching new vs return data:", error);
-        setSeries([0, 0]); // Fallback to zeros on error
+        setNewReturnData(null);
       } finally {
         setIsLoading(false);
       }
@@ -141,57 +138,53 @@ const NewReturnChart: React.FC<NewReturnChartProps> = ({ vlan, from, to }) => {
     fetchNewReturnData();
   }, [vlan, from, to]);
 
-  if (isLoading) {
-    return (
-      <div
-        id="new-return-users-section"
-        className="flex flex-col md:flex-row p-2"
-      >
-        <div className="flex flex-col">
-          <h3 className="text-title-lg font-bold">
-            New vs Return Users Analysis
-          </h3>
-          <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-            <p className="text-sm text-gray-700">Loading data...</p>
+  return (
+    <div>
+      {title && (
+        <div className="flex flex-row items-center justify-between pb-3 mt-5">
+          <h3 className="text-title-lg font-bold">{title || ""}</h3>
+        </div>
+      )}
+      {!isLoading && newReturnData && (
+        <div
+          id="new-return-users-section"
+          className="flex flex-col md:flex-row p-2"
+        >
+          {/* Header Section */}
+          <div className="flex flex-col">
+            {/* Analysis Description */}
+            <div className="mb-6 p-4 bg-gray-50 rounded-lg">
+              <p className="text-sm text-gray-700 mb-2">
+                <strong>Analysis is based on Phone number</strong>
+              </p>
+              <ul className="list-disc list-inside text-sm text-gray-600 space-y-1">
+                <li>
+                  If a phone appeared only once: <strong>New User</strong>
+                </li>
+                <li>
+                  If a phone appeared multiple times:{" "}
+                  <strong>Repeat User</strong>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* New vs Returning Chart Section */}
+          <div className="flex-1 flex items-center justify-center">
+            <Chart series={series} />
           </div>
         </div>
-        <div className="flex-1 flex items-center justify-center">
-          <div className="text-gray-500">Loading chart...</div>
+      )}
+      {!isLoading && !newReturnData && (
+        <div className="flex justify-center items-center h-32">
+          <div className="text-red-500">No New vs Return Users Data...</div>
         </div>
-      </div>
-    );
-  }
-
-  return (
-    <div
-      id="new-return-users-section"
-      className="flex flex-col md:flex-row p-2"
-    >
-      {/* Header Section */}
-      <div className="flex flex-col">
-        <h3 className="text-title-lg font-bold">
-          New vs Return Users Analysis
-        </h3>
-        {/* Analysis Description */}
-        <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-          <p className="text-sm text-gray-700 mb-2">
-            <strong>Analysis is based on Phone number</strong>
-          </p>
-          <ul className="list-disc list-inside text-sm text-gray-600 space-y-1">
-            <li>
-              If a phone appeared only once: <strong>New User</strong>
-            </li>
-            <li>
-              If a phone appeared multiple times: <strong>Repeat User</strong>
-            </li>
-          </ul>
+      )}
+      {isLoading && (
+        <div className="flex justify-center items-center h-32">
+          <div className="text-red-500">Loading Data...</div>
         </div>
-      </div>
-
-      {/* New vs Returning Chart Section */}
-      <div className="flex-1 flex items-center justify-center">
-        <Chart series={series} />
-      </div>
+      )}
     </div>
   );
 };

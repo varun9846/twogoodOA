@@ -22,12 +22,12 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
     const transformed = {
       hour_of_day: data.map((d) => d.hour_of_day),
       hod: data.map((d) => d.hod),
-      sessions: data.map((d) => d.total_sessions),
-      download_gb: data.map((d) => d.total_download_usage),
-      upload_gb: data.map((d) => d.total_upload_usage),
+      sessions: data.map((d) => d.sessions),
+      download_gb: data.map((d) => d.download_gb),
+      upload_gb: data.map((d) => d.upload_gb),
     };
 
-    response.setData({ ...transformed });
+    response.setData({ chartData: transformed, tableData: data });
   } catch (error) {
     response.handleError(error, request);
   } finally {

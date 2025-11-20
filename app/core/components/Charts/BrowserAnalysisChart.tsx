@@ -129,6 +129,7 @@ const BrowserAnalysisChart: React.FC<{ data: browserData }> = ({ data }) => {
 const BrowserAnalysisReport = ({ chartOnly, vlan, from, to }) => {
   const [browserData, setBrowserData] = useState<browserData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [tableData, setTableData] = useState<any>(null);
 
   useEffect(() => {
     const fetchBrowserData = async () => {
@@ -142,11 +143,15 @@ const BrowserAnalysisReport = ({ chartOnly, vlan, from, to }) => {
           to,
         });
 
-        if (data) {
-          setBrowserData(data);
+        if (data?.chartData?.session_percent?.length > 0) {
+          setBrowserData(data.chartData);
+          setTableData(data.tableData);
+        } else {
+          setBrowserData(null);
         }
       } catch (error) {
         console.error("Error fetching Browser data:", error);
+        setBrowserData(null);
       } finally {
         setLoading(false);
       }
@@ -155,84 +160,67 @@ const BrowserAnalysisReport = ({ chartOnly, vlan, from, to }) => {
     fetchBrowserData();
   }, [vlan, from, to]);
 
-  if (loading) {
-    return (
-      <div id="browser-section">
-        <div className="flex flex-row items-center justify-between pb-3 mt-5">
-          <h4 className="text-title-sm font-bold">Browser</h4>
-        </div>
-        <div className="flex justify-center items-center h-32">
-          <div className="text-gray-500">Loading data...</div>
-        </div>
-      </div>
-    );
-  }
-
-  if (!browserData) {
-    return (
-      <div id="browser-section">
-        <div className="flex flex-row items-center justify-between pb-3 mt-5">
-          <h4 className="text-title-sm font-bold">Browser</h4>
-        </div>
-        <div className="flex justify-center items-center h-32">
-          <div className="text-red-500">No data available</div>
-        </div>
-      </div>
-    );
-  }
-
-  // Prepare table data
-  const tableRows = browserData.browser.map((browser, index) => ({
-    browser: browser,
-    sessions: browserData.sessions[index],
-    session_percent: browserData.session_percent[index],
-  }));
-
   return (
     <div id="browser-section">
-      {/* Header Section */}
-      <div className="flex flex-row items-center justify-between pb-3 mt-5">
-        <h4 className="text-title-sm font-bold">Browser</h4>
-      </div>
-
-      {!chartOnly && (
+      {!loading && browserData && (
         <>
-          {/* Browser Table Section */}
-          <div className="border border-gray-200 rounded-lg mb-8">
-            <table className="min-w-full">
-              <thead>
-                <tr className="border-b border-gray-200 bg-gray-50">
-                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
-                    Browser
-                  </th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
-                    Session Count
-                  </th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
-                    Session Share %
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {tableRows.map((row, index) => (
-                  <tr key={index} className="border-b border-gray-100">
-                    <td className="px-4 py-3 text-sm">{row.browser}</td>
-                    <td className="px-4 py-3 text-sm">
-                      {row.sessions.toLocaleString()}
-                    </td>
-                    <td className="px-4 py-3 text-sm">{row.session_percent}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          {/* Header Section */}
+          <div className="flex flex-row items-center justify-between pb-3 pt-5">
+            <h4 className="text-title-sm font-bold">Browser</h4>
           </div>
+
+          {/* Browser Analysis Chart Section */}
+          <div className="space-y-8 mb-5">
+            <BrowserAnalysisChart data={browserData} />
+          </div>
+
+          {!chartOnly && (
+            <>
+              {/* Browser Table Section */}
+              <div className="border border-gray-200 rounded-lg mb-8">
+                <table className="min-w-full">
+                  <thead>
+                    <tr className="border-b border-gray-200 bg-gray-50">
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                        Browser
+                      </th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                        Session Count
+                      </th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                        Session Share %
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {tableData.map((row, index) => (
+                      <tr key={index} className="border-b border-gray-100">
+                        <td className="px-4 py-3 text-sm">{row.browser}</td>
+                        <td className="px-4 py-3 text-sm">
+                          {row.sessions?.toLocaleString()}
+                        </td>
+                        <td className="px-4 py-3 text-sm">
+                          {row.session_percent}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </>
       )}
-
-      {/* Browser Analysis Chart Section */}
-      <div className="space-y-8 mb-5">
-        <BrowserAnalysisChart data={browserData} />
-      </div>
+      {!loading && !browserData && (
+        <div className="flex justify-center items-center h-32">
+          <div className="text-red-500">No Browser Data...</div>
+        </div>
+      )}
+      {loading && (
+        <div className="flex justify-center items-center h-32">
+          <div className="text-red-500">Loading Data...</div>
+        </div>
+      )}
     </div>
   );
 };

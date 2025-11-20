@@ -3,22 +3,15 @@ import React, { useEffect, useState } from "react";
 import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
 import { peakHoursAnalysis } from "@/app/(ui)/_api/reports";
+import moment from "moment";
 
 interface PeakHoursData {
   hour_of_day: number[];
   hod: string[];
-  sessions: number[];
-  download_gb: number[];
-  upload_gb: number[];
+  sessions: string[];
+  download_gb: string[];
+  upload_gb: string[];
 }
-
-// Format date function
-const formatDateForDisplay = (dateString: string): string => {
-  const date = new Date(dateString);
-  const month = date.toLocaleString("en-US", { month: "long" });
-  const day = date.getDate().toString().padStart(2, "0");
-  return `${month} ${day}`;
-};
 
 const PeakHoursAnalysisChart: React.FC<{ data: PeakHoursData | null }> = ({
   data,
@@ -28,7 +21,7 @@ const PeakHoursAnalysisChart: React.FC<{ data: PeakHoursData | null }> = ({
   const series = [
     {
       name: "Sessions",
-      data: data.sessions,
+      data: data.sessions.map((s) => Number(s)),
     },
   ];
 
@@ -44,20 +37,32 @@ const PeakHoursAnalysisChart: React.FC<{ data: PeakHoursData | null }> = ({
     stroke: {
       width: 2,
       curve: "smooth",
-      colors: ["#3C50E0"],
+      colors: ["#7C3AED"],
     },
     fill: {
       type: "gradient",
       gradient: {
-        shadeIntensity: 1,
-        opacityFrom: 0.7,
-        opacityTo: 0.3,
-        stops: [0, 90, 100],
+        shadeIntensity: 0,
+        opacityFrom: 0.4,
+        opacityTo: 0.1,
+        stops: [0, 100],
+        colorStops: [
+          {
+            offset: 0,
+            color: "#7C3AED",
+            opacity: 0.4,
+          },
+          {
+            offset: 100,
+            color: "#DDD6FE",
+            opacity: 0.1,
+          },
+        ],
       },
     },
     markers: {
       size: 4,
-      colors: ["#3C50E0"],
+      colors: ["#7C3AED"],
       strokeColors: "#fff",
       strokeWidth: 2,
     },
@@ -107,7 +112,7 @@ const PeakHoursAnalysisChart: React.FC<{ data: PeakHoursData | null }> = ({
         color: "#848C94",
       },
     },
-    colors: ["#3C50E0"],
+    colors: ["#7C3AED"],
     tooltip: {
       y: {
         formatter: function (val: number) {
@@ -130,8 +135,15 @@ const PeakHoursAnalysisChart: React.FC<{ data: PeakHoursData | null }> = ({
   );
 };
 
-const PeakHoursAnalysisReport = ({ chartOnly, vlan, from, to }) => {
+const PeakHoursAnalysisReport = ({
+  chartOnly,
+  vlan,
+  from,
+  to,
+  title = null,
+}) => {
   const [peakData, setPeakData] = useState<PeakHoursData | null>(null);
+  const [tableData, setTableData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -146,11 +158,15 @@ const PeakHoursAnalysisReport = ({ chartOnly, vlan, from, to }) => {
           to,
         });
 
-        if (data) {
-          setPeakData(data);
+        if (data?.chartData?.sessions?.length > 0) {
+          setPeakData(data.chartData);
+          setTableData(data.tableData);
+        } else {
+          setPeakData(null);
         }
       } catch (error) {
         console.error("Error fetching peak hours data:", error);
+        setPeakData(null);
       } finally {
         setLoading(false);
       }
@@ -159,101 +175,86 @@ const PeakHoursAnalysisReport = ({ chartOnly, vlan, from, to }) => {
     fetchPeakData();
   }, [vlan, from, to]);
 
-  if (loading) {
-    return (
-      <div id="peak-hours-section">
-        <div className="flex flex-row items-center justify-between pb-3 mt-5">
-          <h3 className="text-title-lg font-bold">Peak Hours Analysis</h3>
-        </div>
-        <div className="flex justify-center items-center h-32">
-          <div className="text-gray-500">Loading data...</div>
-        </div>
-      </div>
-    );
-  }
-
-  if (!peakData) {
-    return (
-      <div id="peak-hours-section">
-        <div className="flex flex-row items-center justify-between pb-3 mt-5">
-          <h3 className="text-title-lg font-bold">Peak Hours Analysis</h3>
-        </div>
-        <div className="flex justify-center items-center h-32">
-          <div className="text-red-500">No data</div>
-        </div>
-      </div>
-    );
-  }
-
-  // Prepare table data
-  const tableRows = peakData.hour_of_day.map((hour, index) => ({
-    hour: hour,
-    time: peakData.hod[index],
-    sessions: Number(peakData.sessions[index]) || 0,
-    download: Number(peakData.download_gb[index]) || 0,
-    upload: Number(peakData.upload_gb[index]) || 0,
-  }));
-
   return (
     <div id="peak-hours-section">
       {/* Header Section */}
-      <div className="flex flex-row items-center justify-between pb-3 mt-5">
-        <h3 className="text-title-lg font-bold">Peak Hours Analysis</h3>
-      </div>
+      {title && (
+        <div className="flex flex-row items-center justify-between pb-3 mt-5">
+          <h3 className="text-title-lg font-bold">{title || ""}</h3>
+        </div>
+      )}
+      {!loading && peakData && (
+        <>
+          {/* Peak Hours Analysis Description */}
+          <div className="mb-6 p-4 bg-gray-50 rounded-lg">
+            <p className="text-sm text-gray-700 mb-2">
+              The report analyzes session counts from{" "}
+              {from ? moment(from).format("MMMM DD") : ""} to{" "}
+              {to ? moment(to).format("MMMM DD") : ""}, showing how sessions are
+              distributed across each hour of the day and their share of the
+              total.
+            </p>
+          </div>
 
-      {/* Peak Hours Analysis Description */}
-      <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-        <p className="text-sm text-gray-700 mb-2">
-          The report analyzes session counts from{" "}
-          {from ? formatDateForDisplay(from) : ""} to{" "}
-          {to ? formatDateForDisplay(to) : ""}, showing how sessions are
-          distributed across each hour of the day and their share of the total.
-        </p>
-      </div>
+          {/* Peak Hours Analysis Chart Section */}
+          <div className="space-y-8 mb-5">
+            <PeakHoursAnalysisChart data={peakData} />
+          </div>
 
-      {/* Peak Hours Analysis Chart Section */}
-      <div className="space-y-8 mb-5">
-        <PeakHoursAnalysisChart data={peakData} />
-      </div>
-
-      {!chartOnly && (
-        <div className="border border-gray-200 rounded-lg mb-5">
-          <table className="min-w-full">
-            <thead>
-              <tr className="border-b border-gray-200">
-                <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
-                  Hour
-                </th>
-                <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
-                  Time
-                </th>
-                <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
-                  Total Sessions
-                </th>
-                <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
-                  Download (GB)
-                </th>
-                <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
-                  Upload (GB)
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {tableRows.map((row, index) => (
-                <tr key={index} className="border-b border-gray-100">
-                  <td className="px-4 py-3 text-sm">{row.hour}</td>
-                  <td className="px-4 py-3 text-sm">{row.time}</td>
-                  <td className="px-4 py-3 text-sm">
-                    {row.sessions.toLocaleString()}
-                  </td>
-                  <td className="px-4 py-3 text-sm">
-                    {row.download.toFixed(2)}
-                  </td>
-                  <td className="px-4 py-3 text-sm">{row.upload.toFixed(2)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {!chartOnly && (
+            <div className="border border-gray-200 rounded-lg mb-5">
+              <table className="min-w-full">
+                <thead>
+                  <tr className="border-b border-gray-200">
+                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                      Hour
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                      Time
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                      Total Sessions
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                      Download (GB)
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                      Upload (GB)
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tableData.map((row, index) => {
+                    return (
+                      <tr key={index} className="border-b border-gray-100">
+                        <td className="px-4 py-3 text-sm">{row.hour_of_day}</td>
+                        <td className="px-4 py-3 text-sm">{row.hod}</td>
+                        <td className="px-4 py-3 text-sm">
+                          {Number(row.sessions)?.toLocaleString() || "-"}
+                        </td>
+                        <td className="px-4 py-3 text-sm">
+                          {Number(row.download_gb || 0)?.toFixed(2) || "-"}
+                        </td>
+                        <td className="px-4 py-3 text-sm">
+                          {Number(row.upload_gb || 0)?.toFixed(2) || "-"}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+      {!loading && !peakData && (
+        <div className="flex justify-center items-center h-32">
+          <div className="text-red-500">No Peak Hours Data...</div>
+        </div>
+      )}
+      {loading && (
+        <div className="flex justify-center items-center h-32">
+          <div className="text-red-500">Loading Data...</div>
         </div>
       )}
     </div>
