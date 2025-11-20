@@ -18,55 +18,9 @@ import { ReportsUISearchParamsSchema } from "@/app/core/models/schemas";
 import Link from "next/link";
 import TotalSessionCards from "./components/TotalSessionCards";
 import LoggedInUsers from "./components/LoggedInUsers";
+import { findById } from "../../_api/vlanGroup";
 
-export default function Page() {
-  const searchParams = useSearchParams();
-
-  const params = {
-    vlan: searchParams.get("vlan"),
-    vlanGroup: searchParams.get("vlanGroup"),
-    from: searchParams.get("from"),
-    to: searchParams.get("to")
-  };
-
-  const parsed = ReportsUISearchParamsSchema.safeParse(params);
-
-  if (!parsed.success) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 text-center px-6">
-        <div className="bg-white rounded-2xl shadow-lg p-8 max-w-md w-full">
-          <div className="flex justify-center mb-4 text-red-500">
-            <Icon icon="cuida:alert-outline" width="24" height="24" />
-          </div>
-          <h1 className="text-2xl font-semibold text-gray-800 mb-2">
-            Invalid or Missing Parameters
-          </h1>
-          <p className="text-gray-600 mb-6">
-            Required URL parameters are missing or invalid. Please check your
-            link and try again.
-          </p>
-
-          <div className="bg-gray-100 rounded-md p-4 text-left text-sm text-gray-700 mb-6">
-            <ul className="list-disc list-inside space-y-1">
-              {parsed.error.errors.map((err, i) => (
-                <li key={i}>{err.message}</li>
-              ))}
-            </ul>
-          </div>
-
-          <Link
-            href="/"
-            className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg transition"
-          >
-            Go Back Home
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
-  const { vlan, vlanGroup, from, to } = parsed.data;
-
+function Report({ vlan, vlanGroup, from, to }) {
   const [pageState, setPageState] = useState({
     settings: {
       fullScreen: false,
@@ -141,7 +95,12 @@ export default function Page() {
 
             {/* DataConsumptionChart */}
             <div className="space-y-8 mb-5">
-              <DataConsumptionChart vlan={vlan} from={from} to={to} />
+              <DataConsumptionChart
+                vlan={vlan}
+                vlanGroup={vlanGroup}
+                from={from}
+                to={to}
+              />
             </div>
 
             {/* PeakHoursChart */}
@@ -213,6 +172,7 @@ export default function Page() {
                 <DeviceAnalysisChart
                   vlan={vlan}
                   from={from}
+                  vlanGroup={vlanGroup}
                   to={to}
                   chartOnly={false}
                 />
@@ -221,7 +181,12 @@ export default function Page() {
 
             <Divider />
             {/* LoggedIn Users Section */}
-            <LoggedInUsers vlan={vlan} from={from} to={to} title={"Logged-in Users"} />
+            <LoggedInUsers
+              vlan={vlan}
+              from={from}
+              to={to}
+              title={"Logged-in Users"}
+            />
           </div>
         )}
 
@@ -236,6 +201,86 @@ export default function Page() {
           </div>
         )}
       </DefaultLayout>
+    </>
+  );
+}
+
+export default function Page() {
+  const searchParams = useSearchParams();
+
+  const params = {
+    vlan: searchParams.get("vlan"),
+    vlanGroup: searchParams.get("vlanGroup"),
+    from: searchParams.get("from"),
+    to: searchParams.get("to")
+  };
+
+  const parsed = ReportsUISearchParamsSchema.safeParse(params);
+
+  if (!parsed.success) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 text-center px-6">
+        <div className="bg-white rounded-2xl shadow-lg p-8 max-w-md w-full">
+          <div className="flex justify-center mb-4 text-red-500">
+            <Icon icon="cuida:alert-outline" width="24" height="24" />
+          </div>
+          <h1 className="text-2xl font-semibold text-gray-800 mb-2">
+            Invalid or Missing Parameters
+          </h1>
+          <p className="text-gray-600 mb-6">
+            Required URL parameters are missing or invalid. Please check your
+            link and try again.
+          </p>
+
+          <div className="bg-gray-100 rounded-md p-4 text-left text-sm text-gray-700 mb-6">
+            <ul className="list-disc list-inside space-y-1">
+              {parsed.error.errors.map((err, i) => (
+                <li key={i}>{err.message}</li>
+              ))}
+            </ul>
+          </div>
+
+          <Link
+            href="/"
+            className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg transition"
+          >
+            Go Back Home
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const { vlan, vlanGroup, from, to } = parsed.data;
+
+  const [vlanGroupState, setVlanGroupState] = useState(null);
+
+  useEffect(() => {
+    if (vlanGroup) {
+      fetchVlanGroupData(vlanGroup);
+    }
+  }, [vlanGroup]);
+
+  const fetchVlanGroupData = async (vlanGroup) => {
+    const data = await findById({ id: vlanGroup });
+    if (data.list) {
+      const group = data.list;
+      setVlanGroupState(group);
+    } else {
+      setVlanGroupState(null); // Set to null if no data
+    }
+  };
+
+  return (
+    <>
+      {(vlan || vlanGroupState) && (
+        <Report vlan={vlan} vlanGroup={vlanGroupState} from={from} to={to} />
+      )}
+      {(!vlan || !vlanGroupState) && (
+        <>
+          <h2> Report Loading </h2>
+        </>
+      )}
     </>
   );
 }

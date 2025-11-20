@@ -27,8 +27,6 @@ export default function Page({ vlan, vlanGroup, from, to }) {
     speedPerUser: ""
   });
 
-  const [vlanGroupState, setVlanGroupState] = useState(null);
-
   useEffect(() => {
     if (vlan) {
       loadData([vlan]);
@@ -37,7 +35,7 @@ export default function Page({ vlan, vlanGroup, from, to }) {
     console.log(vlanGroup);
     if (vlanGroup) {
       (async () => {
-        let vlans = await fetchVlanGroupData();
+        let vlans = vlanGroup.vlans;
         vlans = vlans.map((v) => v.vlan);
         loadData(vlans);
       })();
@@ -93,19 +91,6 @@ export default function Page({ vlan, vlanGroup, from, to }) {
       });
     } else {
       setVlanFetchData(null); // Set to null if no data
-    }
-  };
-
-  const fetchVlanGroupData = async () => {
-    const data = await findById({ id: vlanGroup });
-    if (data.list) {
-      const group = data.list;
-      setVlanGroupState(data.list);
-
-      console.log(group);
-      return group.vlans;
-    } else {
-      setVlanGroupState(null); // Set to null if no data
     }
   };
 
@@ -196,19 +181,17 @@ export default function Page({ vlan, vlanGroup, from, to }) {
               </div>
             </div>
           )}
-          {vlanGroupState && (
+          {vlanGroup && (
             <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
               <div>
                 <p>
-                  <strong>Vlan Group:</strong> {vlanGroupState.name}
+                  <strong>Vlan Group:</strong> {vlanGroup.name}
                 </p>
                 <p>
-                  <strong>Client Details:</strong>{" "}
-                  {vlanGroupState.clientDetails}
+                  <strong>Client Details:</strong> {vlanGroup.clientDetails}
                 </p>
                 <p>
-                  <strong>Vlan count:</strong>{" "}
-                  {vlanGroupState?.vlans?.length || "0"}
+                  <strong>Vlan count:</strong> {vlanGroup?.vlans?.length || "0"}
                 </p>
               </div>
               <div className="md:text-right">

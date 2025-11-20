@@ -8,7 +8,7 @@ const options: ApexOptions = {
   legend: {
     show: true,
     position: "top",
-    horizontalAlign: "left",
+    horizontalAlign: "left"
   },
   colors: ["#3C50E0", "#80CAEE"],
   chart: {
@@ -16,27 +16,27 @@ const options: ApexOptions = {
     height: 350,
     type: "line",
     toolbar: {
-      show: false,
-    },
+      show: false
+    }
   },
   stroke: {
     width: [3, 3],
-    curve: "smooth",
+    curve: "smooth"
   },
   grid: {
     xaxis: {
       lines: {
-        show: true,
-      },
+        show: true
+      }
     },
     yaxis: {
       lines: {
-        show: true,
-      },
-    },
+        show: true
+      }
+    }
   },
   dataLabels: {
-    enabled: false,
+    enabled: false
   },
   markers: {
     size: 4,
@@ -49,39 +49,39 @@ const options: ApexOptions = {
     discrete: [],
     hover: {
       size: undefined,
-      sizeOffset: 5,
-    },
+      sizeOffset: 5
+    }
   },
   xaxis: {
     categories: [],
     axisBorder: {
-      show: false,
+      show: false
     },
     axisTicks: {
-      show: false,
+      show: false
     },
     title: {
       text: "Date",
       style: {
         fontSize: "14px",
-        fontWeight: "bold",
-      },
-    },
+        fontWeight: "bold"
+      }
+    }
   },
   yaxis: {
     title: {
       text: "GB",
       style: {
         fontSize: "14px",
-        fontWeight: "bold",
-      },
+        fontWeight: "bold"
+      }
     },
     min: 0,
     labels: {
       formatter: function (value) {
         return value.toFixed(2);
-      },
-    },
+      }
+    }
   },
   title: {
     text: "Data Consumption by Day",
@@ -89,64 +89,71 @@ const options: ApexOptions = {
     style: {
       fontSize: "18px",
       fontWeight: "bold",
-      color: "#848C94",
-    },
-  },
+      color: "#848C94"
+    }
+  }
 };
 
-const DataConsumptionChart = ({ vlan, from, to }) => {
+const DataConsumptionChart = ({ vlan, vlanGroup, from, to }) => {
   const [consumptionData, setConsumptionData] = useState<any>(null);
   const [series, setSeries] = useState([]);
   const [optionsState, setOptionsState] = useState(options);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const loadData = async () => {
-      if (!vlan || !from || !to) return;
+    if (vlan) {
+      loadData([vlan]);
+    }
+    if (vlanGroup) {
+      (async () => {
+        let vlans = vlanGroup.vlans;
+        vlans = vlans.map((v) => v.vlan);
+        loadData(vlans);
+      })();
+    }
+  }, [vlan, vlanGroup, from, to]);
 
-      try {
-        setIsLoading(true);
-        const data = await dataConsumptionByDay({
-          vlan,
-          from,
-          to,
-        });
+  const loadData = async (vlanList) => {
+    try {
+      setIsLoading(true);
+      const data = await dataConsumptionByDay({
+        vlanList,
+        from,
+        to
+      });
 
-        if (data?.day_label?.length > 0) {
-          setConsumptionData(data);
-          setSeries([
-            {
-              name: "Download (GB)",
-              data: data.download_gb.map((val) => Number(val)), // Convert to numbers
-            },
-            {
-              name: "Upload (GB)",
-              data: data.upload_gb.map((val) => Number(val)), // Convert to numbers
-            },
-          ]);
+      if (data?.day_label?.length > 0) {
+        setConsumptionData(data);
+        setSeries([
+          {
+            name: "Download (GB)",
+            data: data.download_gb.map((val) => Number(val)) // Convert to numbers
+          },
+          {
+            name: "Upload (GB)",
+            data: data.upload_gb.map((val) => Number(val)) // Convert to numbers
+          }
+        ]);
 
-          // Update options with categories
-          const updatedOptions = {
-            ...options,
-            xaxis: {
-              ...options.xaxis,
-              categories: data.day_label || [],
-            },
-          };
-          setOptionsState(updatedOptions);
-        } else {
-          setConsumptionData(null);
-        }
-      } catch (error) {
-        console.error("Error fetching data consumption:", error);
+        // Update options with categories
+        const updatedOptions = {
+          ...options,
+          xaxis: {
+            ...options.xaxis,
+            categories: data.day_label || []
+          }
+        };
+        setOptionsState(updatedOptions);
+      } else {
         setConsumptionData(null);
-      } finally {
-        setIsLoading(false);
       }
-    };
-
-    loadData();
-  }, [vlan, from, to]);
+    } catch (error) {
+      console.error("Error fetching data consumption:", error);
+      setConsumptionData(null);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div>

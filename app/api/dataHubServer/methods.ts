@@ -51,7 +51,7 @@ export async function dataConsumptionByDayByRangeByVlan(vlanId, from, to) {
                 public."Session" AS se
             WHERE
                 se."sessionStartDatetime" BETWEEN '${from}' AND '${to}'
-                AND se.vlan IN ('${vlanId}')
+                AND se.vlan IN (${vlanId})
             GROUP BY
                 TO_CHAR(se."sessionStartDatetime", 'Mon DD')
             ORDER BY
@@ -213,7 +213,7 @@ export async function getDeviceDataByVlanAndDateRange(vlanId, from, to) {
     WITH total_sessions AS (
         SELECT COUNT(*) AS total
         FROM public."Session"
-        WHERE vlan IN ('${vlanId}')
+        WHERE vlan IN (${vlanId})
         AND "sessionStartDatetimeLocal" BETWEEN '${from}' AND '${to}'
     ),
     ranked_all AS (
@@ -221,7 +221,7 @@ export async function getDeviceDataByVlanAndDateRange(vlanId, from, to) {
             device,
             COUNT(*) AS session_count
         FROM public."Session"
-        WHERE vlan IN ('${vlanId}')
+        WHERE vlan IN (${vlanId})
             AND "sessionStartDatetimeLocal" BETWEEN '${from}' AND '${to}'
         GROUP BY device
         ORDER BY session_count DESC
@@ -253,30 +253,30 @@ export async function getDeviceDataByVlanAndDateRange(vlanId, from, to) {
 // LoggedIn Users
 export async function getLoggedInUsersByVlanAndDateRange(vlanId, from, to) {
   const query = `
-    SELECT 
+    SELECT
         se.vlan AS vlan,
         v."vlanName" AS vlanName,
       count(se."sessionId") as LoggedInUsers,
-      SUM(CASE 
-              WHEN se.download ~ '^[0-9]+$' 
-              THEN se.download::numeric 
-              ELSE 0 
+      SUM(CASE
+              WHEN se.download ~ '^[0-9]+$'
+              THEN se.download::numeric
+              ELSE 0
           END) / (1024 * 1024 * 1024) AS download,
-      SUM(CASE 
-          WHEN se.upload ~ '^[0-9]+$' 
-          THEN se.upload::numeric 
-          ELSE 0 
+      SUM(CASE
+          WHEN se.upload ~ '^[0-9]+$'
+          THEN se.upload::numeric
+          ELSE 0
       END) / (1024 * 1024 * 1024) AS upload
-    FROM 
+    FROM
         public."Session" AS se
     LEFT JOIN
         public."Vlan" AS v ON se.vlan = v.vlan
         WHERE se.vlan IN ('${vlanId}')
         AND se."sessionStartDatetime" BETWEEN '${from}' AND '${to}'
-    GROUP BY 
+    GROUP BY
         se.vlan, v."vlanName"
-    ORDER BY 
-        se.vlan;         
+    ORDER BY
+        se.vlan;
     `;
   return await runQuery(query);
 }

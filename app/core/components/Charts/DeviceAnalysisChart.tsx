@@ -16,9 +16,9 @@ const DeviceAnalysisChart: React.FC<{ data: deviceData }> = ({ data }) => {
       type: "pie",
       height: 400,
       toolbar: {
-        show: false,
+        show: false
       },
-      fontFamily: "Satoshi, sans-serif",
+      fontFamily: "Satoshi, sans-serif"
     },
     labels: data.device,
     colors: [
@@ -32,7 +32,7 @@ const DeviceAnalysisChart: React.FC<{ data: deviceData }> = ({ data }) => {
       "#64748B",
       "#84CC16",
       "#65A30D",
-      "#D946EF",
+      "#D946EF"
     ],
     dataLabels: {
       enabled: true,
@@ -42,11 +42,11 @@ const DeviceAnalysisChart: React.FC<{ data: deviceData }> = ({ data }) => {
       style: {
         fontSize: "12px",
         fontWeight: "bold",
-        colors: ["#fff"],
+        colors: ["#fff"]
       },
       dropShadow: {
-        enabled: false,
-      },
+        enabled: false
+      }
     },
     legend: {
       show: true,
@@ -55,26 +55,26 @@ const DeviceAnalysisChart: React.FC<{ data: deviceData }> = ({ data }) => {
       fontSize: "14px",
       fontWeight: 500,
       labels: {
-        colors: "#333",
+        colors: "#333"
       },
       markers: {
         width: 12,
         height: 12,
-        radius: 12,
+        radius: 12
       },
       onItemHover: {
-        highlightDataSeries: false,
-      },
+        highlightDataSeries: false
+      }
     },
     plotOptions: {
       pie: {
         donut: {
           size: "65%",
           labels: {
-            show: false,
-          },
-        },
-      },
+            show: false
+          }
+        }
+      }
     },
     title: {
       text: "Device Share %",
@@ -82,8 +82,8 @@ const DeviceAnalysisChart: React.FC<{ data: deviceData }> = ({ data }) => {
       style: {
         fontSize: "18px",
         fontWeight: "bold",
-        color: "#848C94",
-      },
+        color: "#848C94"
+      }
     },
     tooltip: {
       enabled: true,
@@ -94,24 +94,24 @@ const DeviceAnalysisChart: React.FC<{ data: deviceData }> = ({ data }) => {
         title: {
           formatter: function (seriesName: string) {
             return seriesName;
-          },
-        },
-      },
+          }
+        }
+      }
     },
     states: {
       hover: {
         filter: {
           type: "lighten",
-          value: 0.2,
-        },
+          value: 0.2
+        }
       },
       active: {
         filter: {
           type: "lighten",
-          value: 0.4,
-        },
-      },
-    },
+          value: 0.4
+        }
+      }
+    }
   };
 
   const series = data.session_percent;
@@ -129,21 +129,24 @@ const DeviceAnalysisChart: React.FC<{ data: deviceData }> = ({ data }) => {
   );
 };
 
-const DeviceAnalysisReport = ({ chartOnly, vlan, from, to }) => {
+const DeviceAnalysisReport = ({ chartOnly, vlan, vlanGroup, from, to }) => {
   const [deviceData, setDeviceData] = useState<deviceData | null>(null);
   const [loading, setLoading] = useState(true);
   const [tableData, setTableData] = useState<any[]>([]);
 
   useEffect(() => {
     const fetchDeviceData = async () => {
-      if (!vlan || !from || !to) return;
+      let vlanList = [];
+
+      if (vlan) vlanList = [vlan];
+      if (vlanGroup) vlanList = vlanGroup.vlans.map((v) => v.vlan);
 
       try {
         setLoading(true);
         const data = await deviceAnalysis({
-          vlan,
+          vlanList,
           from,
-          to,
+          to
         });
 
         if (
@@ -191,7 +194,7 @@ const DeviceAnalysisReport = ({ chartOnly, vlan, from, to }) => {
                   deviceData.device[index] === "Others" &&
                   deviceData.sessions[index] === 0
                 )
-            ),
+            )
           }
         : null,
     [deviceData]

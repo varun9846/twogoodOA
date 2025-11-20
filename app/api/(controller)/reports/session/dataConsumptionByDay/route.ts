@@ -1,6 +1,7 @@
 import ResponseDTO from "@/app/api/_dto/api/response";
 import { dataConsumptionByDayByRangeByVlan } from "@/app/api/dataHubServer/methods";
 import { ReportsUISearchParamsSchema } from "@/app/core/models/schemas";
+import { StopError } from "@/app/core/utils/utils";
 import moment from "moment";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -8,13 +9,18 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
   const response = new ResponseDTO();
   try {
     const requestBody = ReportsUISearchParamsSchema.parse(await request.json());
-    const { vlan } = requestBody;
+    const { vlanList } = requestBody;
+
+    if (!vlanList || vlanList.length == 0)
+      new StopError("vlanList is empty, one vlan is must.");
+
+    const comaSeperatedVlanListString = vlanList.map((v) => `'${v}'`).join(",");
 
     let from = moment(requestBody.from);
     let to = moment(requestBody.to);
 
     const data = await dataConsumptionByDayByRangeByVlan(
-      vlan,
+      comaSeperatedVlanListString,
       from.startOf("day").format("YYYY-MM-DD HH:mm:ss"),
       to.endOf("day").format("YYYY-MM-DD HH:mm:ss")
     );
@@ -22,7 +28,7 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
     const transformed = {
       day_label: data.map((d) => d.day_label),
       download_gb: data.map((d) => d.download_gb),
-      upload_gb: data.map((d) => d.upload_gb),
+      upload_gb: data.map((d) => d.upload_gb)
     };
 
     response.setData({ ...transformed });
