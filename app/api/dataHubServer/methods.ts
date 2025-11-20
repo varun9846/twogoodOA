@@ -250,6 +250,37 @@ export async function getDeviceDataByVlanAndDateRange(vlanId, from, to) {
   return await runQuery(query);
 }
 
+// LoggedIn Users
+export async function getLoggedInUsersByVlanAndDateRange(vlanId, from, to) {
+  const query = `
+    SELECT 
+        se.vlan AS vlan,
+        v."vlanName" AS vlanName,
+      count(se."sessionId") as LoggedInUsers,
+      SUM(CASE 
+              WHEN se.download ~ '^[0-9]+$' 
+              THEN se.download::numeric 
+              ELSE 0 
+          END) / (1024 * 1024 * 1024) AS download,
+      SUM(CASE 
+          WHEN se.upload ~ '^[0-9]+$' 
+          THEN se.upload::numeric 
+          ELSE 0 
+      END) / (1024 * 1024 * 1024) AS upload
+    FROM 
+        public."Session" AS se
+    LEFT JOIN
+        public."Vlan" AS v ON se.vlan = v.vlan
+        WHERE se.vlan IN ('${vlanId}')
+        AND se."sessionStartDatetime" BETWEEN '${from}' AND '${to}'
+    GROUP BY 
+        se.vlan, v."vlanName"
+    ORDER BY 
+        se.vlan;         
+    `;
+  return await runQuery(query);
+}
+
 async function runQuery(query) {
   const client = await SessionPool.connect();
   const result = await client.query(query);
