@@ -72,6 +72,20 @@ model Vlan {
   siteId String?
 
   plans Plan[] @relation("vlanPlans")
+
+  vlanGroup   VlanGroup? @relation("groupedVlans", fields: [vlanGroupId], references: [id])
+  vlanGroupId String?
+}
+
+model VlanGroup {
+  id            String   @id @default(cuid())
+  name          String   @unique
+  clientDetails String   @default("")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  description   String   @default("")
+
+  vlans Vlan[] @relation("groupedVlans")
 }
 
 model Plan {
@@ -113,6 +127,8 @@ model Session {
   sessionStartDatetime      DateTime?
   sessionStartDatetimeLocal DateTime?
   sessionStopDatetime       DateTime?
+
+  @@index([sessionStartDatetime, sessionStopDatetime])
 }
 
 model Passport {

@@ -22,7 +22,7 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
       city,
       cp,
       plans,
-      site,
+      site
     } = requestBody;
 
     const existingVlan = await db.vlan.findUnique({ where: { id } });
@@ -34,8 +34,8 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
     const duplicateVlan = await db.vlan.findFirst({
       where: {
         vlan,
-        NOT: { id },
-      },
+        NOT: { id }
+      }
     });
     if (duplicateVlan) {
       throw new StopError(`VLAN ${vlan} is already in use by another record.`);
@@ -80,8 +80,8 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
     if (plans && plans.length > 0) {
       plansConnect = {
         plans: {
-          set: plans?.map((id) => ({ id })) || [], // `set` replaces existing links
-        },
+          set: plans?.map((id) => ({ id })) || [] // `set` replaces existing links
+        }
       };
     }
 
@@ -89,8 +89,8 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
     if (cp && cp.id) {
       connectCP = {
         cp: {
-          connect: { id: cp.id },
-        },
+          connect: { id: cp.id }
+        }
       };
     }
 
@@ -103,17 +103,15 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
       GPSCoordinates,
       city,
       site: {
-        connect: { id: site.id },
+        connect: { id: site.id }
       },
       ...connectCP,
-      ...plansConnect,
+      ...plansConnect
     };
-
-    console.log("Update Vlan", data);
 
     const updatedVlan = await db.vlan.update({
       where: { id },
-      data: data,
+      data: data
     });
 
     response.setData(updatedVlan);

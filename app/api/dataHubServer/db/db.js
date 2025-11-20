@@ -5,8 +5,8 @@ const { Pool } = require('pg');
 const SessionPool = new Pool({
     user: 'postgres',
     host: 'localhost',
-    database: 'SessionDBTest',
-    password: 'pass',
+    database: 'WMPDB_Dev',
+    password: 'NXCpThfwt6DPQJKaw',
     port: 5432, // Default PostgreSQL port
 });
 

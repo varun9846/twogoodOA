@@ -15,6 +15,14 @@ export default class ResponseDTO {
         list: any;
       };
 
+  setMessage(msg) {
+    this.message = msg;
+  }
+
+  setStatusCode(statusCode) {
+    this.statusCode = statusCode;
+  }
+
   handleError(error: any, request: NextRequest) {
     this.error = true;
 
