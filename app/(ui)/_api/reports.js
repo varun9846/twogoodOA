@@ -144,3 +144,19 @@ export const deviceAnalysis = async (reqData) => {
   }
   return null;
 };
+
+export const loggedInUsers = async (reqData) => {
+  let res = await request({
+    url: "/api/reports/session/loggedInUsers",
+    method: "post",
+    data: {
+      ...reqData,
+      data: null,
+    },
+  });
+
+  if (res && res.data) {
+    return res.data;
+  }
+  return null;
+};

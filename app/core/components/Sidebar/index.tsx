@@ -914,6 +914,23 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                   </>
                                 </Link>
                               </li>
+                              <li>
+                                <Link
+                                  href="/reports/filter-section?next=/reports/loggedIn-users"
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                                    isActive("/reports/loggedIn-users") &&
+                                    "bg-graydark dark:bg-meta-4"
+                                  }`}
+                                >
+                                  <>
+                                    <Icon
+                                      icon="mdi:account-check"
+                                      width={15}
+                                    />
+                                    Logged-in Users
+                                  </>
+                                </Link>
+                              </li>
                             </ul>
                           </div>
                         </React.Fragment>

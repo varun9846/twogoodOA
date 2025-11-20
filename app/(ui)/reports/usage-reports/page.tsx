@@ -17,6 +17,7 @@ import { useSearchParams } from "next/navigation";
 import { ReportsUISearchParamsSchema } from "@/app/core/models/schemas";
 import Link from "next/link";
 import TotalSessionCards from "./components/TotalSessionCards";
+import LoggedInUsers from "./components/LoggedInUsers";
 
 export default function Page() {
   const searchParams = useSearchParams();
@@ -211,6 +212,10 @@ export default function Page() {
                 />
               </div>
             </div>
+
+            <Divider />
+            {/* LoggedIn Users Section */}
+            <LoggedInUsers vlan={vlan} from={from} to={to} title={"Logged-in Users"} />
           </div>
         )}
 

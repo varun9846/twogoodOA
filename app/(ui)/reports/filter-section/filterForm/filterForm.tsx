@@ -60,7 +60,6 @@ export default () => {
   };
 
   const proccess = async () => {
-    console.log("dateRange : ", dateRange);
     if (dateRange.endDate != null && dateRange.startDate != null) {
       if (!selectedVlan) {
       confirmAlert({
