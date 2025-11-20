@@ -23,8 +23,9 @@ export default function Page() {
 
   const params = {
     vlan: searchParams.get("vlan"),
+    vlanGroup: searchParams.get("vlanGroup"),
     from: searchParams.get("from"),
-    to: searchParams.get("to"),
+    to: searchParams.get("to")
   };
 
   const parsed = ReportsUISearchParamsSchema.safeParse(params);
@@ -63,13 +64,13 @@ export default function Page() {
     );
   }
 
-  const { vlan, from, to } = parsed.data;
+  const { vlan, vlanGroup, from, to } = parsed.data;
 
   const [pageState, setPageState] = useState({
     settings: {
       fullScreen: false,
-      isLoading: false,
-    },
+      isLoading: false
+    }
   });
 
   return (
@@ -99,8 +100,8 @@ export default function Page() {
                     ...prev,
                     settings: {
                       ...prev.settings,
-                      fullScreen: !prev.settings.fullScreen,
-                    },
+                      fullScreen: !prev.settings.fullScreen
+                    }
                   }));
                 }}
               >
@@ -130,7 +131,12 @@ export default function Page() {
             </div>
 
             {/* Overview Sessions Section */}
-            <TotalSessionCards vlan={vlan} from={from} to={to} />
+            <TotalSessionCards
+              vlan={vlan}
+              vlanGroup={vlanGroup}
+              from={from}
+              to={to}
+            />
 
             {/* DataConsumptionChart */}
             <div className="space-y-8 mb-5">

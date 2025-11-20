@@ -6,24 +6,24 @@ export async function getSessionsByDateAndVlan(vlanId, from, to) {
             SELECT
                 COUNT(se."sessionId") AS total_sessions,
                 SUM(
-                    CASE 
-                        WHEN se.download ~ '^[0-9]+$' 
-                        THEN se.download::numeric 
-                        ELSE 0 
+                    CASE
+                        WHEN se.download ~ '^[0-9]+$'
+                        THEN se.download::numeric
+                        ELSE 0
                     END
                 ) / (1024 * 1024 * 1024) AS total_download_gb,
                 SUM(
-                    CASE 
-                        WHEN se.upload ~ '^[0-9]+$' 
-                        THEN se.upload::numeric 
-                        ELSE 0 
+                    CASE
+                        WHEN se.upload ~ '^[0-9]+$'
+                        THEN se.upload::numeric
+                        ELSE 0
                     END
                 ) / (1024 * 1024 * 1024) AS total_upload_gb
-            FROM 
+            FROM
                 public."Session" AS se
-            WHERE 
+            WHERE
                 se."sessionStartDatetime" BETWEEN '${from}' AND '${to}'
-                AND se.vlan IN ('${vlanId}'); 
+                AND se.vlan IN (${vlanId});
             `;
 
   return await runQuery(query);
@@ -55,7 +55,7 @@ export async function dataConsumptionByDayByRangeByVlan(vlanId, from, to) {
             GROUP BY
                 TO_CHAR(se."sessionStartDatetime", 'Mon DD')
             ORDER BY
-                MIN(se."sessionStartDatetime");         
+                MIN(se."sessionStartDatetime");
             `;
 
   return await runQuery(query);
@@ -88,7 +88,7 @@ export async function getDailySessionsByVlanAndDateRange(vlanId, from, to) {
     GROUP BY
         DATE(se."sessionStartDatetime")
     ORDER BY
-        DATE(se."sessionStartDatetime") ASC;         
+        DATE(se."sessionStartDatetime") ASC;
     `;
 
   return await runQuery(query);
@@ -97,21 +97,21 @@ export async function getDailySessionsByVlanAndDateRange(vlanId, from, to) {
 // Peak Hours Chart
 export async function getPeakHoursByVlanAndDateRange(vlanId, from, to) {
   const query = `
-    SELECT 	
+    SELECT
         EXTRACT(HOUR FROM (se."sessionStartDatetimeLocal" + INTERVAL '4 hour')) AS hour_of_day,
         TO_CHAR(se."sessionStartDatetimeLocal" + INTERVAL '4 hour', 'HH12 AM') AS HOD,
         COUNT(*) AS sessions,
         SUM(COALESCE(CAST(NULLIF(se."download", '') AS BIGINT), 0)) / (1024 * 1024 * 1024) AS download_gb,
         SUM(COALESCE(CAST(NULLIF(se."upload", '') AS BIGINT), 0)) / (1024 * 1024 * 1024) AS upload_gb
-    FROM 
+    FROM
         public."Session" AS se
-    WHERE 
+    WHERE
         se.vlan IN ('${vlanId}')
         AND se."sessionStartDatetimeLocal" BETWEEN '${from}' AND '${to}'
-    GROUP BY 
+    GROUP BY
         hour_of_day, HOD
-    ORDER BY 
-        hour_of_day ASC;        
+    ORDER BY
+        hour_of_day ASC;
     `;
 
   return await runQuery(query);
@@ -121,19 +121,19 @@ export async function getPeakHoursByVlanAndDateRange(vlanId, from, to) {
 export async function getNewReturnByVlanAndDateRange(vlanId, from, to) {
   const query = `
     WITH user_sessions AS (
-        SELECT 
+        SELECT
             SPLIT_PART("localId", '_', 1) AS phone_number,
             COUNT(*) AS session_count
-        FROM 
+        FROM
             public."Session"
-        WHERE 
+        WHERE
             vlan IN ('${vlanId}')
             AND "sessionStartDatetimeLocal" BETWEEN '${from}' AND '${to}'
-        GROUP BY 
+        GROUP BY
             phone_number
     ),
     summary AS (
-        SELECT 
+        SELECT
             SUM(session_count) AS total_sessions,
             COUNT(*) AS total_unique_users,
             SUM(CASE WHEN session_count = 1 THEN 1 ELSE 0 END) AS new_users,
@@ -142,7 +142,7 @@ export async function getNewReturnByVlanAndDateRange(vlanId, from, to) {
             SUM(CASE WHEN session_count > 1 THEN session_count ELSE 0 END) AS repeat_sessions
         FROM user_sessions
     )
-    SELECT 
+    SELECT
         total_sessions,
         total_unique_users,
         new_users,
@@ -153,7 +153,7 @@ export async function getNewReturnByVlanAndDateRange(vlanId, from, to) {
         ROUND(returning_users * 100.0 / total_unique_users, 2) AS returning_user_percent,
         ROUND(new_sessions * 100.0 / total_sessions, 2) AS new_session_percent,
         ROUND(repeat_sessions * 100.0 / total_sessions, 2) AS repeat_session_percent
-    FROM summary;       
+    FROM summary;
     `;
 
   return await runQuery(query);
@@ -162,22 +162,22 @@ export async function getNewReturnByVlanAndDateRange(vlanId, from, to) {
 // OS Analysis Chart
 export async function getOSDataByVlanAndDateRange(vlanId, from, to) {
   const query = `
-    SELECT 
+    SELECT
         os,
         COUNT(*) AS session_count,
     ROUND(
             COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (),
             2
         ) AS session_share_percent
-    FROM 
+    FROM
     public."Session" AS se
-    WHERE 
+    WHERE
         se.vlan IN ('${vlanId}')
         AND se."sessionStartDatetimeLocal" BETWEEN '${from}' AND '${to}'
-    GROUP BY 
+    GROUP BY
         os
-    ORDER BY 
-        session_count DESC;        
+    ORDER BY
+        session_count DESC;
     `;
 
   return await runQuery(query);
@@ -185,22 +185,22 @@ export async function getOSDataByVlanAndDateRange(vlanId, from, to) {
 
 // Browser Analysis Chart
 export async function getBrowserDataByVlanAndDateRange(vlanId, from, to) {
-  const query = `   
-    SELECT 
+  const query = `
+    SELECT
         browser,
         COUNT(*) AS session_count,
     ROUND(
             COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (),
             2
         ) AS session_share_percent
-    FROM 
+    FROM
     public."Session" AS se
-    WHERE 
+    WHERE
         se.vlan IN ('${vlanId}')
             AND se."sessionStartDatetimeLocal" BETWEEN '${from}' AND '${to}'
-    GROUP BY 
+    GROUP BY
         browser
-    ORDER BY 
+    ORDER BY
         session_count DESC;
     `;
 
@@ -209,7 +209,7 @@ export async function getBrowserDataByVlanAndDateRange(vlanId, from, to) {
 
 // Device Analysis Chart
 export async function getDeviceDataByVlanAndDateRange(vlanId, from, to) {
-  const query = `   
+  const query = `
     WITH total_sessions AS (
         SELECT COUNT(*) AS total
         FROM public."Session"
@@ -217,7 +217,7 @@ export async function getDeviceDataByVlanAndDateRange(vlanId, from, to) {
         AND "sessionStartDatetimeLocal" BETWEEN '${from}' AND '${to}'
     ),
     ranked_all AS (
-        SELECT 
+        SELECT
             device,
             COUNT(*) AS session_count
         FROM public."Session"
@@ -233,13 +233,13 @@ export async function getDeviceDataByVlanAndDateRange(vlanId, from, to) {
         SELECT 'Others' AS device, SUM(session_count) AS session_count
         FROM (SELECT * FROM ranked_all OFFSET 10) AS rest
     )
-    SELECT 
+    SELECT
         device,
         session_count,
         ROUND(session_count * 100.0 / (SELECT total FROM total_sessions), 2) AS session_share_percent
     FROM top_10
     UNION ALL
-    SELECT 
+    SELECT
         device,
         session_count,
         ROUND(session_count * 100.0 / (SELECT total FROM total_sessions), 2) AS session_share_percent

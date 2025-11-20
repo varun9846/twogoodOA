@@ -4,15 +4,17 @@ import { totalSessionForCardsByrangeAndVlan } from "@/app/(ui)/_api/reports";
 import moment from "moment";
 import "moment-duration-format";
 import { findByVlan } from "@/app/(ui)/_api/vlans";
+import { findById } from "@/app/(ui)/_api/vlanGroup";
 import prettyBytes from "pretty-bytes";
 
-export default function Page({ vlan, from, to }) {
+export default function Page({ vlan, vlanGroup, from, to }) {
   const [pageState, setPageState] = useState({
     settings: {
-      isLoading: false,
+      isLoading: false
     },
-    data: null,
+    data: null
   });
+
   const [vlanFetchData, setVlanFetchData] = useState(null);
   // Add state for VLAN details
   const [vlanDetails, setVlanDetails] = useState({
@@ -22,18 +24,30 @@ export default function Page({ vlan, from, to }) {
     duration: "",
     downloadSpeed: "",
     uploadSpeed: "",
-    speedPerUser: "",
+    speedPerUser: ""
   });
 
+  const [vlanGroupState, setVlanGroupState] = useState(null);
+
   useEffect(() => {
-    loadData();
-    fetchVlanData();
-  }, [vlan, from, to]);
+    if (vlan) {
+      loadData([vlan]);
+      fetchVlanData();
+    }
+    console.log(vlanGroup);
+    if (vlanGroup) {
+      (async () => {
+        let vlans = await fetchVlanGroupData();
+        vlans = vlans.map((v) => v.vlan);
+        loadData(vlans);
+      })();
+    }
+  }, [vlan, vlanGroup, from, to]);
 
   const fetchVlanData = async () => {
     if (!vlan) return;
     const data = await findByVlan({ vlanId: vlan });
-    if (data?.list && Object.keys(data.list).length > 0) {
+    if (data.list) {
       const vlanData = data.list;
       setVlanFetchData(data.list);
 
@@ -75,24 +89,39 @@ export default function Page({ vlan, from, to }) {
         duration: duration,
         downloadSpeed: downloadSpeed,
         uploadSpeed: uploadSpeed,
-        speedPerUser: speedPerUser,
+        speedPerUser: speedPerUser
       });
     } else {
       setVlanFetchData(null); // Set to null if no data
     }
   };
-  const loadData = async () => {
+
+  const fetchVlanGroupData = async () => {
+    const data = await findById({ id: vlanGroup });
+    if (data.list) {
+      const group = data.list;
+      setVlanGroupState(data.list);
+
+      console.log(group);
+      return group.vlans;
+    } else {
+      setVlanGroupState(null); // Set to null if no data
+    }
+  };
+
+  const loadData = async (vlanList) => {
     setPageState((old) => ({
       ...old,
       settings: {
         ...old.settings,
-        isLoading: true,
-      },
+        isLoading: true
+      }
     }));
+
     let data = await totalSessionForCardsByrangeAndVlan({
-      vlan,
+      vlanList,
       from,
-      to,
+      to
     });
 
     if (data) {
@@ -106,18 +135,18 @@ export default function Page({ vlan, from, to }) {
         ...old,
         settings: {
           ...old.settings,
-          isLoading: false,
+          isLoading: false
         },
-        data,
+        data
       }));
     } else {
       setPageState((old) => ({
         ...old,
         settings: {
           ...old.settings,
-          isLoading: false,
+          isLoading: false
         },
-        data: null,
+        data: null
       }));
     }
   };
@@ -128,7 +157,7 @@ export default function Page({ vlan, from, to }) {
     return (moment.duration(minutes, "minutes") as any).format(
       "y [yrs], d [days], h [hrs], m [mins]",
       {
-        trim: "both",
+        trim: "both"
       }
     );
   };
@@ -136,34 +165,61 @@ export default function Page({ vlan, from, to }) {
   return (
     <>
       {/* Overview Sessions Section */}
-      {!pageState.settings.isLoading && vlanFetchData && (
+      {!pageState.settings.isLoading && (
         <div>
           {/* Info Section */}
-          <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
-            <div>
-              <p>
-                <strong>Vlan:</strong> {vlan}
-              </p>
-              <p>
-                <strong>Vlan Name:</strong> {vlanDetails.vlanName}
-              </p>
-              <p>
-                <strong>Site:</strong> {vlanDetails.siteName}
-              </p>
+          {vlan && (
+            <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
+              <div>
+                <p>
+                  <strong>Vlan:</strong> {vlan}
+                </p>
+                <p>
+                  <strong>Vlan Name:</strong> {vlanDetails.vlanName}
+                </p>
+                <p>
+                  <strong>Site:</strong> {vlanDetails.siteName}
+                </p>
+              </div>
+              <div className="md:text-right">
+                <p>
+                  <strong>Reporting Period:</strong>{" "}
+                  {moment(from).format("MMM DD")} to{" "}
+                  {moment(to).format("MMM DD")}
+                </p>
+                <p>
+                  <strong>Session Duration:</strong> {vlanDetails.duration}
+                </p>
+                <p>
+                  <strong>Speed Per User:</strong> {vlanDetails.speedPerUser}
+                </p>
+              </div>
             </div>
-            <div className="md:text-right">
-              <p>
-                <strong>Reporting Period:</strong>{" "}
-                {moment(from).format("MMM DD")} to {moment(to).format("MMM DD")}
-              </p>
-              <p>
-                <strong>Session Duration:</strong> {vlanDetails.duration}
-              </p>
-              <p>
-                <strong>Speed Per User:</strong> {vlanDetails.speedPerUser}
-              </p>
+          )}
+          {vlanGroupState && (
+            <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
+              <div>
+                <p>
+                  <strong>Vlan Group:</strong> {vlanGroupState.name}
+                </p>
+                <p>
+                  <strong>Client Details:</strong>{" "}
+                  {vlanGroupState.clientDetails}
+                </p>
+                <p>
+                  <strong>Vlan count:</strong>{" "}
+                  {vlanGroupState?.vlans?.length || "0"}
+                </p>
+              </div>
+              <div className="md:text-right">
+                <p>
+                  <strong>Reporting Period:</strong>{" "}
+                  {moment(from).format("MMM DD")} to{" "}
+                  {moment(to).format("MMM DD")}
+                </p>
+              </div>
             </div>
-          </div>
+          )}
           {pageState.data && (
             <>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
@@ -256,7 +312,7 @@ export default function Page({ vlan, from, to }) {
         </div>
       )}
 
-      {!pageState.settings.isLoading && !vlanFetchData && (
+      {!pageState.settings.isLoading && (
         <div className="flex justify-center items-center h-32">
           <div className="text-red-500">No Overview Data...</div>
         </div>

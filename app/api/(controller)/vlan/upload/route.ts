@@ -1,24 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import ResponseDTO from "@/app/api/_dto/api/response";
 import { connectMysql, db } from "@/app/db/prisma/mysql";
-import { z } from "zod";
+import { parse } from "csv-parse/sync";
+import { Buffer } from "buffer";
 
-// Schema for uploaded JSON array
-const VlanUploadSchema = z.array(
-  z.object({
-    vlan: z.string(), // required
-    vlanName: z.string().optional(),
-    ownerName: z.string().optional(),
-    GPSCoordinates: z.string().optional(),
-    city: z.string().optional(),
-    locationType: z.string().optional(),
-    description: z.string().optional(),
-    userId: z.string().optional(),
-    cpid: z.string().optional(),
-    siteId: z.string().optional(),
-    vlanGroupId: z.string().optional()
-  })
-);
+interface VlanCSVRow {
+  vlan: string;
+  vlanName?: string;
+  ownerName?: string;
+  GPSCoordinates?: string;
+  city?: string;
+  locationType?: string;
+  description?: string;
+  userId?: string;
+  cpid?: string;
+  siteId?: string;
+  vlanGroupId?: string;
+  plans?: string; // comma-separated plan IDs
+}
 
 interface UploadResult {
   vlan: string;
@@ -27,10 +26,10 @@ interface UploadResult {
 }
 
 export async function POST(request: NextRequest) {
-  const response = new ResponseDTO();
+  const response = new ResponseDTO<UploadResult[]>();
 
   try {
-    // --- 1. Validate Access Code ---
+    // --- 1. Auth ---
     const accessCode = request.nextUrl.searchParams.get("access_code");
     if (
       !accessCode ||
@@ -41,10 +40,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(response, { status: 403 });
     }
 
-    // --- 2. Parse Form Data & File ---
+    // --- 2. Parse CSV ---
     const form = await request.formData();
     const file = form.get("file") as File | null;
-
     if (!file) {
       response.setMessage("File not found in request");
       response.setStatusCode(400);
@@ -52,62 +50,69 @@ export async function POST(request: NextRequest) {
     }
 
     const fileBuffer = Buffer.from(await file.arrayBuffer());
-    const json = JSON.parse(fileBuffer.toString("utf8"));
-    const parsedData = VlanUploadSchema.parse(json);
+    const csvText = fileBuffer.toString("utf8");
+
+    const rows: VlanCSVRow[] = parse(csvText, {
+      columns: true,
+      skip_empty_lines: true,
+      trim: true
+    });
+
+    if (rows.length === 0) {
+      response.setMessage("CSV file is empty");
+      response.setStatusCode(400);
+      return NextResponse.json(response, { status: 400 });
+    }
 
     // --- 3. Connect DB ---
     await connectMysql();
 
-    // --- 4. Process each VLAN ---
+    // --- 4. Begin Transaction for atomic bulk insert/update ---
     const results: UploadResult[] = [];
 
-    for (const item of parsedData) {
-      let remarks: string[] = [];
+    await db.$transaction(async (tx) => {
+      for (const item of rows) {
+        const remarks: string[] = [];
 
-      // Validate relations
-      let userExists = true,
-        cpExists = true,
-        siteExists = true,
-        vlanGroupExists = true;
-
-      if (item.userId) {
-        const user = await db.user.findUnique({ where: { id: item.userId } });
-        if (!user) {
-          userExists = false;
-          remarks.push(`User with ID ${item.userId} not found`);
+        // Validate relations
+        if (item.userId) {
+          const userExists = await tx.user.findUnique({
+            where: { id: item.userId }
+          });
+          if (!userExists) remarks.push(`User ID ${item.userId} not found`);
         }
-      }
 
-      if (item.cpid) {
-        const cp = await db.captivePortal.findUnique({
-          where: { id: item.cpid }
-        });
-        if (!cp) {
-          cpExists = false;
-          remarks.push(`CaptivePortal with ID ${item.cpid} not found`);
+        if (item.cpid) {
+          const cpExists = await tx.captivePortal.findUnique({
+            where: { id: item.cpid }
+          });
+          if (!cpExists)
+            remarks.push(`CaptivePortal ID ${item.cpid} not found`);
         }
-      }
 
-      if (item.siteId) {
-        const site = await db.sites.findUnique({ where: { id: item.siteId } });
-        if (!site) {
-          siteExists = false;
-          remarks.push(`Site with ID ${item.siteId} not found`);
+        if (item.siteId) {
+          const siteExists = await tx.sites.findUnique({
+            where: { id: item.siteId }
+          });
+          if (!siteExists) remarks.push(`Site ID ${item.siteId} not found`);
         }
-      }
 
-      if (item.vlanGroupId) {
-        const group = await db.vlanGroup.findUnique({
-          where: { id: item.vlanGroupId }
-        });
-        if (!group) {
-          vlanGroupExists = false;
-          remarks.push(`VlanGroup with ID ${item.vlanGroupId} not found`);
+        if (item.vlanGroupId) {
+          const groupExists = await tx.vlanGroup.findUnique({
+            where: { id: item.vlanGroupId }
+          });
+          if (!groupExists)
+            remarks.push(`VlanGroup ID ${item.vlanGroupId} not found`);
         }
-      }
 
-      try {
-        const upserted = await db.vlan.upsert({
+        if (remarks.length > 0) {
+          throw new Error(
+            `Row VLAN=${item.vlan} failed: ${remarks.join("; ")}`
+          );
+        }
+
+        // Upsert VLAN
+        const upsertedVlan = await tx.vlan.upsert({
           where: { vlan: item.vlan },
           update: {
             vlanName: item.vlanName ?? undefined,
@@ -116,10 +121,10 @@ export async function POST(request: NextRequest) {
             city: item.city ?? undefined,
             locationType: item.locationType ?? undefined,
             description: item.description ?? undefined,
-            userId: userExists ? item.userId : null,
-            cpid: cpExists ? item.cpid : null,
-            siteId: siteExists ? item.siteId : null,
-            vlanGroupId: vlanGroupExists ? item.vlanGroupId : null
+            userId: item.userId ?? null,
+            cpid: item.cpid ?? null,
+            siteId: item.siteId ?? null,
+            vlanGroupId: item.vlanGroupId ?? null
           },
           create: {
             vlan: item.vlan,
@@ -129,31 +134,53 @@ export async function POST(request: NextRequest) {
             city: item.city ?? "",
             locationType: item.locationType ?? "",
             description: item.description ?? "",
-            userId: userExists ? item.userId : null,
-            cpid: cpExists ? item.cpid : null,
-            siteId: siteExists ? item.siteId : null,
-            vlanGroupId: vlanGroupExists ? item.vlanGroupId : null
+            userId: item.userId ?? null,
+            cpid: item.cpid ?? null,
+            siteId: item.siteId ?? null,
+            vlanGroupId: item.vlanGroupId ?? null
           }
         });
 
+        // --- Handle Plans (comma-separated plan IDs) ---
+        if (item.plans) {
+          const planIds = item.plans
+            .split(",")
+            .map((p) => p.trim())
+            .filter(Boolean);
+
+          // Delete previous plans for this VLAN to sync
+          await tx.plan.deleteMany({ where: { vlanId: upsertedVlan.id } });
+
+          // Insert new plans
+          for (const pid of planIds) {
+            await tx.plan.create({
+              data: {
+                planId: pid,
+                planName: pid, // Optional: you may include a planName column in CSV
+                vlanId: upsertedVlan.id
+              }
+            });
+          }
+        }
+
         results.push({
-          vlan: upserted.vlan,
+          vlan: upsertedVlan.vlan,
           success: true,
-          remarks: remarks.join("; ") || "Upserted successfully"
-        });
-      } catch (err) {
-        results.push({
-          vlan: item.vlan,
-          success: false,
-          remarks: `Error: ${(err as Error).message}`
+          remarks: "Upserted successfully"
         });
       }
-    }
+    });
 
-    response.setMessage("VLAN upload completed");
+    response.setMessage("VLAN CSV bulk upload successful");
     response.setData(results);
   } catch (error) {
-    response.handleError(error, request);
+    response.setMessage("VLAN CSV bulk upload failed");
+    response.setStatusCode(500);
+
+    // Return error details
+    response.setData([
+      { vlan: "N/A", success: false, remarks: (error as Error).message }
+    ]);
   } finally {
     await db.$disconnect();
   }

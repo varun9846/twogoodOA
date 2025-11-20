@@ -494,6 +494,23 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                               </li>
                               <li>
                                 <Link
+                                  href="/network/vlanGroup"
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                                    pathname == "/network/vlanGroup" &&
+                                    "bg-graydark dark:bg-meta-4"
+                                  }`}
+                                >
+                                  <>
+                                    <Icon
+                                      icon="streamline-freehand:network"
+                                      width={15}
+                                    />
+                                    Vlan Group
+                                  </>
+                                </Link>
+                              </li>
+                              <li>
+                                <Link
                                   href="/network/plan"
                                   className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
                                     pathname == "/network/plan" &&
@@ -791,8 +808,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                 <Link
                                   href="/reports/filter-section?next=/reports/data-consumption-graph"
                                   className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    isActive("/reports/data-consumption-graph") &&
-                                    "bg-graydark dark:bg-meta-4"
+                                    isActive(
+                                      "/reports/data-consumption-graph"
+                                    ) && "bg-graydark dark:bg-meta-4"
                                   }`}
                                 >
                                   <>
@@ -822,8 +840,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                 <Link
                                   href="/reports/filter-section?next=/reports/session-report-by-day"
                                   className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    isActive("/reports/session-report-by-day") &&
-                                    "bg-graydark dark:bg-meta-4"
+                                    isActive(
+                                      "/reports/session-report-by-day"
+                                    ) && "bg-graydark dark:bg-meta-4"
                                   }`}
                                 >
                                   <>
@@ -839,8 +858,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                                 <Link
                                   href="/reports/filter-section?next=/reports/new-return-users-graph"
                                   className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    isActive("/reports/new-return-users-graph") &&
-                                    "bg-graydark dark:bg-meta-4"
+                                    isActive(
+                                      "/reports/new-return-users-graph"
+                                    ) && "bg-graydark dark:bg-meta-4"
                                   }`}
                                 >
                                   <>

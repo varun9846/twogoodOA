@@ -610,13 +610,11 @@ export type SiteSchemaType = z.infer<typeof SiteSchema>;
 
 export const ReportsUISearchParamsSchema = z
   .object({
-    vlan: z
-      .string({
-        required_error: "VLAN parameter is missing",
-        invalid_type_error: "VLAN must be a string"
-      })
-      .min(1, "VLAN cannot be empty"),
-
+    vlan: z.string().nullable().optional(),
+    vlanList: z
+      .array(z.string()) // each string must not be empty
+      .optional(),
+    vlanGroup: z.string().nullable().optional(),
     from: z
       .string({
         required_error: "From date is missing",
@@ -625,7 +623,6 @@ export const ReportsUISearchParamsSchema = z
       .refine((val) => !isNaN(Date.parse(val)), {
         message: "From date is invalid"
       }),
-
     to: z
       .string({
         required_error: "To date is missing",
@@ -635,13 +632,13 @@ export const ReportsUISearchParamsSchema = z
         message: "To date is invalid"
       })
   })
-  .refine(
-    (data) => {
-      const fromDate = new Date(data.from);
-      const toDate = new Date(data.to);
-      return fromDate <= toDate;
-    },
-    { message: "`From` date cannot be after `To` date", path: ["to"] }
-  );
+  .refine((data) => data.vlan || data.vlanGroup || data.vlanList, {
+    message: "Either VLAN or VLAN Group or Vlan List must be provided",
+    path: ["vlan"] // points to the field, can also be ["vlanGroup"] or general
+  })
+  .refine((data) => new Date(data.from) <= new Date(data.to), {
+    message: "`From` date cannot be after `To` date",
+    path: ["to"]
+  });
 
 export type SearchParamsType = z.infer<typeof ReportsUISearchParamsSchema>;
