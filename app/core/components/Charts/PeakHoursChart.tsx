@@ -4,7 +4,7 @@ import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
 import { getPeakHoursByVlanAndDateRange } from "@/app/(ui)/_api/reports";
 
-const PeakHoursChart = ({ vlan, vlanGroup, from, to }) => {
+const PeakHoursChart = ({ vlan, vlanGroup = null, from, to }) => {
   const [state, setState] = useState({
     series: [
       {

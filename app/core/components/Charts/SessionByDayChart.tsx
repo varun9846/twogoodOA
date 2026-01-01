@@ -14,15 +14,15 @@ interface SessionData {
 }
 
 const SessionByDayChart: React.FC<{ data: SessionData | null }> = ({
-  data,
+  data
 }) => {
   if (!data) return null;
 
   const series = [
     {
       name: "Sessions",
-      data: data.sessions.map((s) => Number(s)),
-    },
+      data: data.sessions.map((s) => Number(s))
+    }
   ];
 
   const options: ApexOptions = {
@@ -31,13 +31,13 @@ const SessionByDayChart: React.FC<{ data: SessionData | null }> = ({
       height: 350,
       toolbar: { show: false },
       zoom: {
-        enabled: false,
-      },
+        enabled: false
+      }
     },
     stroke: {
       curve: "smooth" as const,
       width: 2,
-      colors: ["#FB7185"],
+      colors: ["#FB7185"]
     },
     fill: {
       type: "gradient",
@@ -50,15 +50,15 @@ const SessionByDayChart: React.FC<{ data: SessionData | null }> = ({
           {
             offset: 0,
             color: "#FB7185",
-            opacity: 0.4,
+            opacity: 0.4
           },
           {
             offset: 100,
             color: "#FECACA",
-            opacity: 0.1,
-          },
-        ],
-      },
+            opacity: 0.1
+          }
+        ]
+      }
     },
     markers: {
       size: 5,
@@ -66,22 +66,22 @@ const SessionByDayChart: React.FC<{ data: SessionData | null }> = ({
       strokeColors: "#fff",
       strokeWidth: 2,
       hover: {
-        size: 7,
-      },
+        size: 7
+      }
     },
     dataLabels: {
-      enabled: false,
+      enabled: false
     },
     xaxis: {
       categories: data.day_label,
-      title: { text: "Date" },
+      title: { text: "Date" }
     },
     yaxis: {
-      title: { text: "Sessions" },
+      title: { text: "Sessions" }
     },
     colors: ["#FB7185"],
     tooltip: {
-      enabled: true,
+      enabled: true
     },
     title: {
       text: "Session By Day",
@@ -89,12 +89,12 @@ const SessionByDayChart: React.FC<{ data: SessionData | null }> = ({
       style: {
         fontSize: "18px",
         fontWeight: "bold",
-        color: "#848C94",
-      },
+        color: "#848C94"
+      }
     },
     grid: {
-      borderColor: "#f1f1f1",
-    },
+      borderColor: "#f1f1f1"
+    }
   };
 
   return (
@@ -109,7 +109,14 @@ const SessionByDayChart: React.FC<{ data: SessionData | null }> = ({
   );
 };
 
-const SessionByDayReport = ({ chartOnly, vlan, from, to, title = null }) => {
+const SessionByDayReport = ({
+  chartOnly,
+  vlan,
+  vlanGroup = null,
+  from,
+  to,
+  title = null
+}) => {
   const [sessionData, setSessionData] = useState<SessionData | null>(null);
   const [tableData, setTableData] = useState<any>(null);
   const [totalCount, setTotalCount] = useState<any>(null);
@@ -117,14 +124,17 @@ const SessionByDayReport = ({ chartOnly, vlan, from, to, title = null }) => {
 
   useEffect(() => {
     const fetchSessionData = async () => {
-      if (!vlan || !from || !to) return;
+      let vlanList = [];
+
+      if (vlan) vlanList = [vlan];
+      if (vlanGroup) vlanList = vlanGroup.vlans.map((v) => v.vlan);
 
       try {
         setLoading(true);
         const data = await sessionByDay({
-          vlan,
+          vlanList,
           from,
-          to,
+          to
         });
 
         if (data?.chartData?.day_label?.length > 0) {
@@ -142,7 +152,7 @@ const SessionByDayReport = ({ chartOnly, vlan, from, to, title = null }) => {
             upload: data.tableData.reduce(
               (sum, row) => sum + Number(row.upload_gb),
               0
-            ),
+            )
           };
           setTotalCount(totals);
         } else {

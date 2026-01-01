@@ -16,9 +16,9 @@ const BrowserAnalysisChart: React.FC<{ data: browserData }> = ({ data }) => {
       type: "pie",
       height: 400,
       toolbar: {
-        show: false,
+        show: false
       },
-      fontFamily: "Satoshi, sans-serif",
+      fontFamily: "Satoshi, sans-serif"
     },
     labels: data.browser,
     colors: [
@@ -29,7 +29,7 @@ const BrowserAnalysisChart: React.FC<{ data: browserData }> = ({ data }) => {
       "#6B8CFF",
       "#EC4899",
       "#8B5CF6",
-      "#64748B",
+      "#64748B"
     ],
     dataLabels: {
       enabled: true,
@@ -39,11 +39,11 @@ const BrowserAnalysisChart: React.FC<{ data: browserData }> = ({ data }) => {
       style: {
         fontSize: "12px",
         fontWeight: "bold",
-        colors: ["#fff"],
+        colors: ["#fff"]
       },
       dropShadow: {
-        enabled: false,
-      },
+        enabled: false
+      }
     },
     legend: {
       show: true,
@@ -52,26 +52,26 @@ const BrowserAnalysisChart: React.FC<{ data: browserData }> = ({ data }) => {
       fontSize: "14px",
       fontWeight: 500,
       labels: {
-        colors: "#333",
+        colors: "#333"
       },
       markers: {
         width: 12,
         height: 12,
-        radius: 12,
+        radius: 12
       },
       onItemHover: {
-        highlightDataSeries: false,
-      },
+        highlightDataSeries: false
+      }
     },
     plotOptions: {
       pie: {
         donut: {
           size: "65%",
           labels: {
-            show: false,
-          },
-        },
-      },
+            show: false
+          }
+        }
+      }
     },
     title: {
       text: "Browser Share %",
@@ -79,8 +79,8 @@ const BrowserAnalysisChart: React.FC<{ data: browserData }> = ({ data }) => {
       style: {
         fontSize: "18px",
         fontWeight: "bold",
-        color: "#848C94",
-      },
+        color: "#848C94"
+      }
     },
     tooltip: {
       enabled: true,
@@ -91,24 +91,24 @@ const BrowserAnalysisChart: React.FC<{ data: browserData }> = ({ data }) => {
         title: {
           formatter: function (seriesName: string) {
             return seriesName;
-          },
-        },
-      },
+          }
+        }
+      }
     },
     states: {
       hover: {
         filter: {
           type: "lighten",
-          value: 0.2,
-        },
+          value: 0.2
+        }
       },
       active: {
         filter: {
           type: "lighten",
-          value: 0.4,
-        },
-      },
-    },
+          value: 0.4
+        }
+      }
+    }
   };
 
   const series = data.session_percent;
@@ -126,21 +126,30 @@ const BrowserAnalysisChart: React.FC<{ data: browserData }> = ({ data }) => {
   );
 };
 
-const BrowserAnalysisReport = ({ chartOnly, vlan, from, to }) => {
+const BrowserAnalysisReport = ({
+  chartOnly,
+  vlan,
+  vlanGroup = null,
+  from,
+  to
+}) => {
   const [browserData, setBrowserData] = useState<browserData | null>(null);
   const [loading, setLoading] = useState(true);
   const [tableData, setTableData] = useState<any>(null);
 
   useEffect(() => {
     const fetchBrowserData = async () => {
-      if (!vlan || !from || !to) return;
+      let vlanList = [];
+
+      if (vlan) vlanList = [vlan];
+      if (vlanGroup) vlanList = vlanGroup.vlans.map((v) => v.vlan);
 
       try {
         setLoading(true);
         const data = await browserAnalysis({
-          vlan,
+          vlanList,
           from,
-          to,
+          to
         });
 
         if (data?.chartData?.session_percent?.length > 0) {

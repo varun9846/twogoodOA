@@ -119,6 +119,7 @@ function Report({ vlan, vlanGroup, from, to }) {
               vlan={vlan}
               from={from}
               to={to}
+              vlanGroup={vlanGroup}
               chartOnly={false}
               title={"Session Report by Day"}
             />
@@ -128,6 +129,7 @@ function Report({ vlan, vlanGroup, from, to }) {
             {/* NewVsReturning ChartChart /> */}
             <NewReturnChart
               vlan={vlan}
+              vlanGroup={vlanGroup}
               from={from}
               to={to}
               title={"New vs Return Users Analysis"}
@@ -137,6 +139,7 @@ function Report({ vlan, vlanGroup, from, to }) {
 
             <PeakHoursAnalysisChart
               vlan={vlan}
+              vlanGroup={vlanGroup}
               from={from}
               to={to}
               chartOnly={false}
@@ -156,6 +159,7 @@ function Report({ vlan, vlanGroup, from, to }) {
               <div className="space-y-8 mb-5">
                 <OSAnalysisChart
                   vlan={vlan}
+                  vlanGroup={vlanGroup}
                   from={from}
                   to={to}
                   chartOnly={false}
@@ -166,6 +170,7 @@ function Report({ vlan, vlanGroup, from, to }) {
               <div className="space-y-8 mb-5">
                 <BrowserAnalysisChart
                   vlan={vlan}
+                  vlanGroup={vlanGroup}
                   from={from}
                   to={to}
                   chartOnly={false}
@@ -188,6 +193,7 @@ function Report({ vlan, vlanGroup, from, to }) {
             {/* LoggedIn Users Section */}
             <LoggedInUsers
               vlan={vlan}
+              vlanGroup={vlanGroup}
               from={from}
               to={to}
               title={"Logged-in Users"}

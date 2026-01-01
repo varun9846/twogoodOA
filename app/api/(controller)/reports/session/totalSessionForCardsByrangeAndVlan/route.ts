@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 export async function POST(request: NextRequest, nextResponse: NextResponse) {
   const response = new ResponseDTO();
   try {
+    console.log("In total session cards api");
     const requestBody = ReportsUISearchParamsSchema.parse(await request.json());
     const { vlanList } = requestBody;
 
@@ -47,6 +48,7 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
       lastDaySessionsData
     });
   } catch (error) {
+    console.error(error);
     response.handleError(error, request);
   } finally {
   }

@@ -75,20 +75,20 @@ export async function POST(request: NextRequest) {
         const remarks: string[] = [];
 
         // Validate relations
-        if (item.userId) {
-          const userExists = await tx.user.findUnique({
-            where: { id: item.userId }
-          });
-          if (!userExists) remarks.push(`User ID ${item.userId} not found`);
-        }
+        // if (item.userId) {
+        //   const userExists = await tx.user.findUnique({
+        //     where: { id: item.userId }
+        //   });
+        //   if (!userExists) remarks.push(`User ID ${item.userId} not found`);
+        // }
 
-        if (item.cpid) {
-          const cpExists = await tx.captivePortal.findUnique({
-            where: { id: item.cpid }
-          });
-          if (!cpExists)
-            remarks.push(`CaptivePortal ID ${item.cpid} not found`);
-        }
+        // if (item.cpid) {
+        //   const cpExists = await tx.captivePortal.findUnique({
+        //     where: { id: item.cpid }
+        //   });
+        //   if (!cpExists)
+        //     remarks.push(`CaptivePortal ID ${item.cpid} not found`);
+        // }
 
         if (item.siteId) {
           const siteExists = await tx.sites.findUnique({
@@ -121,8 +121,8 @@ export async function POST(request: NextRequest) {
             city: item.city ?? undefined,
             locationType: item.locationType ?? undefined,
             description: item.description ?? undefined,
-            userId: item.userId ?? null,
-            cpid: item.cpid ?? null,
+            // userId: item.userId ?? null,
+            // cpid: item.cpid ?? null,
             siteId: item.siteId ?? null,
             vlanGroupId: item.vlanGroupId ?? null
           },
@@ -134,34 +134,34 @@ export async function POST(request: NextRequest) {
             city: item.city ?? "",
             locationType: item.locationType ?? "",
             description: item.description ?? "",
-            userId: item.userId ?? null,
-            cpid: item.cpid ?? null,
+            // userId: item.userId ?? null,
+            // cpid: item.cpid ?? null,
             siteId: item.siteId ?? null,
             vlanGroupId: item.vlanGroupId ?? null
           }
         });
 
         // --- Handle Plans (comma-separated plan IDs) ---
-        if (item.plans) {
-          const planIds = item.plans
-            .split(",")
-            .map((p) => p.trim())
-            .filter(Boolean);
+        // if (item.plans) {
+        //   const planIds = item.plans
+        //     .split(",")
+        //     .map((p) => p.trim())
+        //     .filter(Boolean);
 
-          // Delete previous plans for this VLAN to sync
-          await tx.plan.deleteMany({ where: { vlanId: upsertedVlan.id } });
+        //   // Delete previous plans for this VLAN to sync
+        //   await tx.plan.deleteMany({ where: { vlanId: upsertedVlan.id } });
 
-          // Insert new plans
-          for (const pid of planIds) {
-            await tx.plan.create({
-              data: {
-                planId: pid,
-                planName: pid, // Optional: you may include a planName column in CSV
-                vlanId: upsertedVlan.id
-              }
-            });
-          }
-        }
+        //   // Insert new plans
+        //   for (const pid of planIds) {
+        //     await tx.plan.create({
+        //       data: {
+        //         planId: pid,
+        //         planName: pid, // Optional: you may include a planName column in CSV
+        //         vlanId: upsertedVlan.id
+        //       }
+        //     });
+        //   }
+        // }
 
         results.push({
           vlan: upsertedVlan.vlan,

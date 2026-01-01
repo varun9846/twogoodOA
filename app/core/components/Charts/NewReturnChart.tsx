@@ -10,9 +10,9 @@ const Chart: React.FC<{ series: number[] }> = ({ series }) => {
       type: "pie",
       height: 350,
       toolbar: {
-        show: false,
+        show: false
       },
-      fontFamily: "Satoshi, sans-serif",
+      fontFamily: "Satoshi, sans-serif"
     },
     labels: ["New Users", "Returning Users"],
     colors: ["#1F3C88", "#eb7515"],
@@ -24,11 +24,11 @@ const Chart: React.FC<{ series: number[] }> = ({ series }) => {
       style: {
         fontSize: "14px",
         fontWeight: "bold",
-        colors: ["#fff"],
+        colors: ["#fff"]
       },
       dropShadow: {
-        enabled: false,
-      },
+        enabled: false
+      }
     },
     legend: {
       show: true,
@@ -37,26 +37,26 @@ const Chart: React.FC<{ series: number[] }> = ({ series }) => {
       fontSize: "14px",
       fontWeight: 500,
       labels: {
-        colors: "#333",
+        colors: "#333"
       },
       markers: {
         width: 12,
         height: 12,
-        radius: 12,
+        radius: 12
       },
       onItemHover: {
-        highlightDataSeries: false, // disables slice color change on legend hover
-      },
+        highlightDataSeries: false // disables slice color change on legend hover
+      }
     },
     plotOptions: {
       pie: {
         donut: {
           size: "65%",
           labels: {
-            show: false,
-          },
-        },
-      },
+            show: false
+          }
+        }
+      }
     },
     title: {
       text: "New vs Returning",
@@ -64,29 +64,29 @@ const Chart: React.FC<{ series: number[] }> = ({ series }) => {
       style: {
         fontSize: "18px",
         fontWeight: "bold",
-        color: "#848C94",
-      },
+        color: "#848C94"
+      }
     },
     tooltip: {
-      enabled: false, // disable hover tooltips
+      enabled: false // disable hover tooltips
     },
     states: {
       normal: {
         filter: {
-          type: "none", // no filter in normal state
-        },
+          type: "none" // no filter in normal state
+        }
       },
       hover: {
         filter: {
-          type: "none", // disable hover lighten
-        },
+          type: "none" // disable hover lighten
+        }
       },
       active: {
         filter: {
-          type: "none", // disable active state effects
-        },
-      },
-    },
+          type: "none" // disable active state effects
+        }
+      }
+    }
   };
 
   return (
@@ -102,18 +102,25 @@ const Chart: React.FC<{ series: number[] }> = ({ series }) => {
   );
 };
 
-const NewReturnChart = ({ vlan, from, to, title = null }) => {
+const NewReturnChart = ({ vlan, vlanGroup = null, from, to, title = null }) => {
   const [series, setSeries] = useState<number[]>([0, 0]);
   const [isLoading, setIsLoading] = useState(true);
   const [newReturnData, setNewReturnData] = useState<any>(null);
 
   useEffect(() => {
     const fetchNewReturnData = async () => {
-      if (!vlan || !from || !to) return;
+      let vlanList = [];
+
+      if (vlan) vlanList = [vlan];
+      if (vlanGroup) vlanList = vlanGroup.vlans.map((v) => v.vlan);
 
       try {
         setIsLoading(true);
-        const data = await getNewReturnByVlanAndDateRange({ vlan, from, to });
+        const data = await getNewReturnByVlanAndDateRange({
+          vlanList,
+          from,
+          to
+        });
 
         if (
           data?.new_user_percent?.[0] != null &&
@@ -122,7 +129,7 @@ const NewReturnChart = ({ vlan, from, to, title = null }) => {
           setNewReturnData(data);
           setSeries([
             parseFloat(data.new_user_percent[0]) || 0,
-            parseFloat(data.returning_user_percent[0]) || 0,
+            parseFloat(data.returning_user_percent[0]) || 0
           ]);
         } else {
           setNewReturnData(null);

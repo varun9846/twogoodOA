@@ -1,6 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import SessionPool from "./db/db";
 
+export async function testTimeZones(from) {
+  const query = `
+            select ('${from}' AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')::text as a, ('${from}' AT TIME ZONE 'Asia/Muscat')::text as b, ('${from}' AT TIME ZONE 'UTC')::text as c, ('${from}')::text as d
+            `;
+
+  console.log("in Test time zones");
+  console.log(query);
+
+  return await runQuery(query);
+}
+
 export async function getSessionsByDateAndVlan(vlanId, from, to) {
   const query = `
             SELECT
@@ -22,9 +33,15 @@ export async function getSessionsByDateAndVlan(vlanId, from, to) {
             FROM
                 public."Session" AS se
             WHERE
-                se."sessionStartDatetime" BETWEEN '${from}' AND '${to}'
+                se."sessionStartDatetime" BETWEEN
+                ('${from}' AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')
+                AND
+                ('${to}'   AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')
                 AND se.vlan IN (${vlanId});
             `;
+
+  console.log("in getSessionsByDateAndVlan");
+  console.log(query);
 
   return await runQuery(query);
 }
@@ -32,7 +49,7 @@ export async function getSessionsByDateAndVlan(vlanId, from, to) {
 export async function dataConsumptionByDayByRangeByVlan(vlanId, from, to) {
   const query = `
             SELECT
-                TO_CHAR(se."sessionStartDatetime", 'Mon DD') AS day_label,
+                TO_CHAR( ((se."sessionStartDatetime" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Muscat') , 'Mon DD') AS day_label,
                 SUM(
                     CASE
                         WHEN se.download ~ '^[0-9]+$'
@@ -50,12 +67,15 @@ export async function dataConsumptionByDayByRangeByVlan(vlanId, from, to) {
             FROM
                 public."Session" AS se
             WHERE
-                se."sessionStartDatetime" BETWEEN '${from}' AND '${to}'
+                se."sessionStartDatetime" BETWEEN
+                ('${from}' AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')
+                AND
+                ('${to}'   AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')
                 AND se.vlan IN (${vlanId})
             GROUP BY
-                TO_CHAR(se."sessionStartDatetime", 'Mon DD')
+                TO_CHAR(((se."sessionStartDatetime" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Muscat'), 'Mon DD')
             ORDER BY
-                MIN(se."sessionStartDatetime");
+                MIN(((se."sessionStartDatetime" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Muscat'));
             `;
 
   return await runQuery(query);
@@ -64,7 +84,7 @@ export async function dataConsumptionByDayByRangeByVlan(vlanId, from, to) {
 export async function getDailySessionsByVlanAndDateRange(vlanId, from, to) {
   const query = `
     SELECT
-        DATE(se."sessionStartDatetime") AS day_label,
+        DATE(((se."sessionStartDatetime" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Muscat')) AS day_label,
         COUNT(se."sessionId") AS sessions,
         SUM(
             CASE
@@ -83,12 +103,15 @@ export async function getDailySessionsByVlanAndDateRange(vlanId, from, to) {
     FROM
         public."Session" AS se
     WHERE
-        se."sessionStartDatetime" BETWEEN '${from}' AND '${to}'
-        AND se.vlan IN ('${vlanId}')
+        se."sessionStartDatetime" BETWEEN
+        ('${from}' AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')
+        AND
+        ('${to}'   AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')
+        AND se.vlan IN (${vlanId})
     GROUP BY
-        DATE(se."sessionStartDatetime")
+        DATE(((se."sessionStartDatetime" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Muscat'))
     ORDER BY
-        DATE(se."sessionStartDatetime") ASC;
+        DATE(((se."sessionStartDatetime" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Muscat')) ASC;
     `;
 
   return await runQuery(query);
@@ -98,8 +121,8 @@ export async function getDailySessionsByVlanAndDateRange(vlanId, from, to) {
 export async function getPeakHoursByVlanAndDateRange(vlanId, from, to) {
   const query = `
     SELECT
-        EXTRACT(HOUR FROM (se."sessionStartDatetimeLocal" + INTERVAL '4 hour')) AS hour_of_day,
-        TO_CHAR(se."sessionStartDatetimeLocal" + INTERVAL '4 hour', 'HH12 AM') AS HOD,
+        EXTRACT(HOUR FROM (((se."sessionStartDatetime" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Muscat'))) AS hour_of_day,
+        TO_CHAR(((se."sessionStartDatetime" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Muscat'), 'HH12 AM') AS HOD,
         COUNT(*) AS sessions,
         SUM(COALESCE(CAST(NULLIF(se."download", '') AS BIGINT), 0)) / (1024 * 1024 * 1024) AS download_gb,
         SUM(COALESCE(CAST(NULLIF(se."upload", '') AS BIGINT), 0)) / (1024 * 1024 * 1024) AS upload_gb
@@ -107,7 +130,11 @@ export async function getPeakHoursByVlanAndDateRange(vlanId, from, to) {
         public."Session" AS se
     WHERE
         se.vlan IN (${vlanId})
-        AND se."sessionStartDatetimeLocal" BETWEEN '${from}' AND '${to}'
+        AND
+        se."sessionStartDatetime" BETWEEN
+        ('${from}' AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')
+        AND
+        ('${to}'   AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')
     GROUP BY
         hour_of_day, HOD
     ORDER BY
@@ -127,8 +154,12 @@ export async function getNewReturnByVlanAndDateRange(vlanId, from, to) {
         FROM
             public."Session"
         WHERE
-            vlan IN ('${vlanId}')
-            AND "sessionStartDatetimeLocal" BETWEEN '${from}' AND '${to}'
+            vlan IN (${vlanId})
+            AND
+            "sessionStartDatetime" BETWEEN
+            ('${from}' AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')
+            AND
+            ('${to}'   AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')
         GROUP BY
             phone_number
     ),
@@ -172,8 +203,11 @@ export async function getOSDataByVlanAndDateRange(vlanId, from, to) {
     FROM
     public."Session" AS se
     WHERE
-        se.vlan IN ('${vlanId}')
-        AND se."sessionStartDatetimeLocal" BETWEEN '${from}' AND '${to}'
+        se.vlan IN (${vlanId})
+        AND se."sessionStartDatetime" BETWEEN
+        ('${from}' AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')
+        AND
+        ('${to}'   AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')
     GROUP BY
         os
     ORDER BY
@@ -196,8 +230,12 @@ export async function getBrowserDataByVlanAndDateRange(vlanId, from, to) {
     FROM
     public."Session" AS se
     WHERE
-        se.vlan IN ('${vlanId}')
-            AND se."sessionStartDatetimeLocal" BETWEEN '${from}' AND '${to}'
+        se.vlan IN (${vlanId})
+            AND
+            se."sessionStartDatetime" BETWEEN
+            ('${from}' AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')
+            AND
+            ('${to}'   AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')
     GROUP BY
         browser
     ORDER BY
@@ -214,7 +252,11 @@ export async function getDeviceDataByVlanAndDateRange(vlanId, from, to) {
         SELECT COUNT(*) AS total
         FROM public."Session"
         WHERE vlan IN (${vlanId})
-        AND "sessionStartDatetimeLocal" BETWEEN '${from}' AND '${to}'
+        AND
+        "sessionStartDatetime" BETWEEN
+        ('${from}' AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')
+        AND
+        ('${to}'   AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')
     ),
     ranked_all AS (
         SELECT
@@ -222,7 +264,11 @@ export async function getDeviceDataByVlanAndDateRange(vlanId, from, to) {
             COUNT(*) AS session_count
         FROM public."Session"
         WHERE vlan IN (${vlanId})
-            AND "sessionStartDatetimeLocal" BETWEEN '${from}' AND '${to}'
+            AND
+            "sessionStartDatetime" BETWEEN
+            ('${from}' AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')
+            AND
+            ('${to}'   AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')
         GROUP BY device
         ORDER BY session_count DESC
     ),
@@ -271,8 +317,12 @@ export async function getLoggedInUsersByVlanAndDateRange(vlanId, from, to) {
         public."Session" AS se
     LEFT JOIN
         public."Vlan" AS v ON se.vlan = v.vlan
-        WHERE se.vlan IN ('${vlanId}')
-        AND se."sessionStartDatetime" BETWEEN '${from}' AND '${to}'
+        WHERE se.vlan IN (${vlanId})
+        AND
+        se."sessionStartDatetime" BETWEEN
+        ('${from}' AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')
+        AND
+        ('${to}'   AT TIME ZONE 'Asia/Muscat' AT TIME ZONE 'UTC')
     GROUP BY
         se.vlan, v."vlanName"
     ORDER BY

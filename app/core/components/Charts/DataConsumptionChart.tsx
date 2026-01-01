@@ -94,7 +94,7 @@ const options: ApexOptions = {
   }
 };
 
-const DataConsumptionChart = ({ vlan, vlanGroup, from, to }) => {
+const DataConsumptionChart = ({ vlan, vlanGroup = null, from, to }) => {
   const [consumptionData, setConsumptionData] = useState<any>(null);
   const [series, setSeries] = useState([]);
   const [optionsState, setOptionsState] = useState(options);
