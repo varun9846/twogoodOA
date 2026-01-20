@@ -16,12 +16,18 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
 
     const requestBody = ReportsUISearchParamsSchema.parse(await request.json());
 
-    let from = moment.tz(requestBody.from, "Asia/Muscat").tz("UTC");
+    let fromMomentZoned = moment.tz(requestBody.from, "Asia/Muscat").tz("UTC");
 
-    console.log("From", from);
-    console.log("From", from.tz("UTC"));
+    console.log("fromMomentZoned", fromMomentZoned);
+    console.log("fromMomentZoned", fromMomentZoned.tz("UTC"));
 
-    const testTimeZonesRes = await testTimeZones(from.startOf("day").format());
+    let from = moment(requestBody.from);
+    let to = moment(requestBody.to);
+
+    const testTimeZonesRes = await testTimeZones(
+      from.startOf("day").format("YYYY-MM-DD HH:mm:ss"),
+      to.endOf("day").format("YYYY-MM-DD HH:mm:ss")
+    );
 
     response.setData({
       testTimeZonesRes

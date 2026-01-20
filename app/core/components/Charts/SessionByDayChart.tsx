@@ -115,48 +115,37 @@ const SessionByDayReport = ({
   vlanGroup = null,
   from,
   to,
-  title = null
+  title = null,
+  reportByEachVlan = false
 }) => {
-  const [sessionData, setSessionData] = useState<SessionData | null>(null);
-  const [tableData, setTableData] = useState<any>(null);
-  const [totalCount, setTotalCount] = useState<any>(null);
+  const [sessionData, setSessionData] = useState<any>(null); // can be array or single object
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchSessionData = async () => {
-      let vlanList = [];
-
-      if (vlan) vlanList = [vlan];
-      if (vlanGroup) vlanList = vlanGroup.vlans.map((v) => v.vlan);
-
       try {
         setLoading(true);
-        const data = await sessionByDay({
-          vlanList,
-          from,
-          to
-        });
 
-        if (data?.chartData?.day_label?.length > 0) {
-          setSessionData(data.chartData);
-          setTableData(data.tableData);
-          const totals = {
-            sessions: data.tableData.reduce(
-              (sum, row) => sum + Number(row.sessions),
-              0
-            ),
-            download: data.tableData.reduce(
-              (sum, row) => sum + Number(row.download_gb),
-              0
-            ),
-            upload: data.tableData.reduce(
-              (sum, row) => sum + Number(row.upload_gb),
-              0
-            )
-          };
-          setTotalCount(totals);
-        } else {
+        const data = await sessionByDay(
+          {
+            vlanList: vlan ? [vlan] : [],
+            vlanGroup,
+            from,
+            to
+          },
+          reportByEachVlan
+        );
+
+        if (!data) {
           setSessionData(null);
+          return;
+        }
+
+        // Normalize array response
+        if (Array.isArray(data) && data.length === 0) {
+          setSessionData(null);
+        } else {
+          setSessionData(data);
         }
       } catch (error) {
         console.error("Error fetching session data:", error);
@@ -167,50 +156,107 @@ const SessionByDayReport = ({
     };
 
     fetchSessionData();
-  }, [vlan, from, to]);
+  }, [vlan, vlanGroup, from, to, reportByEachVlan]);
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-32">
+        <div className="text-red-500">Loading Data...</div>
+      </div>
+    );
+  }
+
+  if (!sessionData) {
+    return (
+      <div className="flex justify-center items-center h-32">
+        <div className="text-red-500">No Session Data...</div>
+      </div>
+    );
+  }
+
+  // Ensure array for uniform rendering
+  const dataArray = Array.isArray(sessionData) ? sessionData : [sessionData];
 
   return (
     <div id="session-report-section">
-      {/* Header Section */}
-      {title && (
-        <div className="flex flex-row items-center justify-between pb-3 mt-5">
-          <h3 className="text-title-lg font-bold">{title || ""}</h3>
-        </div>
-      )}
+      {dataArray.map((item, idx) => {
+        const chartData = item.chartData;
+        const tableData = item.tableData;
 
-      {!loading && sessionData && (
-        <>
-          {/* Session By Day Chart Section */}
-          <div className="space-y-8 mb-5">
-            <SessionByDayChart data={sessionData} />
-          </div>
-          {!chartOnly && (
-            <div className="border border-gray-200 rounded-lg mb-5">
-              <table className="min-w-full">
-                <thead>
-                  <tr className="border-b border-gray-200">
-                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
-                      Day
-                    </th>
-                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
-                      Sessions
-                    </th>
-                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
-                      Download (GB)
-                    </th>
-                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
-                      Upload (GB)
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {tableData.map((row, index) => {
-                    return (
-                      <tr key={index} className="border-b border-gray-100">
+        // calculate totals
+        const totalCount = tableData
+          ? {
+              sessions: tableData.reduce(
+                (sum, row) => sum + Number(row.sessions),
+                0
+              ),
+              download: tableData.reduce(
+                (sum, row) => sum + Number(row.download_gb),
+                0
+              ),
+              upload: tableData.reduce(
+                (sum, row) => sum + Number(row.upload_gb),
+                0
+              )
+            }
+          : { sessions: 0, download: 0, upload: 0 };
+
+        return (
+          <div key={idx} className="mb-10 border border-gray-200 rounded-lg">
+            {/* Header */}
+            <div className="flex flex-col md:flex-row items-center justify-between gap-2 md:gap-4 pb-3 p-3">
+              <div className="flex items-center gap-3">
+                {/* VLAN Badge */}
+                <span className="px-3 py-1 rounded-full bg-pink-100 text-pink-700 font-semibold text-sm">
+                  VLAN {item.vlan?.vlan || "-"}
+                </span>
+
+                {/* VLAN Name */}
+                <h3 className="text-title-md font-bold text-gray-800">
+                  {item.vlan?.vlanName || "Unknown Location"}
+                </h3>
+              </div>
+
+              {/* Optional Title */}
+              {title && (
+                <span className="text-sm text-gray-500 font-medium">
+                  {title}
+                </span>
+              )}
+            </div>
+
+            {/* Chart */}
+            {!chartOnly && chartData && <SessionByDayChart data={chartData} />}
+
+            {/* Table */}
+            {!chartOnly && tableData && (
+              <div className="mt-5">
+                <table className="min-w-full">
+                  <thead>
+                    <tr className="border-b border-gray-200">
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                        Day
+                      </th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                        Sessions
+                      </th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                        Download (GB)
+                      </th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                        Upload (GB)
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {tableData.map((row, i) => (
+                      <tr key={i} className="border-b border-gray-100">
                         <td className="px-4 py-3 text-sm">
-                          {row.day_label
-                            ? moment(row.day_label).format("DD-MM-YYYY")
-                            : "-"}
+                          {(row.day_label &&
+                            moment(row.day_label).format(
+                              "dddd, MMMM Do YYYY"
+                            )) ||
+                            "-"}
                         </td>
                         <td className="px-4 py-3 text-sm">
                           {Number(row.sessions)?.toLocaleString() || "-"}
@@ -222,37 +268,26 @@ const SessionByDayReport = ({
                           {Number(row.upload_gb || 0)?.toFixed(2) || "-"}
                         </td>
                       </tr>
-                    );
-                  })}
-                  <tr className="bg-gray-50">
-                    <td className="px-4 py-3 text-sm font-semibold">Total</td>
-                    <td className="px-4 py-3 text-sm font-semibold">
-                      {totalCount.sessions.toLocaleString()}
-                    </td>
-                    <td className="px-4 py-3 text-sm font-semibold">
-                      {prettyBytes(totalCount.download * 1e9)}
-                    </td>
-                    <td className="px-4 py-3 text-sm font-semibold">
-                      {prettyBytes(totalCount.upload * 1e9)}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          )}
-        </>
-      )}
-
-      {!loading && !sessionData && (
-        <div className="flex justify-center items-center h-32">
-          <div className="text-red-500">No Session Data...</div>
-        </div>
-      )}
-      {loading && (
-        <div className="flex justify-center items-center h-32">
-          <div className="text-red-500">Loading Data...</div>
-        </div>
-      )}
+                    ))}
+                    <tr className="bg-gray-50">
+                      <td className="px-4 py-3 text-sm font-semibold">Total</td>
+                      <td className="px-4 py-3 text-sm font-semibold">
+                        {totalCount.sessions.toLocaleString()}
+                      </td>
+                      <td className="px-4 py-3 text-sm font-semibold">
+                        {prettyBytes(totalCount.download * 1e9)}
+                      </td>
+                      <td className="px-4 py-3 text-sm font-semibold">
+                        {prettyBytes(totalCount.upload * 1e9)}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 };

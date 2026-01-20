@@ -115,14 +115,14 @@ function Report({ vlan, vlanGroup, from, to }) {
             <Divider />
 
             {/* SessionByDayChart*/}
-            <SessionByDayChart
+            {/* <SessionByDayChart
               vlan={vlan}
               from={from}
               to={to}
-              vlanGroup={vlanGroup}
+              vlanGroup={(vlanGroup && vlanGroup.id) || null}
               chartOnly={false}
               title={"Session Report by Day"}
-            />
+            /> */}
 
             <Divider />
 

@@ -11,6 +11,7 @@ import { formatToOptions } from "@/app/core/utils/utils";
 import Datepicker from "react-tailwindcss-datepicker";
 import moment from "moment";
 import { useSearchParams, useRouter } from "next/navigation";
+import { vlanGroupQueryAll } from "@/app/(ui)/_api/vlanGroup";
 
 export default () => {
   const router = useRouter();
@@ -18,59 +19,95 @@ export default () => {
   const nextPath = searchParams.get("next");
 
   const [selectedVlan, setSelectedVlan] = useState(null);
+  const [selectedVlanGroup, setSelectedVlanGroup] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectState, setSelectState] = useState({
     options: [],
-    isLoading: true,
+    isLoading: true
+  });
+  const [vlanGroups, setVlanGroups] = useState({
+    options: [],
+    isLoading: true
   });
   const [dateRange, setDateRange] = useState({
     startDate: moment(new Date()).format("yyyy-MM-DD"),
-    endDate: moment(new Date()).format("yyyy-MM-DD"),
+    endDate: moment(new Date()).format("yyyy-MM-DD")
   });
-  
+
   const { handleSubmit } = useForm();
 
   useEffect(() => {
     loadVlans();
+    loadVlanGroup();
   }, []);
 
   const loadVlans = async () => {
     const req = {
       noPagination: true,
       noUserVlan: false,
-      onlyUserVlans: true,
+      onlyUserVlans: true
     };
     let res = await vlansQueryAll(req);
     if (res) {
       const options = formatToOptions(res.list, {
         valueColumn: "vlan",
         nameColumn: "vlanName",
-        isIdWithNameLabel: true,
+        isIdWithNameLabel: true
       });
       setSelectState({
         options,
-        isLoading: false,
+        isLoading: false
       });
     } else {
       setSelectState({
         options: [],
-        isLoading: false,
+        isLoading: false
+      });
+    }
+  };
+
+  const loadVlanGroup = async () => {
+    const req = {
+      noPagination: true,
+      includeVlans: false
+    };
+    let res = await vlanGroupQueryAll(req);
+    if (res) {
+      const options = formatToOptions(res.list, {
+        valueColumn: "id",
+        nameColumn: "name",
+        isIdWithNameLabel: false
+      });
+      setVlanGroups({
+        options,
+        isLoading: false
+      });
+    } else {
+      setVlanGroups({
+        options: [],
+        isLoading: false
       });
     }
   };
 
   const proccess = async () => {
     if (dateRange.endDate != null && dateRange.startDate != null) {
-      if (!selectedVlan) {
-      confirmAlert({
-        message: "Select A Vlan From Filter.",
-        buttons: [{ label: "OK" }],
-      });
-      return;
-    }
+      if (!selectedVlan && !selectedVlanGroup) {
+        confirmAlert({
+          message: "Select A Vlan or Vlan Group From Filter.",
+          buttons: [{ label: "OK" }]
+        });
+        return;
+      }
+
       setIsSubmitting(true);
       // Build the final URL
-      const redirectUrl = `${nextPath}?vlan=${selectedVlan.value}&from=${dateRange.startDate}&to=${dateRange.endDate}`;
+
+      let redirectUrl = `${nextPath}?from=${dateRange.startDate}&to=${dateRange.endDate}`;
+
+      if (selectedVlan) redirectUrl += `&vlan=${selectedVlan.value}`;
+      if (selectedVlanGroup)
+        redirectUrl += `&vlanGroup=${selectedVlanGroup.value}`;
 
       router.push(redirectUrl); // Redirect with params
       setIsSubmitting(false);
@@ -79,17 +116,20 @@ export default () => {
         message: "Select Date Range to search.",
         buttons: [
           {
-            label: "Ok",
-          },
-        ],
+            label: "Ok"
+          }
+        ]
       });
     }
+  };
+
+  const handleVlanGroupSelectChange = (selectedOption) => {
+    setSelectedVlanGroup(selectedOption);
   };
 
   const handleVlanSelectChange = (selectedOption) => {
     setSelectedVlan(selectedOption);
   };
-
 
   const handleDateRangeChange = (newValue) => {
     setDateRange(newValue);
@@ -100,11 +140,26 @@ export default () => {
       className="flex flex-1 flex-col justify-center"
       onSubmit={handleSubmit(proccess)}
     >
-      <div className="flex flex-1 flex-col p-2">
+      <div className="flex flex-1 flex-col p-2 gap-3">
+        <Paper variant="outlined">
+          <Datepicker
+            value={dateRange}
+            onChange={handleDateRangeChange}
+            readOnly={true}
+            popoverDirection="down"
+          />
+        </Paper>
         <div className="grid grid-cols-2 gap-3">
-          <Paper variant="outlined">
-            <Datepicker value={dateRange} onChange={handleDateRangeChange} readOnly={true} popoverDirection="down" />
-          </Paper>
+          <Select
+            value={selectedVlanGroup}
+            placeholder={"Search by Vlan Group"}
+            onChange={handleVlanGroupSelectChange}
+            options={vlanGroups.options}
+            isLoading={vlanGroups.isLoading}
+            closeMenuOnSelect={true}
+            isClearable
+            isDisabled={!!selectedVlan}
+          />
           <Select
             value={selectedVlan}
             placeholder={"Search by Vlan"}
@@ -112,6 +167,8 @@ export default () => {
             options={selectState.options}
             isLoading={selectState.isLoading}
             closeMenuOnSelect={true}
+            isClearable
+            isDisabled={!!selectedVlanGroup}
           />
         </div>
       </div>
