@@ -21,7 +21,7 @@ export default () => {
   const [selectedVlan, setSelectedVlan] = useState(null);
   const [selectedVlanGroup, setSelectedVlanGroup] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [selectState, setSelectState] = useState({
+  const [vlanOptionsState, setVlanOptionsState] = useState({
     options: [],
     isLoading: true
   });
@@ -54,12 +54,12 @@ export default () => {
         nameColumn: "vlanName",
         isIdWithNameLabel: true
       });
-      setSelectState({
+      setVlanOptionsState({
         options,
         isLoading: false
       });
     } else {
-      setSelectState({
+      setVlanOptionsState({
         options: [],
         isLoading: false
       });
@@ -164,8 +164,8 @@ export default () => {
             value={selectedVlan}
             placeholder={"Search by Vlan"}
             onChange={handleVlanSelectChange}
-            options={selectState.options}
-            isLoading={selectState.isLoading}
+            options={vlanOptionsState.options}
+            isLoading={vlanOptionsState.isLoading}
             closeMenuOnSelect={true}
             isClearable
             isDisabled={!!selectedVlanGroup}
