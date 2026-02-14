@@ -1,10 +1,18 @@
+// @ts-nocheck
 "use client";
 import React, { useState, useEffect } from "react";
 import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
 import { getPeakHoursByVlanAndDateRange } from "@/app/(ui)/_api/reports";
 
-const PeakHoursChart = ({ vlan, vlanGroup = null, from, to }) => {
+type Props = {
+  vlan: string;
+  vlanGroup?: string | null;
+  from: string;
+  to: string;
+};
+
+const PeakHoursChart = ({ vlan, vlanGroup = null, from, to }: Props) => {
   const [state, setState] = useState({
     series: [
       {

@@ -1,13 +1,22 @@
 "use client";
 import React, { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import DeviceAnalysisChart from "@/app/core/components/Charts/DeviceAnalysisChart";
+
 import DefaultLayout from "@/app/core/components/Layouts/DefaultLayout";
 import { LoadingButton } from "@mui/lab";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import { ReportsUISearchParamsSchema } from "@/app/core/models/schemas";
 import Link from "next/link";
 import Breadcrumb from "@/app/core/components/Breadcrumbs/Breadcrumb";
+
+import dynamic from "next/dynamic";
+// import DeviceAnalysisChart from "@/app/core/components/Charts/DeviceAnalysisChart";
+const DeviceAnalysisChart = dynamic(
+  () => import("@/app/core/components/Charts/DeviceAnalysisChart"),
+  {
+    ssr: false
+  }
+);
 
 export default function Page() {
   const searchParams = useSearchParams();
@@ -16,7 +25,7 @@ export default function Page() {
   const params = {
     vlan: searchParams.get("vlan"),
     from: searchParams.get("from"),
-    to: searchParams.get("to"),
+    to: searchParams.get("to")
   };
 
   const parsed = ReportsUISearchParamsSchema.safeParse(params);
@@ -60,8 +69,8 @@ export default function Page() {
   const [pageState, setPageState] = useState({
     settings: {
       fullScreen: false,
-      isLoading: false,
-    },
+      isLoading: false
+    }
   });
 
   return (
@@ -69,7 +78,7 @@ export default function Page() {
       <div className="px-2">
         {!pageState.settings.fullScreen && <Breadcrumb />}
         <div className="flex flex-row items-center justify-between pb-3">
-           <div className="flex flex-row justify-center items-center gap-4">
+          <div className="flex flex-row justify-center items-center gap-4">
             <Icon icon="tabler:device-analytics" width={25} />
             <h1 className="text-title-lg font-bold"> Device Analysis</h1>
           </div>
@@ -90,8 +99,8 @@ export default function Page() {
                   ...prev,
                   settings: {
                     ...prev.settings,
-                    fullScreen: !prev.settings.fullScreen,
-                  },
+                    fullScreen: !prev.settings.fullScreen
+                  }
                 }));
               }}
             >

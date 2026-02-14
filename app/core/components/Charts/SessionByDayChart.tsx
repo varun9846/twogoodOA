@@ -109,6 +109,16 @@ const SessionByDayChart: React.FC<{ data: SessionData | null }> = ({
   );
 };
 
+type Props = {
+  chartOnly?: boolean;
+  reportByEachVlan?: boolean | false;
+  vlan: string;
+  vlanGroup?: string | null;
+  from: string;
+  to: string;
+  title?: string | null;
+};
+
 const SessionByDayReport = ({
   chartOnly,
   vlan,
@@ -117,7 +127,7 @@ const SessionByDayReport = ({
   to,
   title = null,
   reportByEachVlan = false
-}) => {
+}: Props) => {
   const [sessionData, setSessionData] = useState<any>(null); // can be array or single object
   const [loading, setLoading] = useState(true);
 

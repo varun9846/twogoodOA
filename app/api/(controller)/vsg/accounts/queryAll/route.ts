@@ -11,11 +11,13 @@ import { StopError } from "@/app/core/utils/utils";
 export async function POST(request: NextRequest, nextResponse: NextResponse) {
   const response = new ResponseDTO();
   try {
-
     const requestBody = AccountSearchSchema.parse(await request.json());
     const { dateRange, plan, vlan, userId } = requestBody;
 
-    const vlanExist = await db.vlan.findFirst({ where: { id: vlan.id }, include: { site: true } });
+    const vlanExist = await db.vlan.findFirst({
+      where: { id: vlan.id },
+      include: { site: true }
+    });
 
     if (!vlanExist || !vlanExist.site || !vlanExist.site.url) {
       throw new StopError(
@@ -38,37 +40,18 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
       const parsedRes: GetAllResponse = parser(res);
       response.setData({
         list: parsedRes.records,
-        total: parsedRes.count,
+        total: parsedRes.count
       });
     } else {
       response.setData({
         list: [],
-        total: 0,
+        total: 0
       });
     }
-
   } catch (error) {
     response.handleError(error, request);
   } finally {
     await db.$disconnect();
   }
   return NextResponse.json(response, { status: response.statusCode });
-}
-
-
-export async function getAccountsFromVSG(reqBody: any, site: any): Promise<GetAllResponse | null> {
-  try {
-    const res = await callVSG(VSGApis.account_get_all, site, reqBody);
-
-    if (res) {
-      const parsedRes: GetAllResponse = parser(res);
-      return parsedRes;
-    } else {
-      return { records: [], count: 0 } as any;
-    }
-
-  } catch (error) {
-    console.error("Error in getAccountsFromVSG:", error);
-    return null;
-  }
 }

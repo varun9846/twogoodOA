@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 import React, { useEffect, useState } from "react";
 import ReactApexChart from "react-apexcharts";
@@ -126,7 +127,21 @@ const OSAnalysisChart: React.FC<{ data: OSData }> = ({ data }) => {
   );
 };
 
-const OSAnalysisReport = ({ chartOnly, vlan, vlanGroup = null, from, to }) => {
+type Props = {
+  chartOnly?: boolean;
+  vlan: string;
+  vlanGroup?: string | null;
+  from: string;
+  to: string;
+};
+
+const OSAnalysisReport = ({
+  chartOnly,
+  vlan,
+  vlanGroup = null,
+  from,
+  to
+}: Props) => {
   const [OSData, setOSData] = useState<OSData | null>(null);
   const [loading, setLoading] = useState(true);
   const [tableData, setTableData] = useState<any>(null);

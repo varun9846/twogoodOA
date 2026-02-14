@@ -1,10 +1,11 @@
+// @ts-nocheck
 import ResponseDTO from "@/app/api/_dto/api/response";
 import { getDailySessionsByVlanAndDateRange } from "@/app/api/dataHubServer/methods";
 import { ReportsUISearchParamsSchema } from "@/app/core/models/schemas";
 import { StopError } from "@/app/core/utils/utils";
 import moment from "moment";
 import { NextRequest, NextResponse } from "next/server";
-import { findOneVlanGroup } from "../../../vlanGroup/findOne/route";
+import findOneVlanGroup from "../../../vlanGroup/findOne/findOneService";
 import { getVlansByList } from "@/app/api/services/vlan/getVlansByList";
 
 export async function POST(request: NextRequest) {

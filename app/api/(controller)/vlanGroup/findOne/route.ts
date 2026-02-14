@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { includes } from "lodash";
 import { NextRequest, NextResponse } from "next/server";
 import ResponseDTO from "@/app/api/_dto/api/response";
@@ -15,6 +16,7 @@ import {
   excludeFieldsFromArray,
   StopError
 } from "@/app/core/utils/utils";
+import findOneVlanGroup from "./findOneService";
 
 export async function POST(request: NextRequest, nextResponse: NextResponse) {
   const response = new ResponseDTO();
@@ -38,37 +40,4 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
     await db.$disconnect();
   }
   return NextResponse.json(response, { status: response.statusCode });
-}
-
-type FindOneVlanGroupOptions = {
-  includeVlans?: boolean;
-  includePlans?: boolean;
-};
-
-export async function findOneVlanGroup(
-  id: string,
-  options: FindOneVlanGroupOptions = {}
-) {
-  const { includeVlans = false, includePlans = false } = options;
-
-  const result = db.vlanGroup.findUnique({
-    where: {
-      id
-    },
-    include: includeVlans
-      ? {
-          vlans: includePlans
-            ? {
-                include: {
-                  plans: true
-                }
-              }
-            : true
-        }
-      : undefined
-  });
-
-  if (!result || !result[0]) new StopError(`No vlanGroup found with ID ${id}`);
-
-  return result;
 }

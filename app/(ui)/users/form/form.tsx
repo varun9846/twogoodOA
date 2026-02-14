@@ -7,7 +7,7 @@ import {
   UserCreateType,
   UserCreateSchema,
   UserUpdateSchema,
-  UserUpdateType,
+  UserUpdateType
 } from "@/app/core/models/schemas";
 import {
   FormControl,
@@ -17,7 +17,7 @@ import {
   Radio,
   RadioGroup,
   TextField,
-  Typography,
+  Typography
 } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
 import { Icon } from "@iconify/react/dist/iconify.js";
@@ -26,7 +26,7 @@ import DataTable from "@/app/core/components/Tables/DataTable";
 import {
   GridActionsCellItem,
   GridColDef,
-  GridDeleteIcon,
+  GridDeleteIcon
 } from "@mui/x-data-grid";
 import { confirmAlert } from "react-confirm-alert";
 import { vlansQueryAll } from "@/app/(ui)/_api/vlans";
@@ -39,12 +39,12 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
   );
   const [selectSiteState, setSelectSiteState] = useState({
     options: [],
-    isLoading: true,
+    isLoading: true
   });
   const [isSubmitting, setIsSubmmitting] = useState(false);
   const [selectVlanState, setSelectVlanState] = useState({
     options: [],
-    isLoading: true,
+    isLoading: true
   });
 
   const {
@@ -53,7 +53,7 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
     watch,
     getValues,
     control,
-    formState: { errors, touchedFields },
+    formState: { errors, touchedFields }
   } = useForm<UserCreateType>({
     resolver: zodResolver(
       editRow && editRow.id ? UserUpdateSchema : UserCreateSchema
@@ -65,8 +65,8 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
       password: "",
       organization: (editRow && editRow.id && editRow.organization) || "",
       role: (editRow && editRow.id && editRow.role) || null,
-      site: (editRow && editRow.id && editRow.dedicatedSite) || null,
-    },
+      site: (editRow && editRow.id && editRow.dedicatedSite) || null
+    }
   });
 
   useEffect(() => {
@@ -100,9 +100,9 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
           message: "Please select at least one" + msg + ".",
           buttons: [
             {
-              label: "OK",
-            },
-          ],
+              label: "OK"
+            }
+          ]
         });
         return;
       }
@@ -111,32 +111,32 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
     }
     submitData({
       ...data,
-      vlans,
+      vlans
     });
   };
 
   //Sites
   const loadSites = async () => {
     const req = {
-      noPagination: true,
+      noPagination: true
     };
     let res = await sitesQueryAll(req);
     if (res) {
       const options = formatToOptions(res.list, {
         valueColumn: "id",
         nameColumn: "name",
-        isIdWithNameLabel: false,
+        isIdWithNameLabel: false
       });
       setSelectSiteState((old) => ({
         ...old,
         options,
-        isLoading: false,
+        isLoading: false
       }));
     } else {
       setSelectSiteState((old) => ({
         ...old,
         options: [],
-        isLoading: false,
+        isLoading: false
       }));
     }
   };
@@ -145,23 +145,23 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
   const loadVlans = async () => {
     const req = {
       noPagination: true,
-      noUserVlan: false,
+      noUserVlan: false
     };
     let res = await vlansQueryAll(req);
     if (res) {
       const options = formatToOptions(res.list, {
         valueColumn: "vlan",
         nameColumn: "vlanName",
-        isIdWithNameLabel: true,
+        isIdWithNameLabel: true
       });
       setSelectVlanState({
         options,
-        isLoading: false,
+        isLoading: false
       });
     } else {
       setSelectVlanState({
         options: [],
-        isLoading: false,
+        isLoading: false
       });
     }
   };
@@ -190,12 +190,12 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
     {
       field: "vlan",
       headerName: "Vlan",
-      flex: 0.2,
+      flex: 0.2
     },
     {
       field: "vlanName",
       headerName: "Vlan Name",
-      flex: 0.65,
+      flex: 0.65
     },
     {
       field: "actions",
@@ -210,10 +210,10 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
             label="Delete"
             onClick={(e) => handleVlanRemoveClick(id)}
             color="inherit"
-          />,
+          />
         ];
-      },
-    },
+      }
+    }
   ];
 
   return (
@@ -270,7 +270,7 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
         </Paper>
         <Paper className="mt-3 p-2">
           <FormControl size="small">
-            <FormLabel id="role">Gender</FormLabel>
+            <FormLabel id="role">Role</FormLabel>
             <RadioGroup
               value={watch("role")}
               row
@@ -287,6 +287,12 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
                 value="user"
                 control={<Radio />}
                 label="User"
+                {...register("role")}
+              />
+              <FormControlLabel
+                value="omantelNOC"
+                control={<Radio />}
+                label="Omantel NOC"
                 {...register("role")}
               />
             </RadioGroup>
@@ -358,7 +364,7 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
                   rows={selectedVlanList}
                   autoPageSize={false}
                   slots={{
-                    toolbar: null,
+                    toolbar: null
                   }}
                   isPagination={false}
                   // disableColumnFilter
@@ -412,7 +418,7 @@ const Form = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
       siteSelectOption = {
         label: editRow.dedicatedSite.name,
         value: editRow.dedicatedSite.id,
-        ...editRow.dedicatedSite,
+        ...editRow.dedicatedSite
       };
     }
 

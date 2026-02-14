@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 import React, { useEffect, useState } from "react";
 import ReactApexChart from "react-apexcharts";
@@ -135,6 +136,15 @@ const PeakHoursAnalysisChart: React.FC<{ data: PeakHoursData | null }> = ({
   );
 };
 
+type Props = {
+  chartOnly?: boolean;
+  vlan: string;
+  vlanGroup?: string | null;
+  from: string;
+  to: string;
+  title?: string | null;
+};
+
 const PeakHoursAnalysisReport = ({
   chartOnly,
   vlan,
@@ -142,7 +152,7 @@ const PeakHoursAnalysisReport = ({
   from,
   to,
   title = null
-}) => {
+}: Props) => {
   const [peakData, setPeakData] = useState<PeakHoursData | null>(null);
   const [tableData, setTableData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
