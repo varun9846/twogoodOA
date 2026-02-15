@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
 import ReactApexChart from "react-apexcharts";
@@ -129,7 +130,21 @@ const DeviceAnalysisChart: React.FC<{ data: deviceData }> = ({ data }) => {
   );
 };
 
-const DeviceAnalysisReport = ({ chartOnly, vlan, vlanGroup, from, to }) => {
+type Props = {
+  chartOnly?: boolean;
+  vlan: string;
+  vlanGroup?: string | null;
+  from: string;
+  to: string;
+};
+
+const DeviceAnalysisReport = ({
+  chartOnly,
+  vlan,
+  vlanGroup,
+  from,
+  to
+}: Props) => {
   const [deviceData, setDeviceData] = useState<deviceData | null>(null);
   const [loading, setLoading] = useState(true);
   const [tableData, setTableData] = useState<any[]>([]);

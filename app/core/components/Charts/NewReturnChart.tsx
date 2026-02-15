@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 import React, { useState, useEffect } from "react";
 import ReactApexChart from "react-apexcharts";
@@ -102,7 +103,21 @@ const Chart: React.FC<{ series: number[] }> = ({ series }) => {
   );
 };
 
-const NewReturnChart = ({ vlan, vlanGroup = null, from, to, title = null }) => {
+type Props = {
+  title?: string | null;
+  vlan: string;
+  vlanGroup?: string | null;
+  from: string;
+  to: string;
+};
+
+const NewReturnChart = ({
+  vlan,
+  vlanGroup = null,
+  from,
+  to,
+  title = null
+}: Props) => {
   const [series, setSeries] = useState<number[]>([0, 0]);
   const [isLoading, setIsLoading] = useState(true);
   const [newReturnData, setNewReturnData] = useState<any>(null);

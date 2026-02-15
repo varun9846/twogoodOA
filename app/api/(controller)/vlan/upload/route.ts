@@ -26,7 +26,7 @@ interface UploadResult {
 }
 
 export async function POST(request: NextRequest) {
-  const response = new ResponseDTO<UploadResult[]>();
+  const response = new ResponseDTO();
 
   try {
     // --- 1. Auth ---

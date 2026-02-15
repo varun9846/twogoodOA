@@ -28,10 +28,9 @@ const defaultExportDailogState = {
     name: "",
     description: ""
   }
-}
+};
 
 export default function Page() {
-
   const session = useSession();
 
   const [pageState, setPageState] = useState({
@@ -54,7 +53,9 @@ export default function Page() {
     }
   });
 
-  const [exportDailog, setExportDailog] = useState({...defaultExportDailogState});
+  const [exportDailog, setExportDailog] = useState({
+    ...defaultExportDailogState
+  });
 
   useEffect(() => {
     loadData();
@@ -216,8 +217,16 @@ export default function Page() {
       width: 180,
       renderCell: (params: GridRenderCellParams) => {
         const date = params.row.sessionStartDatetimeLocal?.date;
-        const formatted = date ? moment(date).format("YYYY-MM-DD HH:mm:ss") : "";
-        return <Readmore id="sessionStartDatetimeLocal" text={formatted} amountOfWords={2} />;
+        const formatted = date
+          ? moment(date).format("YYYY-MM-DD HH:mm:ss")
+          : "";
+        return (
+          <Readmore
+            id="sessionStartDatetimeLocal"
+            text={formatted}
+            amountOfWords={2}
+          />
+        );
       }
     },
     {
@@ -229,7 +238,13 @@ export default function Page() {
         if (date) {
           date = moment.unix(date).utc().format("YYYY-MM-DD HH:mm:ss");
         }
-        return <Readmore id="sessionStopDatetime" text={date || ""} amountOfWords={2} />;
+        return (
+          <Readmore
+            id="sessionStopDatetime"
+            text={date || ""}
+            amountOfWords={2}
+          />
+        );
       }
     },
     {
@@ -241,7 +256,13 @@ export default function Page() {
         if (date) {
           date = moment.unix(date).utc().format("YYYY-MM-DD HH:mm:ss");
         }
-        return <Readmore id="sessionUpdatedDatetime" text={date || ""} amountOfWords={2} />;
+        return (
+          <Readmore
+            id="sessionUpdatedDatetime"
+            text={date || ""}
+            amountOfWords={2}
+          />
+        );
       }
     }
     // {
@@ -304,9 +325,11 @@ export default function Page() {
   };
 
   const onExportClick = async () => {
-
-    if (pageState.filter != null && !pageState.isLoading && pageState.total > 0) {
-
+    if (
+      pageState.filter != null &&
+      !pageState.isLoading &&
+      pageState.total > 0
+    ) {
       let description = "Sessions export ";
       if (pageState.filter.vlan != null) {
         description += ` of ${pageState.filter.vlan} ${pageState.filter.vlanName}`;
@@ -319,10 +342,9 @@ export default function Page() {
           name: "",
           description
         }
-      })
-
+      });
     }
-  }
+  };
 
   const handleExport = async (exportData) => {
     if (session && session.data && session.data.user && session.data.user.id) {
@@ -402,9 +424,9 @@ export default function Page() {
         <ExportDailog
           open={exportDailog.isOpen}
           onClose={() => {
-            setExportDailog({...defaultExportDailogState});
+            setExportDailog({ ...defaultExportDailogState });
           }}
-          defaultValues={{...exportDailog.data}}
+          defaultValues={{ ...exportDailog.data }}
           onSubmit={handleExport}
         />
       </DefaultLayout>

@@ -2,14 +2,6 @@
 import React, { useEffect, useState } from "react";
 import DefaultLayout from "@/app/core/components/Layouts/DefaultLayout";
 import Breadcrumb from "@/app/core/components/Breadcrumbs/Breadcrumb";
-import DataConsumptionChart from "@/app/core/components/Charts/DataConsumptionChart";
-import PeakHoursChart from "@/app/core/components/Charts/PeakHoursChart";
-import SessionByDayChart from "@/app/core/components/Charts/SessionByDayChart";
-import NewReturnChart from "@/app/core/components/Charts/NewReturnChart";
-import PeakHoursAnalysisChart from "@/app/core/components/Charts/PeakHoursAnalysisChart";
-import OSAnalysisChart from "@/app/core/components/Charts/OSAnalysisChart";
-import BrowserAnalysisChart from "@/app/core/components/Charts/BrowserAnalysisChart";
-import DeviceAnalysisChart from "@/app/core/components/Charts/DeviceAnalysisChart";
 import { LoadingButton } from "@mui/lab";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import { Divider, Skeleton } from "@mui/material";
@@ -19,6 +11,65 @@ import Link from "next/link";
 import TotalSessionCards from "./components/TotalSessionCards";
 import LoggedInUsers from "./components/LoggedInUsers";
 import { findById } from "../../_api/vlanGroup";
+
+// import DataConsumptionChart from "@/app/core/components/Charts/DataConsumptionChart";
+// import PeakHoursChart from "@/app/core/components/Charts/PeakHoursChart";
+// import SessionByDayChart from "@/app/core/components/Charts/SessionByDayChart";
+// import NewReturnChart from "@/app/core/components/Charts/NewReturnChart";
+// import PeakHoursAnalysisChart from "@/app/core/components/Charts/PeakHoursAnalysisChart";
+// import OSAnalysisChart from "@/app/core/components/Charts/OSAnalysisChart";
+// import BrowserAnalysisChart from "@/app/core/components/Charts/BrowserAnalysisChart";
+// import DeviceAnalysisChart from "@/app/core/components/Charts/DeviceAnalysisChart";
+
+import dynamic from "next/dynamic";
+const DataConsumptionChart = dynamic(
+  () => import("@/app/core/components/Charts/DataConsumptionChart"),
+  {
+    ssr: false
+  }
+);
+const PeakHoursChart = dynamic(
+  () => import("@/app/core/components/Charts/PeakHoursChart"),
+  {
+    ssr: false
+  }
+);
+const SessionByDayChart = dynamic(
+  () => import("@/app/core/components/Charts/SessionByDayChart"),
+  {
+    ssr: false
+  }
+);
+const NewReturnChart = dynamic(
+  () => import("@/app/core/components/Charts/NewReturnChart"),
+  {
+    ssr: false
+  }
+);
+const PeakHoursAnalysisChart = dynamic(
+  () => import("@/app/core/components/Charts/PeakHoursAnalysisChart"),
+  {
+    ssr: false
+  }
+);
+const OSAnalysisChart = dynamic(
+  () => import("@/app/core/components/Charts/OSAnalysisChart"),
+  {
+    ssr: false
+  }
+);
+const BrowserAnalysisChart = dynamic(
+  () => import("@/app/core/components/Charts/BrowserAnalysisChart"),
+  {
+    ssr: false
+  }
+);
+const DeviceAnalysisChart = dynamic(
+  () => import("@/app/core/components/Charts/DeviceAnalysisChart"),
+  {
+    ssr: false
+  }
+);
 
 function Report({ vlan, vlanGroup, from, to }) {
   const [pageState, setPageState] = useState({
@@ -115,14 +166,14 @@ function Report({ vlan, vlanGroup, from, to }) {
             <Divider />
 
             {/* SessionByDayChart*/}
-            {/* <SessionByDayChart
+            <SessionByDayChart
               vlan={vlan}
               from={from}
               to={to}
               vlanGroup={(vlanGroup && vlanGroup.id) || null}
               chartOnly={false}
               title={"Session Report by Day"}
-            /> */}
+            />
 
             <Divider />
 

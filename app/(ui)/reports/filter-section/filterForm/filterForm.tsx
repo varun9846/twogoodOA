@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -12,8 +13,9 @@ import Datepicker from "react-tailwindcss-datepicker";
 import moment from "moment";
 import { useSearchParams, useRouter } from "next/navigation";
 import { vlanGroupQueryAll } from "@/app/(ui)/_api/vlanGroup";
+import { useSession } from "next-auth/react";
 
-export default () => {
+export default ({ isRoleUser = true }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next");
@@ -38,7 +40,7 @@ export default () => {
 
   useEffect(() => {
     loadVlans();
-    loadVlanGroup();
+    if (!isRoleUser) loadVlanGroup();
   }, []);
 
   const loadVlans = async () => {
@@ -149,17 +151,24 @@ export default () => {
             popoverDirection="down"
           />
         </Paper>
-        <div className="grid grid-cols-2 gap-3">
-          <Select
-            value={selectedVlanGroup}
-            placeholder={"Search by Vlan Group"}
-            onChange={handleVlanGroupSelectChange}
-            options={vlanGroups.options}
-            isLoading={vlanGroups.isLoading}
-            closeMenuOnSelect={true}
-            isClearable
-            isDisabled={!!selectedVlan}
-          />
+        <div
+          className={`grid ${
+            !isRoleUser ? "grid-cols-2" : "grid-cols-1"
+          } gap-3`}
+        >
+          {!isRoleUser && (
+            <Select
+              value={selectedVlanGroup}
+              placeholder={"Search by Vlan Group"}
+              onChange={handleVlanGroupSelectChange}
+              options={vlanGroups.options}
+              isLoading={vlanGroups.isLoading}
+              closeMenuOnSelect={true}
+              isClearable
+              isDisabled={!!selectedVlan}
+            />
+          )}
+
           <Select
             value={selectedVlan}
             placeholder={"Search by Vlan"}

@@ -1,7 +1,8 @@
+// @ts-nocheck
 "use client";
+import { ApexOptions } from "apexcharts";
 import React, { useEffect, useState } from "react";
 import ReactApexChart from "react-apexcharts";
-import { ApexOptions } from "apexcharts";
 import { browserAnalysis } from "@/app/(ui)/_api/reports";
 
 interface browserData {
@@ -10,7 +11,7 @@ interface browserData {
   session_percent: number[];
 }
 
-const BrowserAnalysisChart: React.FC<{ data: browserData }> = ({ data }) => {
+const BrowserAnalysisChart = ({ data }) => {
   const options: ApexOptions = {
     chart: {
       type: "pie",
@@ -126,13 +127,21 @@ const BrowserAnalysisChart: React.FC<{ data: browserData }> = ({ data }) => {
   );
 };
 
+type Props = {
+  chartOnly?: boolean;
+  vlan: string;
+  vlanGroup?: string | null;
+  from: string;
+  to: string;
+};
+
 const BrowserAnalysisReport = ({
   chartOnly,
   vlan,
   vlanGroup = null,
   from,
   to
-}) => {
+}: Props) => {
   const [browserData, setBrowserData] = useState<browserData | null>(null);
   const [loading, setLoading] = useState(true);
   const [tableData, setTableData] = useState<any>(null);

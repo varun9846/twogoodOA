@@ -1,13 +1,22 @@
 "use client";
 import React, { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import SessionByDayChart from "@/app/core/components/Charts/SessionByDayChart";
+
 import DefaultLayout from "@/app/core/components/Layouts/DefaultLayout";
 import { LoadingButton } from "@mui/lab";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import { ReportsUISearchParamsSchema } from "@/app/core/models/schemas";
 import Link from "next/link";
 import Breadcrumb from "@/app/core/components/Breadcrumbs/Breadcrumb";
+
+// import SessionByDayChart from "@/app/core/components/Charts/SessionByDayChart";
+import dynamic from "next/dynamic";
+const SessionByDayChart = dynamic(
+  () => import("@/app/core/components/Charts/SessionByDayChart"),
+  {
+    ssr: false
+  }
+);
 
 export default function Page() {
   const searchParams = useSearchParams();

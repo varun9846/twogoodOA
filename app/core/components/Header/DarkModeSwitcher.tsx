@@ -1,9 +1,10 @@
+"use client";
+
 import React from "react";
 import useColorMode, { ColorModeContext } from "../../hooks/useColorMode";
-import { useTheme, ThemeProvider, createTheme } from '@mui/material/styles';
+import { useTheme, ThemeProvider, createTheme } from "@mui/material/styles";
 
 const DarkModeSwitcher = () => {
-  
   const [colorMode, setColorMode] = useColorMode();
   const colorModeMUI = React.useContext(ColorModeContext);
 

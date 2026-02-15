@@ -1,10 +1,11 @@
+"use client";
 import Link from "next/link";
 import DarkModeSwitcher from "./DarkModeSwitcher";
 import DropdownMessage from "./DropdownMessage";
 import DropdownNotification from "./DropdownNotification";
 import DropdownUser from "./DropdownUser";
 import Image from "next/image";
-import { Icon } from '@iconify/react';
+import { Icon } from "@iconify/react";
 
 const Header = (props: {
   sidebarOpen: string | boolean | undefined;
@@ -57,7 +58,7 @@ const Header = (props: {
           </button>
           {/* <!-- Hamburger Toggle BTN --> */}
 
-          <Link className="block flex-shrink-0 lg:hidden" href="/" >
+          <Link className="block flex-shrink-0 lg:hidden" href="/">
             <Image
               width={32}
               height={32}
@@ -71,7 +72,11 @@ const Header = (props: {
           <form action="https://formbold.com/s/unique_form_id" method="POST">
             <div className="relative">
               <button className="absolute left-0 top-1/2 -translate-y-1/2">
-                <Icon icon="ic:sharp-search" width={20} className="text-graydark hover:text-orange-500 dark:text-white cursor-pointer" />
+                <Icon
+                  icon="ic:sharp-search"
+                  width={20}
+                  className="text-graydark hover:text-orange-500 dark:text-white cursor-pointer"
+                />
               </button>
 
               <input
