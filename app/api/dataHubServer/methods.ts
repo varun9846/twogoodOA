@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
+import prisma from "@/prisma/client";
 import SessionPool from "./db/db";
 
 export async function testTimeZones(from, to) {
@@ -267,6 +269,56 @@ export async function getLoggedInUsersByVlanAndDateRange(vlanId, from, to) {
         se.vlan;
     `;
   return await runQuery(query);
+}
+
+export async function getCmsVlansNotInBackup(params: {
+  keyword?: string;
+  page: number;
+  pageSize: number;
+}) {
+  const { keyword = "", page, pageSize } = params;
+  const offset = page * pageSize;
+  const limit = pageSize;
+
+  // Fetch all VLANs from the parent (Prisma) database with optional keyword search
+  const where: Prisma.VlanWhereInput =
+    keyword && keyword.length > 0
+      ? {
+          OR: [
+            { vlan: { contains: keyword, mode: "insensitive" } },
+            { vlanName: { contains: keyword, mode: "insensitive" } }
+          ]
+        }
+      : {};
+
+  const parentVlans = await prisma.vlan.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+    include: {
+      cp: true,
+      site: true,
+      plans: true
+    }
+  });
+
+  // Fetch VLANs from the backup database (child) using the current SessionPool connection
+  const backupVlans = await runQuery(
+    'SELECT "vlan" FROM public."Vlan";'
+  );
+  const backupVlanSet = new Set(backupVlans.map((row) => row.vlan));
+
+  // Filter VLANs that exist in parent DB but NOT in backup DB
+  const diff = parentVlans.filter((vlan) => !backupVlanSet.has(vlan.vlan));
+  const total = diff.length;
+
+  const list = diff.slice(offset, offset + limit);
+
+  return {
+    list,
+    total,
+    offset,
+    limit
+  };
 }
 
 async function runQuery(query) {
