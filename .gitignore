@@ -62,3 +62,5 @@ public/images/uploads/
 tmp/
 session_sync.log
 prisma/varun_db/generated/
+
+vdocs

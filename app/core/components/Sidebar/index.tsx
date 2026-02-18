@@ -494,6 +494,23 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                               </li>
                               <li>
                                 <Link
+                                  href="/network/vlanSession"
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
+                                    pathname == "/network/vlanSession" &&
+                                    "bg-graydark dark:bg-meta-4"
+                                  }`}
+                                >
+                                  <>
+                                    <Icon
+                                      icon="simple-icons:stagetimer"
+                                      width={15}
+                                    />
+                                    Vlan Session
+                                  </>
+                                </Link>
+                              </li>
+                              <li>
+                                <Link
                                   href="/network/vlanGroup"
                                   className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
                                     pathname == "/network/vlanGroup" &&
