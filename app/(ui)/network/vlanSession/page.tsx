@@ -7,7 +7,7 @@ import DataTable from "@/app/core/components/Tables/DataTable";
 import { GridColDef } from "@mui/x-data-grid/models/colDef/gridColDef";
 import { GridRenderCellParams } from "@mui/x-data-grid";
 import Readmore from "@/app/core/components/Readmore";
-import { vlanSessionQueryAll } from "../../_api/vlanSession";
+import { vlanSessionQueryAll, syncVlanSession } from "../../_api/vlanSession";
 import { Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
 import { GridExpandMoreIcon } from "@mui/x-data-grid";
@@ -22,12 +22,18 @@ export default function Page() {
     pageSize: 20,
     keyword: ""
   });
+  
+  // Separate loading state for sync operation
+  const [isSyncing, setIsSyncing] = useState(false);
 
   useEffect(() => {
     loadData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageState.page, pageState.pageSize, pageState.keyword]);
 
+  /**
+   * Loads VLANs from CMS that are not in backup DB
+   */
   const loadData = async (req = pageState) => {
     setPageState((old) => ({
       ...old,
@@ -54,6 +60,33 @@ export default function Page() {
         data: [],
         total: 0
       }));
+    }
+  };
+
+  /**
+   * Syncs VLANs from CMS to backup database
+   * After successful sync, reloads the data to reflect changes
+   */
+  const handleSync = async () => {
+    setIsSyncing(true);
+    
+    try {
+      // Sync VLANs using the current keyword filter (if any)
+      const syncResult = await syncVlanSession({
+        keyword: pageState.keyword || undefined
+      });
+
+      // If sync was successful, reload the data to show updated list
+      if (syncResult && syncResult.success) {
+        // Reload data after a short delay to ensure DB consistency
+        setTimeout(() => {
+          loadData();
+        }, 1000);
+      }
+    } catch (error) {
+      console.error("Sync error:", error);
+    } finally {
+      setIsSyncing(false);
     }
   };
 
@@ -201,12 +234,21 @@ export default function Page() {
               Vlan Session Management
             </h1>
           </div>
-          <div>
+          <div className="flex gap-2">
             <LoadingButton
-              variant="contained"
+              variant="outlined"
               loading={pageState.isLoading}
               startIcon={<Icon icon="mdi:refresh" />}
               onClick={() => loadData()}
+            >
+              Refresh
+            </LoadingButton>
+            <LoadingButton
+              variant="contained"
+              loading={isSyncing}
+              disabled={isSyncing || pageState.isLoading}
+              startIcon={<Icon icon="mdi:sync" />}
+              onClick={handleSync}
             >
               Sync
             </LoadingButton>
