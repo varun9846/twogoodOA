@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import prisma from "@/prisma/client";
 import SessionPool from "./db/db";
+import { randomUUID } from "crypto";
 
 export async function testTimeZones(from, to) {
   const query = `
@@ -271,6 +272,95 @@ export async function getLoggedInUsersByVlanAndDateRange(vlanId, from, to) {
   return await runQuery(query);
 }
 
+/**
+ * Fetch ALL VLANs from CMS (parent DB) with optional keyword filtering.
+ *
+ * Used by the Sync API so that existing VLANs in sessions DB also get updated
+ * (e.g. vlanName/description changed in Vlan Management screen).
+ */
+export async function SyncAllCmsVlans(params: { keyword?: string }) {
+  const { keyword = "" } = params;
+
+  const where: Prisma.VlanWhereInput =
+    keyword && keyword.length > 0
+      ? {
+          OR: [
+            { vlan: { contains: keyword, mode: "insensitive" } },
+            { vlanName: { contains: keyword, mode: "insensitive" } }
+          ]
+        }
+      : {};
+
+  return await prisma.vlan.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+    include: {
+      cp: true,
+      site: true,
+      plans: true
+    }
+  });
+}
+
+
+export async function getSessionsVlansQueryAll(params: {
+  keyword?: string;
+  page: number;
+  pageSize: number;
+  lastId?: number; // For keyset pagination
+}) {
+  const { keyword = "", page, pageSize, lastId } = params;
+  const limit = pageSize;
+  const offset = page * pageSize;
+
+  // Build WHERE clause for sessions DB (backup) using vlan / vlanName
+  let whereClause = "";
+  if (keyword && keyword.length > 0) {
+    whereClause = `WHERE ("vlan" ILIKE '%${keyword}%' OR "vlanName" ILIKE '%${keyword}%')`;
+  }
+
+  // Add keyset pagination condition if lastId is provided
+  if (lastId) {
+    whereClause += whereClause ? ` AND "id" < ${lastId}` : `WHERE "id" < ${lastId}`;
+  }
+
+  const paginationClause = lastId ? "" : `OFFSET ${offset}`;
+
+  const listQuery = `
+    SELECT
+      "id",
+      "vlan",
+      "vlanName",
+      "isActive",
+      "description",
+      "createdAt",
+      "updatedAt",
+      "vlan_db1_id"
+    FROM public."Vlan"
+    ${whereClause}
+    ORDER BY "id" DESC
+    ${paginationClause}
+    LIMIT ${limit};
+  `;
+
+  const totalQuery = `
+    SELECT COUNT(*)::int AS total
+    FROM public."Vlan"
+    ${whereClause.replace(/\sAND\s"id"\s<\s\d+/g, '')};
+  `;
+
+  const [list, totalResult] = await Promise.all([
+    runQuery(listQuery),
+    runQuery(totalQuery),
+  ]);
+
+  const total = totalResult?.[0]?.total ?? 0;
+
+  return { list, total, limit, offset };
+}
+
+
+
 export async function getCmsVlansNotInBackup(params: {
   keyword?: string;
   page: number;
@@ -301,14 +391,15 @@ export async function getCmsVlansNotInBackup(params: {
     }
   });
 
-  // Fetch VLANs from the backup database (child) using the current SessionPool connection
-  const backupVlans = await runQuery(
-    'SELECT "vlan" FROM public."Vlan";'
+  // Fetch VLAN ids from sessions DB (backup) using the stable key `vlan_db1_id`.
+  // We must NOT use `vlan` for matching because it can change in LIVE/CMS.
+  const backupRows = await runQuery(
+    'SELECT "vlan_db1_id" FROM public."Vlan" WHERE "vlan_db1_id" IS NOT NULL;'
   );
-  const backupVlanSet = new Set(backupVlans.map((row) => row.vlan));
+  const backupIdSet = new Set(backupRows.map((row) => row.vlan_db1_id));
 
-  // Filter VLANs that exist in parent DB but NOT in backup DB
-  const diff = parentVlans.filter((vlan) => !backupVlanSet.has(vlan.vlan));
+  // Filter VLANs that exist in CMS but NOT in sessions DB (by CMS id)
+  const diff = parentVlans.filter((v) => !backupIdSet.has(v.id));
   const total = diff.length;
 
   const list = diff.slice(offset, offset + limit);
@@ -321,17 +412,7 @@ export async function getCmsVlansNotInBackup(params: {
   };
 }
 
-/**
- * Upserts VLANs from CMS (parent DB) to vlanBackup DB (child DB)
 
- * 
- * This method handles:
- * 1. Transaction-based all-or-nothing sync (handles test case: Upsert Failure & Rollback)
- * 2. ON CONFLICT DO UPDATE to prevent duplicates (handles test case: Concurrent Sync Race Condition)
- * 3. Proper null handling and data type mapping (handles test case: Data Type / Null Mismatch)
- * 4. Generates new UUID for id field (backup DB uses auto-increment UUID, not parent's id)
- 
- */
 export async function upsertVlansToBackup(vlans: any[]) {
   if (!vlans || vlans.length === 0) {
     return {
@@ -343,61 +424,58 @@ export async function upsertVlansToBackup(vlans: any[]) {
   }
 
   const client = await SessionPool.connect();
-  const errors: Array<{ vlan: string; error: string }> = [];
   let syncedCount = 0;
 
   try {
-    // Begin transaction for all-or-nothing sync
     await client.query("BEGIN");
 
     for (const vlan of vlans) {
-      try {
-        // Extract only the fields needed for backup DB
-        // Backup DB schema: id (UUID auto-gen), vlan, vlanName, isActive (always TRUE), description, createdAt, updatedAt
-        const vlanValue = vlan.vlan || null;
-        const vlanName = vlan.vlanName || "";
-        const description = vlan.description || "";
-        const isActive = true; // Always TRUE as per backup DB schema
-        
-        // Handle timestamps - convert Prisma DateTime to PostgreSQL timestamp
-        const createdAt = vlan.createdAt 
-          ? new Date(vlan.createdAt).toISOString() 
-          : new Date().toISOString();
-        const updatedAt = vlan.updatedAt 
-          ? new Date(vlan.updatedAt).toISOString() 
-          : new Date().toISOString();
+   
+      const vlanDb1Id: string | null = vlan?.id || null; // CMS id (stable upsert key)
+      const vlanValue: string | null = vlan?.vlan || null; // can change; do NOT use for matching
+      const vlanName: string = vlan?.vlanName || "";
+      const description: string = vlan?.description || "";
+      const isActive = true; // always TRUE as per requirement
 
-        // Check if VLAN already exists in backup DB
-        // Since there's no unique constraint on "vlan", we use a SELECT query to check existence
-        // This approach works without requiring a unique constraint but still handles concurrent syncs
-        // within the transaction scope
-        const checkQuery = `SELECT "id" FROM public."Vlan" WHERE "vlan" = $1 LIMIT 1`;
-        const existingResult = await client.query(checkQuery, [vlanValue]);
+      const createdAt = vlan?.createdAt
+        ? new Date(vlan.createdAt).toISOString()
+        : new Date().toISOString();
+      const updatedAt = vlan?.updatedAt
+        ? new Date(vlan.updatedAt).toISOString()
+        : new Date().toISOString();
 
-        if (existingResult.rows.length > 0) {
-          // VLAN exists - UPDATE it
-          // Preserve existing id and createdAt, only update other fields
-          const updateQuery = `
-            UPDATE public."Vlan"
-            SET 
-              "vlanName" = $1,
-              "isActive" = $2,
-              "description" = $3,
-              "updatedAt" = $4
-            WHERE "vlan" = $5
-          `;
+      if (!vlanDb1Id) {
+        throw new Error("CMS VLAN id is missing (required for vlan_db1_id upsert key)");
+      }
+      if (!vlanValue) {
+        throw new Error("VLAN value is missing in CMS record");
+      }
 
-          await client.query(updateQuery, [
-            vlanName,
-            isActive,
-            description,
-            updatedAt,
-            vlanValue
-          ]);
-        } else {
-          // VLAN doesn't exist - INSERT it
-          // Generate new UUID for backup DB (backup DB uses auto-increment UUID, not parent's id)
-          const insertQuery = `
+      // Concurrency safety (testcase #1):
+      // Lock per CMS VLAN id (vlan_db1_id) inside this transaction to prevent duplicates.
+      await client.query('SELECT pg_advisory_xact_lock(hashtext($1));', [vlanDb1Id]);
+
+      // Update first (match ONLY by vlan_db1_id; never by vlan)
+      const updateResult = await client.query(
+        `
+          UPDATE public."Vlan"
+          SET
+            "vlan" = $1,
+            "vlanName" = $2,
+            "description" = $3,
+            "isActive" = $4,
+            "updatedAt" = $5,
+            "vlan_db1_id" = $6
+          WHERE
+            "vlan_db1_id" = $6
+        `,
+        [vlanValue, vlanName, description, isActive, updatedAt, vlanDb1Id]
+      );
+
+      if (updateResult.rowCount === 0) {
+        // Insert new row into sessions DB
+        await client.query(
+          `
             INSERT INTO public."Vlan" (
               "id",
               "vlan",
@@ -405,49 +483,24 @@ export async function upsertVlansToBackup(vlans: any[]) {
               "isActive",
               "description",
               "createdAt",
-              "updatedAt"
-            ) VALUES (
-              gen_random_uuid(),
-              $1,
-              $2,
-              $3,
-              $4,
-              $5,
-              $6
-            )
-          `;
-
-          await client.query(insertQuery, [
+              "updatedAt",
+              "vlan_db1_id"
+            ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+          `,
+          [
+            randomUUID(),
             vlanValue,
             vlanName,
             isActive,
             description,
             createdAt,
-            updatedAt
-          ]);
-        }
-
-        syncedCount++;
-      } catch (error: any) {
-        // Log error but continue with other VLANs
-        // Transaction will rollback all if we throw, but we want to collect all errors first
-        const errorMessage = error.message || String(error);
-        errors.push({
-          vlan: vlan.vlan || "unknown",
-          error: errorMessage
-        });
+            updatedAt,
+            vlanDb1Id
+          ]
+        );
       }
-    }
 
-    // If any errors occurred, rollback entire transaction (all-or-nothing)
-    if (errors.length > 0) {
-      await client.query("ROLLBACK");
-      return {
-        success: false,
-        synced: 0,
-        failed: vlans.length,
-        errors
-      };
+      syncedCount++;
     }
 
     // Commit transaction if all succeeded

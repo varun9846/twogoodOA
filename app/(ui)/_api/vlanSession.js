@@ -43,7 +43,7 @@ export const syncVlanSession = async (reqData = {}) => {
     if (success) {
       ShowToast(
         "success",
-        message || `Successfully synced ${synced} VLAN(s) to backup database`
+        "Databases are synced properly."
       );
     } else {
       ShowToast(
