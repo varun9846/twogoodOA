@@ -1,1 +1,0 @@
-EXPORT_DIR=D:\Projects\OmantelApp\tmp\exports #Salmans Windows
