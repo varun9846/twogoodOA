@@ -58,7 +58,7 @@ export default function Page({ vlan, vlanGroup = null, from, to }) {
 
       if (vlanData.plans?.[0]) {
         const plan = vlanData.plans[0];
-        const planDesc = JSON.parse(plan.description || "{}");
+        const planDesc = JSON?.parse(plan.description || "{}");
 
         planName = plan.planName || "-";
         // Convert minutes to hours/days

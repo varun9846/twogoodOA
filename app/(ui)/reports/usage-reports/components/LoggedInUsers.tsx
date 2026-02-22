@@ -72,6 +72,9 @@ export default function Page({
                 <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
                   Upload (GB)
                 </th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                  Total (GB)
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -84,10 +87,13 @@ export default function Page({
                       {Number(row.loggedinusers)?.toLocaleString() || "-"}
                     </td>
                     <td className="px-4 py-3 text-sm">
-                      {Number(row.download || 0)?.toFixed(2) || "-"}
+                      {Number(row?.download || 0)?.toFixed(2) || "-"}
                     </td>
                     <td className="px-4 py-3 text-sm">
-                      {Number(row.upload || 0)?.toFixed(2) || "-"}
+                      {Number(row?.upload || 0)?.toFixed(2) || "-"}
+                    </td>
+                      <td className="px-4 py-3 text-sm">
+                      {Number(row?.total_gb || 0)?.toFixed(2) || "-"}
                     </td>
                   </tr>
                 );
