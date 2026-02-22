@@ -33,9 +33,9 @@ export const dataConsumptionByDay = async (reqData) => {
   return null;
 };
 
-export const sessionByDay = async (reqData) => {
+export const sessionByDay = async (reqData, reportByEachVlan) => {
   let res = await request({
-    url: "/api/reports/session/sessionByDay",
+    url: `/api/reports/session/sessionByDay?reportByEachVlan=${reportByEachVlan}`,
     method: "post",
     data: {
       ...reqData,

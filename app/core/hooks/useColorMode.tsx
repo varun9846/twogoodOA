@@ -18,4 +18,6 @@ const useColorMode = () => {
 
 export default useColorMode;
 
-export const ColorModeContext = React.createContext({ toggleColorMode: (m) => {} });
+export const ColorModeContext = React.createContext({
+  toggleColorMode: (m) => {}
+});

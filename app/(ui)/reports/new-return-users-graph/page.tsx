@@ -1,13 +1,21 @@
 "use client";
 import React, { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import NewReturnChart from "@/app/core/components/Charts/NewReturnChart";
+
 import DefaultLayout from "@/app/core/components/Layouts/DefaultLayout";
 import { LoadingButton } from "@mui/lab";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import { ReportsUISearchParamsSchema } from "@/app/core/models/schemas";
 import Link from "next/link";
 import Breadcrumb from "@/app/core/components/Breadcrumbs/Breadcrumb";
+
+import dynamic from "next/dynamic";
+const NewReturnChart = dynamic(
+  () => import("@/app/core/components/Charts/NewReturnChart"),
+  {
+    ssr: false
+  }
+);
 
 export default function Page() {
   const searchParams = useSearchParams();
@@ -16,7 +24,7 @@ export default function Page() {
   const params = {
     vlan: searchParams.get("vlan"),
     from: searchParams.get("from"),
-    to: searchParams.get("to"),
+    to: searchParams.get("to")
   };
 
   const parsed = ReportsUISearchParamsSchema.safeParse(params);
@@ -60,8 +68,8 @@ export default function Page() {
   const [pageState, setPageState] = useState({
     settings: {
       fullScreen: false,
-      isLoading: false,
-    },
+      isLoading: false
+    }
   });
 
   return (
@@ -92,8 +100,8 @@ export default function Page() {
                   ...prev,
                   settings: {
                     ...prev.settings,
-                    fullScreen: !prev.settings.fullScreen,
-                  },
+                    fullScreen: !prev.settings.fullScreen
+                  }
                 }));
               }}
             >

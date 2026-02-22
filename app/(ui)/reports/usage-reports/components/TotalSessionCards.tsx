@@ -7,7 +7,7 @@ import { findByVlan } from "@/app/(ui)/_api/vlans";
 import { findById } from "@/app/(ui)/_api/vlanGroup";
 import prettyBytes from "pretty-bytes";
 
-export default function Page({ vlan, vlanGroup, from, to }) {
+export default function Page({ vlan, vlanGroup = null, from, to }) {
   const [pageState, setPageState] = useState({
     settings: {
       isLoading: false
@@ -289,13 +289,14 @@ export default function Page({ vlan, vlanGroup, from, to }) {
           )}
         </div>
       )}
+
       {pageState.settings.isLoading && (
         <div className="flex justify-center items-center h-32">
           <div className="text-red-500">Loading Data...</div>
         </div>
       )}
 
-      {!pageState.settings.isLoading && (
+      {!pageState.settings.isLoading && !pageState.data && (
         <div className="flex justify-center items-center h-32">
           <div className="text-red-500">No Overview Data...</div>
         </div>

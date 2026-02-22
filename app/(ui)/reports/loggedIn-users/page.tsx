@@ -7,14 +7,21 @@ import { Icon } from "@iconify/react/dist/iconify.js";
 import { ReportsUISearchParamsSchema } from "@/app/core/models/schemas";
 import Link from "next/link";
 import Breadcrumb from "@/app/core/components/Breadcrumbs/Breadcrumb";
-import LoggedInUsers from "../usage-reports/components/LoggedInUsers";
+
+import dynamic from "next/dynamic";
+const LoggedInUsers = dynamic(
+  () => import("../usage-reports/components/LoggedInUsers"),
+  {
+    ssr: false
+  }
+);
 
 export default function Page() {
   const searchParams = useSearchParams();
   const params = {
     vlan: searchParams.get("vlan"),
     from: searchParams.get("from"),
-    to: searchParams.get("to"),
+    to: searchParams.get("to")
   };
 
   const parsed = ReportsUISearchParamsSchema.safeParse(params);
@@ -58,8 +65,8 @@ export default function Page() {
   const [pageState, setPageState] = useState({
     settings: {
       fullScreen: false,
-      isLoading: false,
-    },
+      isLoading: false
+    }
   });
 
   return (
@@ -88,8 +95,8 @@ export default function Page() {
                   ...prev,
                   settings: {
                     ...prev.settings,
-                    fullScreen: !prev.settings.fullScreen,
-                  },
+                    fullScreen: !prev.settings.fullScreen
+                  }
                 }));
               }}
             >

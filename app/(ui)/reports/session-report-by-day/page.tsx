@@ -1,7 +1,7 @@
 "use client";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import SessionByDayChart from "@/app/core/components/Charts/SessionByDayChart";
+
 import DefaultLayout from "@/app/core/components/Layouts/DefaultLayout";
 import { LoadingButton } from "@mui/lab";
 import { Icon } from "@iconify/react/dist/iconify.js";
@@ -9,14 +9,24 @@ import { ReportsUISearchParamsSchema } from "@/app/core/models/schemas";
 import Link from "next/link";
 import Breadcrumb from "@/app/core/components/Breadcrumbs/Breadcrumb";
 
+// import SessionByDayChart from "@/app/core/components/Charts/SessionByDayChart";
+import dynamic from "next/dynamic";
+const SessionByDayChart = dynamic(
+  () => import("@/app/core/components/Charts/SessionByDayChart"),
+  {
+    ssr: false
+  }
+);
+
 export default function Page() {
   const searchParams = useSearchParams();
-
+  const MemoizedSessionByDayChart = React.memo(SessionByDayChart);
   // Combine params and validate together
   const params = {
     vlan: searchParams.get("vlan"),
+    vlanGroup: searchParams.get("vlanGroup"),
     from: searchParams.get("from"),
-    to: searchParams.get("to"),
+    to: searchParams.get("to")
   };
 
   const parsed = ReportsUISearchParamsSchema.safeParse(params);
@@ -55,13 +65,24 @@ export default function Page() {
     );
   }
 
-  const { vlan, from, to } = parsed.data;
+  const { vlan, from, to, vlanGroup } = parsed.data;
+
+  const chartProps = useMemo(() => {
+    return {
+      vlan,
+      vlanGroup,
+      from,
+      to,
+      chartOnly: false,
+      reportByEachVlan: true
+    };
+  }, [vlan, vlanGroup, from, to]);
 
   const [pageState, setPageState] = useState({
     settings: {
       fullScreen: false,
-      isLoading: false,
-    },
+      isLoading: false
+    }
   });
 
   return (
@@ -90,8 +111,8 @@ export default function Page() {
                   ...prev,
                   settings: {
                     ...prev.settings,
-                    fullScreen: !prev.settings.fullScreen,
-                  },
+                    fullScreen: !prev.settings.fullScreen
+                  }
                 }));
               }}
             >
@@ -116,12 +137,7 @@ export default function Page() {
       {/* Session Report by Day */}
       <div className="mx-2 dark:border-strokedark dark:bg-boxdark">
         <div className="space-y-8 mb-5">
-          <SessionByDayChart
-            vlan={vlan}
-            from={from}
-            to={to}
-            chartOnly={false}
-          />
+          <MemoizedSessionByDayChart {...chartProps} />
         </div>
       </div>
     </DefaultLayout>
