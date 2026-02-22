@@ -5,8 +5,8 @@ from tqdm import tqdm
 
 # Constants
 API_ENDPOINT = "http://localhost:3000/api/asp/sessions/sync"
-START_DATE = "2025-09-22 00:00:00"
-END_DATE = "2025-10-06 23:59:59"
+START_DATE = "2026-01-10 00:00:00"
+END_DATE = "2026-01-20 23:59:59"
 MAX_RECORDS = 10000
 INITIAL_INTERVAL_HOURS = (1)
 

@@ -19,9 +19,11 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
     let THUMBNAIL_URL = process.env.THUMBNAIL_URL;
 
     if (!THUMBNAIL_DIR || !THUMBNAIL_URL) {
-        throw new StopError("THUMBNAIL_DIR or THUMBNAIL_URL env are not defined.");
+      throw new StopError(
+        "THUMBNAIL_DIR or THUMBNAIL_URL env are not defined."
+      );
     }
-    const imageName = id+".png";
+    const imageName = id + ".png";
 
     THUMBNAIL_URL += imageName;
 
@@ -29,24 +31,24 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
     await fs.mkdir(THUMBNAIL_DIR, { recursive: true });
     const browser = await puppeteer.launch({
       headless: true,
-      args: ["--no-sandbox", "--disable-setuid-sandbox"],
+      args: ["--no-sandbox", "--disable-setuid-sandbox"]
     });
     const page = await browser.newPage();
     await page.setContent(htmlContent, { waitUntil: "networkidle0" });
     await page.setViewport({ width: 390, height: 700 });
     await page.screenshot({
-      path: THUMBNAIL_DIR+imageName,
-      fullPage: false,
+      // path: THUMBNAIL_DIR+imageName,
+      fullPage: false
     });
     await browser.close();
 
     const updatedCP = await db.captivePortal.update({
-        where: {
-            id: id
-        },
-        data: {
-            thumbnailURL: THUMBNAIL_URL
-        }
+      where: {
+        id: id
+      },
+      data: {
+        thumbnailURL: THUMBNAIL_URL
+      }
     });
 
     response.setData({

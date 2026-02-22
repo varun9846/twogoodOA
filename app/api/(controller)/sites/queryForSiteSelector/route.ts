@@ -1,9 +1,10 @@
+// @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
 import ResponseDTO from "@/app/api/_dto/api/response";
 import {
   SearchSchema,
   UserCreateSchema,
-  UserCreateType,
+  UserCreateType
 } from "@/app/core/models/schemas";
 // import logger from "@/app/core/logging/winston";
 import { connectMysql, db } from "@/app/db/prisma/mysql";
@@ -16,13 +17,13 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
     const user = await AuthHelper.getUserOrThrow();
 
     let where = {};
-    if (user.role !== "admin") {
+    if (user.role !== "admin" && user.role !== "omantelNOC") {
       where = {
         usersSiteDedicatedTo: {
           some: {
-            id: user.id,
-          },
-        },
+            id: user.id
+          }
+        }
       };
     }
 
@@ -34,14 +35,13 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
         isDefault: true
       },
       orderBy: {
-        createdAt: "desc",
-      },
+        createdAt: "desc"
+      }
     });
 
     response.setData({
       list
     });
-
   } catch (error) {
     response.handleError(error, request);
   } finally {

@@ -1,30 +1,33 @@
 import { NextRequest, NextResponse } from "next/server";
 import SessionPool from "./db/db";
 
+export async function testTimeZones(from, to) {
+  const query = `
+            select ('${from}+4' AT TIME ZONE 'UTC')::text as from, ('${to}+4' AT TIME ZONE 'UTC')::text as to
+            `;
+
+  console.log("in Test time zones");
+  console.log(query);
+
+  return await runQuery(query);
+}
+
 export async function getSessionsByDateAndVlan(vlanId, from, to) {
   const query = `
             SELECT
-                COUNT(se."sessionId") AS total_sessions,
-                SUM(
-                    CASE
-                        WHEN se.download ~ '^[0-9]+$'
-                        THEN se.download::numeric
-                        ELSE 0
-                    END
-                ) / (1024 * 1024 * 1024) AS total_download_gb,
-                SUM(
-                    CASE
-                        WHEN se.upload ~ '^[0-9]+$'
-                        THEN se.upload::numeric
-                        ELSE 0
-                    END
-                ) / (1024 * 1024 * 1024) AS total_upload_gb
+                COUNT(se."session_id") AS total_sessions,
+                SUM(COALESCE(se.download_bytes, 0)) / (1024.0 * 1024 * 1024) AS total_download_gb,
+                SUM(COALESCE(se.upload_bytes, 0))   / (1024.0 * 1024 * 1024) AS total_upload_gb
             FROM
-                public."Session" AS se
+                public."session" AS se
             WHERE
-                se."sessionStartDatetime" BETWEEN '${from}' AND '${to}'
+                se.session_start >= ('${from}'::timestamp AT TIME ZONE 'Asia/Muscat')
+                AND se.session_start <  ('${to}'::timestamp AT TIME ZONE 'Asia/Muscat')
                 AND se.vlan IN (${vlanId});
             `;
+
+  console.log("in getSessionsByDateAndVlan");
+  console.log(query);
 
   return await runQuery(query);
 }
@@ -32,64 +35,49 @@ export async function getSessionsByDateAndVlan(vlanId, from, to) {
 export async function dataConsumptionByDayByRangeByVlan(vlanId, from, to) {
   const query = `
             SELECT
-                TO_CHAR(se."sessionStartDatetime", 'Mon DD') AS day_label,
-                SUM(
-                    CASE
-                        WHEN se.download ~ '^[0-9]+$'
-                        THEN se.download::numeric
-                        ELSE 0
-                    END
-                ) / (1024 * 1024 * 1024) AS download_gb,
-                SUM(
-                    CASE
-                        WHEN se.upload ~ '^[0-9]+$'
-                        THEN se.upload::numeric
-                        ELSE 0
-                    END
-                ) / (1024 * 1024 * 1024) AS upload_gb
+                TO_CHAR( (se.session_start AT TIME ZONE 'Asia/Muscat') , 'Mon DD') AS day_label,
+                SUM(COALESCE(se.download_bytes, 0)) / (1024.0 * 1024 * 1024) AS download_gb,
+                SUM(COALESCE(se.upload_bytes, 0))   / (1024.0 * 1024 * 1024) AS upload_gb
             FROM
-                public."Session" AS se
+                public."session" AS se
             WHERE
-                se."sessionStartDatetime" BETWEEN '${from}' AND '${to}'
+                se.session_start >= ('${from}'::timestamp AT TIME ZONE 'Asia/Muscat')
+                AND se.session_start < ('${to}'::timestamp AT TIME ZONE 'Asia/Muscat')
                 AND se.vlan IN (${vlanId})
             GROUP BY
-                TO_CHAR(se."sessionStartDatetime", 'Mon DD')
+                TO_CHAR(se.session_start AT TIME ZONE 'Asia/Muscat', 'Mon DD')
             ORDER BY
-                MIN(se."sessionStartDatetime");
+                MIN(se.session_start AT TIME ZONE 'Asia/Muscat');
             `;
 
   return await runQuery(query);
 }
 // Session By Day Chart
-export async function getDailySessionsByVlanAndDateRange(vlanId, from, to) {
+export async function getDailySessionsByVlanAndDateRange(
+  vlanId,
+  from,
+  to,
+  groupByVlan = false
+) {
   const query = `
     SELECT
-        DATE(se."sessionStartDatetime") AS day_label,
-        COUNT(se."sessionId") AS sessions,
-        SUM(
-            CASE
-                WHEN se.download ~ '^[0-9]+$'
-                THEN se.download::numeric
-                ELSE 0
-            END
-        ) / (1024 * 1024 * 1024) AS download_gb,
-        SUM(
-            CASE
-                WHEN se.upload ~ '^[0-9]+$'
-                THEN se.upload::numeric
-                ELSE 0
-            END
-        ) / (1024 * 1024 * 1024) AS upload_gb
-    FROM
-        public."Session" AS se
+        ${groupByVlan ? "se.vlan," : ""}
+        DATE(se.session_start AT TIME ZONE 'Asia/Muscat') AS day_label,
+        COUNT(se."session_id") AS sessions,
+        SUM(COALESCE(se.download_bytes, 0)) / (1024.0 * 1024 * 1024) AS download_gb,
+        SUM(COALESCE(se.upload_bytes, 0))   / (1024.0 * 1024 * 1024) AS upload_gb
+    FROM public."session" AS se
     WHERE
-        se."sessionStartDatetime" BETWEEN '${from}' AND '${to}'
-        AND se.vlan IN ('${vlanId}')
+        se.session_start >= ('${from}'::timestamp AT TIME ZONE 'Asia/Muscat')
+        AND se.session_start <  ('${to}'::timestamp AT TIME ZONE 'Asia/Muscat')
+        AND se.vlan IN (${vlanId})
     GROUP BY
-        DATE(se."sessionStartDatetime")
+        ${groupByVlan ? "se.vlan," : ""}
+        DATE(se.session_start AT TIME ZONE 'Asia/Muscat')
     ORDER BY
-        DATE(se."sessionStartDatetime") ASC;
-    `;
+        ${groupByVlan ? "se.vlan," : ""}
+        day_label ASC;
+  `;
 
   return await runQuery(query);
 }
@@ -97,21 +85,19 @@ export async function getDailySessionsByVlanAndDateRange(vlanId, from, to) {
 // Peak Hours Chart
 export async function getPeakHoursByVlanAndDateRange(vlanId, from, to) {
   const query = `
-    SELECT
-        EXTRACT(HOUR FROM (se."sessionStartDatetimeLocal" + INTERVAL '4 hour')) AS hour_of_day,
-        TO_CHAR(se."sessionStartDatetimeLocal" + INTERVAL '4 hour', 'HH12 AM') AS HOD,
+        SELECT
+        EXTRACT(HOUR FROM (se.session_start AT TIME ZONE 'Asia/Muscat')) AS hour_of_day,
+        TO_CHAR(date_trunc('hour', se.session_start AT TIME ZONE 'Asia/Muscat'), 'HH12 AM') AS hod,
         COUNT(*) AS sessions,
-        SUM(COALESCE(CAST(NULLIF(se."download", '') AS BIGINT), 0)) / (1024 * 1024 * 1024) AS download_gb,
-        SUM(COALESCE(CAST(NULLIF(se."upload", '') AS BIGINT), 0)) / (1024 * 1024 * 1024) AS upload_gb
-    FROM
-        public."Session" AS se
-    WHERE
+        SUM(COALESCE(se.download_bytes, 0)) / (1024.0^3) AS download_gb,
+        SUM(COALESCE(se.upload_bytes, 0)) / (1024.0^3) AS upload_gb
+        FROM public."session" se
+        WHERE
         se.vlan IN (${vlanId})
-        AND se."sessionStartDatetimeLocal" BETWEEN '${from}' AND '${to}'
-    GROUP BY
-        hour_of_day, HOD
-    ORDER BY
-        hour_of_day ASC;
+        AND se.session_start >= ('${from}'::timestamp AT TIME ZONE 'Asia/Muscat')
+        AND se.session_start <  ('${to}'::timestamp AT TIME ZONE 'Asia/Muscat')
+        GROUP BY 1,2
+        ORDER BY 1;
     `;
 
   return await runQuery(query);
@@ -122,13 +108,14 @@ export async function getNewReturnByVlanAndDateRange(vlanId, from, to) {
   const query = `
     WITH user_sessions AS (
         SELECT
-            SPLIT_PART("localId", '_', 1) AS phone_number,
+            SPLIT_PART("local_id", '_', 1) AS phone_number,
             COUNT(*) AS session_count
         FROM
-            public."Session"
+            public."session"
         WHERE
-            vlan IN ('${vlanId}')
-            AND "sessionStartDatetimeLocal" BETWEEN '${from}' AND '${to}'
+            vlan IN (${vlanId})
+            AND session_start >= ('${from}'::timestamp AT TIME ZONE 'Asia/Muscat')
+            AND session_start <  ('${to}'::timestamp AT TIME ZONE 'Asia/Muscat')
         GROUP BY
             phone_number
     ),
@@ -170,10 +157,11 @@ export async function getOSDataByVlanAndDateRange(vlanId, from, to) {
             2
         ) AS session_share_percent
     FROM
-    public."Session" AS se
+    public."session" AS se
     WHERE
-        se.vlan IN ('${vlanId}')
-        AND se."sessionStartDatetimeLocal" BETWEEN '${from}' AND '${to}'
+        se.vlan IN (${vlanId})
+        AND se.session_start >= ('${from}'::timestamp AT TIME ZONE 'Asia/Muscat')
+        AND se.session_start <  ('${to}'::timestamp AT TIME ZONE 'Asia/Muscat')
     GROUP BY
         os
     ORDER BY
@@ -194,10 +182,12 @@ export async function getBrowserDataByVlanAndDateRange(vlanId, from, to) {
             2
         ) AS session_share_percent
     FROM
-    public."Session" AS se
+    public."session" AS se
     WHERE
-        se.vlan IN ('${vlanId}')
-            AND se."sessionStartDatetimeLocal" BETWEEN '${from}' AND '${to}'
+        se.vlan IN (${vlanId})
+        AND se.session_start >= ('${from}'::timestamp AT TIME ZONE 'Asia/Muscat')
+        AND se.session_start <  ('${to}'::timestamp AT TIME ZONE 'Asia/Muscat')
+
     GROUP BY
         browser
     ORDER BY
@@ -212,17 +202,21 @@ export async function getDeviceDataByVlanAndDateRange(vlanId, from, to) {
   const query = `
     WITH total_sessions AS (
         SELECT COUNT(*) AS total
-        FROM public."Session"
+        FROM public."session"
         WHERE vlan IN (${vlanId})
-        AND "sessionStartDatetimeLocal" BETWEEN '${from}' AND '${to}'
+        AND session_start >= ('${from}'::timestamp AT TIME ZONE 'Asia/Muscat')
+        AND session_start <  ('${to}'::timestamp AT TIME ZONE 'Asia/Muscat')
+
     ),
     ranked_all AS (
         SELECT
             device,
             COUNT(*) AS session_count
-        FROM public."Session"
+        FROM public."session"
         WHERE vlan IN (${vlanId})
-            AND "sessionStartDatetimeLocal" BETWEEN '${from}' AND '${to}'
+        AND session_start >= ('${from}'::timestamp AT TIME ZONE 'Asia/Muscat')
+        AND session_start <  ('${to}'::timestamp AT TIME ZONE 'Asia/Muscat')
+
         GROUP BY device
         ORDER BY session_count DESC
     ),
@@ -256,23 +250,17 @@ export async function getLoggedInUsersByVlanAndDateRange(vlanId, from, to) {
     SELECT
         se.vlan AS vlan,
         v."vlanName" AS vlanName,
-      count(se."sessionId") as LoggedInUsers,
-      SUM(CASE
-              WHEN se.download ~ '^[0-9]+$'
-              THEN se.download::numeric
-              ELSE 0
-          END) / (1024 * 1024 * 1024) AS download,
-      SUM(CASE
-          WHEN se.upload ~ '^[0-9]+$'
-          THEN se.upload::numeric
-          ELSE 0
-      END) / (1024 * 1024 * 1024) AS upload
+      count(se."session_id") as LoggedInUsers,
+      SUM(COALESCE(se.download_bytes, 0)) / (1024.0 * 1024 * 1024) AS download,
+      SUM(COALESCE(se.upload_bytes, 0))   / (1024.0 * 1024 * 1024) AS upload
     FROM
-        public."Session" AS se
+        public."session" AS se
     LEFT JOIN
         public."Vlan" AS v ON se.vlan = v.vlan
-        WHERE se.vlan IN ('${vlanId}')
-        AND se."sessionStartDatetime" BETWEEN '${from}' AND '${to}'
+        WHERE se.vlan IN (${vlanId})
+        AND se.session_start >= ('${from}'::timestamp AT TIME ZONE 'Asia/Muscat')
+        AND se.session_start <  ('${to}'::timestamp AT TIME ZONE 'Asia/Muscat')
+
     GROUP BY
         se.vlan, v."vlanName"
     ORDER BY

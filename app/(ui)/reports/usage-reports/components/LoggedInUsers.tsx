@@ -2,20 +2,29 @@
 import { loggedInUsers } from "@/app/(ui)/_api/reports";
 import React, { useEffect, useState } from "react";
 
-export default function Page({ vlan, from, to, title = null }) {
+export default function Page({
+  vlan,
+  vlanGroup = null,
+  from,
+  to,
+  title = null
+}) {
   const [tableData, setTableData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchLoggedInUsersData = async () => {
-      if (!vlan || !from || !to) return;
+      let vlanList = [];
+
+      if (vlan) vlanList = [vlan];
+      if (vlanGroup) vlanList = vlanGroup.vlans.map((v) => v.vlan);
 
       try {
         setLoading(true);
         const data = await loggedInUsers({
-          vlan,
+          vlanList,
           from,
-          to,
+          to
         });
         if (data?.tableData?.length > 0) {
           setTableData(data.tableData);

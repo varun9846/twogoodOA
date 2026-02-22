@@ -63,15 +63,11 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
       }
     }
 
-    let vlansConnect = {};
-
-    if (vlans && vlans.length > 0) {
-      vlansConnect = {
-        vlans: {
-          set: vlans?.map((id) => ({ id })) || [] // `set` replaces existing links
-        }
-      };
-    }
+    let vlansConnect = {
+      vlans: {
+        set: vlans?.map((id) => ({ id })) || [] // `set` replaces existing links
+      }
+    };
 
     const data = {
       name,

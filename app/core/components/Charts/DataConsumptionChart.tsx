@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 import React, { useEffect, useState } from "react";
 import ReactApexChart from "react-apexcharts";
@@ -94,7 +95,14 @@ const options: ApexOptions = {
   }
 };
 
-const DataConsumptionChart = ({ vlan, vlanGroup, from, to }) => {
+type Props = {
+  vlan: string;
+  vlanGroup?: string | null;
+  from: string;
+  to: string;
+};
+
+const DataConsumptionChart = ({ vlan, vlanGroup = null, from, to }: Props) => {
   const [consumptionData, setConsumptionData] = useState<any>(null);
   const [series, setSeries] = useState([]);
   const [optionsState, setOptionsState] = useState(options);

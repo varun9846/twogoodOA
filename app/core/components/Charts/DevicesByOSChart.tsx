@@ -13,42 +13,42 @@ interface ChartThreeState {
 const options: ApexOptions = {
   chart: {
     fontFamily: "Satoshi, sans-serif",
-    type: "donut",
+    type: "donut"
   },
   legend: {
     show: false,
-    position: "top",
+    position: "top"
   },
 
   plotOptions: {
     pie: {
       donut: {
         size: "65%",
-        background: "transparent",
-      },
-    },
+        background: "transparent"
+      }
+    }
   },
   dataLabels: {
-    enabled: true,
+    enabled: true
   },
   responsive: [
     {
       breakpoint: 2600,
       options: {
         chart: {
-          width: 380,
-        },
-      },
+          width: 380
+        }
+      }
     },
     {
       breakpoint: 640,
       options: {
         chart: {
-          width: 200,
-        },
-      },
-    },
-  ],
+          width: 200
+        }
+      }
+    }
+  ]
 };
 
 const ChartThree = ({ site }) => {
@@ -60,7 +60,7 @@ const ChartThree = ({ site }) => {
   const handleReset = () => {
     setState((prevState) => ({
       ...prevState,
-      series: [65, 34, 12, 56],
+      series: [65, 34, 12, 56]
     }));
   };
 
@@ -88,7 +88,7 @@ const ChartThree = ({ site }) => {
       options.colors = colors;
       options.labels = labels;
 
-      setOptionsState({...options});
+      setOptionsState({ ...options });
 
       setData(res);
       setState({ series });
