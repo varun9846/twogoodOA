@@ -1,23 +1,17 @@
 "use client";
 import { loggedInUsers } from "@/app/(ui)/_api/reports";
 import React, { useEffect, useState } from "react";
+import moment from "moment-timezone";
 
-const formatDateTime = (dateString: string | null | undefined): string => {
+const formatDateTime = (
+  dateString: string | null | undefined
+): string => {
   if (!dateString) return "-";
-  try {
-    const date = new Date(dateString);
-    const formatedDate = date.toLocaleDateString("en-IN", {
-      timeZone: "Asia/Muscat",
-      day: "2-digit",
-      month: "long",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: true
-    });
 
-    return formatedDate
+  try {
+    return moment(dateString)
+      .tz("Asia/Muscat")
+      .format("DD MMMM YYYY, hh:mm:ss A");
   } catch {
     return "-";
   }
