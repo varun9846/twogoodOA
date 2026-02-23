@@ -1,21 +1,8 @@
 "use client";
 import { loggedInUsers } from "@/app/(ui)/_api/reports";
 import React, { useEffect, useState } from "react";
-import moment from "moment-timezone";
+import { formatDateTime } from "@/app/core/utils/utils";
 
-const formatDateTime = (
-  dateString: string | null | undefined
-): string => {
-  if (!dateString) return "-";
-
-  try {
-    return moment(dateString)
-      .tz("Asia/Muscat")
-      .format("DD MMMM YYYY, hh:mm:ss A");
-  } catch {
-    return "-";
-  }
-};
 
 export default function Page({
   vlan,
