@@ -1,0 +1,31 @@
+Concurrent Sync Race Condition (Multiple people clicking Sync at the same time)
+What can go wrong: Two users (or two tabs) click "Sync" almost together for the same new VLAN (e.g. VLAN 500). Both see "not in backup → needs insert". Both try to create it → you end up with two identical VLAN 500 rows (duplicate) or one fails with error.
+Simple example:
+Time 0 ms: User A & User B both run "queryAll" → VLAN 500 missing
+Time 10 ms: User A starts upsert → INSERT VLAN 500
+Time 15 ms: User B also starts upsert → tries INSERT VLAN 500
+Expected: Only one row created. No duplicate, no crash.
+How to test: Run two (or ten) parallel API calls with the same missing VLAN and check final row count = 1.
+Fix direction: Use database unique constraint on VLAN ID + transaction + proper upsert (ON CONFLICT DO UPDATE or Prisma retry on P2002 error).
+
+Upsert Failure & Rollback (Something breaks in the middle of many records)
+What can go wrong: You're syncing 100 VLANs. After 40 records succeed, the network dies / DB restarts / disk full → the last 60 are not written. Backup now has partial (incomplete) data → disaster recovery is broken because backup is inconsistent.
+Simple example:
+Sync starts: try to upsert VLAN 1 to 100
+After VLAN 45: fake error (kill connection, throw exception)
+Expected: Zero rows added/updated in vlanBackup (all-or-nothing).
+How to test: Wrap the whole batch in one transaction. Simulate failure after ~half the records (e.g. throw error in loop or close pool mid-batch). Check count before = count after.
+Fix direction: Use one transaction for the entire batch upsert. On any error → rollback everything.
+
+Data Type / Null Mismatch (Weird values get corrupted or lost)
+What can go wrong: Prisma (CMS) and raw pool (vlanBackup) handle special values differently → after sync the backup has wrong/null/wrong-type data → when you restore from backup, network config breaks silently.
+Simple example:
+CMS has VLAN record:
+description = null
+vlan_id = 4094 (max)
+name = "voice@office#!!" (special chars)
+some_big_number = 9999999999999999
+After sync → in vlanBackup: description becomes "", name truncated, big number → 0 or error
+Expected: Every field looks exactly the same in both databases after sync.
+How to test: Create 5-10 "nasty" records in CMS with nulls, emoji, very long strings, max/min integers, invalid UTF-8 if possible → sync → compare every column byte-by-byte or field-by-field.
+Fix direction: Use same data types in both DBs, test JSON/bytea/text mapping, avoid implicit casting.
