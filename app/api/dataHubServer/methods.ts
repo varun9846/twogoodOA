@@ -2,18 +2,18 @@ import { NextRequest, NextResponse } from "next/server";
 import SessionPool from "./db/db";
 
 export async function testTimeZones(from, to) {
-  const query = `
+    const query = `
             select ('${from}+4' AT TIME ZONE 'UTC')::text as from, ('${to}+4' AT TIME ZONE 'UTC')::text as to
             `;
 
-  console.log("in Test time zones");
-  console.log(query);
+    console.log("in Test time zones");
+    console.log(query);
 
-  return await runQuery(query);
+    return await runQuery(query);
 }
 
 export async function getSessionsByDateAndVlan(vlanId, from, to) {
-  const query = `
+    const query = `
             SELECT
                 COUNT(se."session_id") AS total_sessions,
                 SUM(COALESCE(se.download_bytes, 0)) / (1024.0 * 1024 * 1024) AS total_download_gb,
@@ -26,14 +26,14 @@ export async function getSessionsByDateAndVlan(vlanId, from, to) {
                 AND se.vlan IN (${vlanId});
             `;
 
-  console.log("in getSessionsByDateAndVlan");
-  console.log(query);
+    console.log("in getSessionsByDateAndVlan");
+    console.log(query);
 
-  return await runQuery(query);
+    return await runQuery(query);
 }
 
 export async function dataConsumptionByDayByRangeByVlan(vlanId, from, to) {
-  const query = `
+    const query = `
             SELECT
                 TO_CHAR( (se.session_start AT TIME ZONE 'Asia/Muscat') , 'Mon DD') AS day_label,
                 SUM(COALESCE(se.download_bytes, 0)) / (1024.0 * 1024 * 1024) AS download_gb,
@@ -50,16 +50,16 @@ export async function dataConsumptionByDayByRangeByVlan(vlanId, from, to) {
                 MIN(se.session_start AT TIME ZONE 'Asia/Muscat');
             `;
 
-  return await runQuery(query);
+    return await runQuery(query);
 }
 // Session By Day Chart
 export async function getDailySessionsByVlanAndDateRange(
-  vlanId,
-  from,
-  to,
-  groupByVlan = false
+    vlanId,
+    from,
+    to,
+    groupByVlan = false
 ) {
-  const query = `
+    const query = `
     SELECT
         ${groupByVlan ? "se.vlan," : ""}
         DATE(se.session_start AT TIME ZONE 'Asia/Muscat') AS day_label,
@@ -79,12 +79,12 @@ export async function getDailySessionsByVlanAndDateRange(
         day_label ASC;
   `;
 
-  return await runQuery(query);
+    return await runQuery(query);
 }
 
 // Peak Hours Chart
 export async function getPeakHoursByVlanAndDateRange(vlanId, from, to) {
-  const query = `
+    const query = `
         SELECT
         EXTRACT(HOUR FROM (se.session_start AT TIME ZONE 'Asia/Muscat')) AS hour_of_day,
         TO_CHAR(date_trunc('hour', se.session_start AT TIME ZONE 'Asia/Muscat'), 'HH12 AM') AS hod,
@@ -100,12 +100,12 @@ export async function getPeakHoursByVlanAndDateRange(vlanId, from, to) {
         ORDER BY 1;
     `;
 
-  return await runQuery(query);
+    return await runQuery(query);
 }
 
 // New vs Return Chart
 export async function getNewReturnByVlanAndDateRange(vlanId, from, to) {
-  const query = `
+    const query = `
     WITH user_sessions AS (
         SELECT
             SPLIT_PART("local_id", '_', 1) AS phone_number,
@@ -143,12 +143,12 @@ export async function getNewReturnByVlanAndDateRange(vlanId, from, to) {
     FROM summary;
     `;
 
-  return await runQuery(query);
+    return await runQuery(query);
 }
 
 // OS Analysis Chart
 export async function getOSDataByVlanAndDateRange(vlanId, from, to) {
-  const query = `
+    const query = `
     SELECT
         os,
         COUNT(*) AS session_count,
@@ -168,12 +168,12 @@ export async function getOSDataByVlanAndDateRange(vlanId, from, to) {
         session_count DESC;
     `;
 
-  return await runQuery(query);
+    return await runQuery(query);
 }
 
 // Browser Analysis Chart
 export async function getBrowserDataByVlanAndDateRange(vlanId, from, to) {
-  const query = `
+    const query = `
     SELECT
         browser,
         COUNT(*) AS session_count,
@@ -194,12 +194,12 @@ export async function getBrowserDataByVlanAndDateRange(vlanId, from, to) {
         session_count DESC;
     `;
 
-  return await runQuery(query);
+    return await runQuery(query);
 }
 
 // Device Analysis Chart
 export async function getDeviceDataByVlanAndDateRange(vlanId, from, to) {
-  const query = `
+    const query = `
     WITH total_sessions AS (
         SELECT COUNT(*) AS total
         FROM public."session"
@@ -241,18 +241,23 @@ export async function getDeviceDataByVlanAndDateRange(vlanId, from, to) {
     ORDER BY session_count DESC;
     `;
 
-  return await runQuery(query);
+    return await runQuery(query);
 }
 
-// LoggedIn Users
+// LoggedIn Users==========================================================
+
 export async function getLoggedInUsersByVlanAndDateRange(vlanId, from, to) {
-  const query = `
+    const query = `
     SELECT
         se.vlan AS vlan,
         v."vlanName" AS vlanName,
       count(se."session_id") as LoggedInUsers,
+      MAX(se.session_start) AS last_login,
+      COUNT(DISTINCT DATE(se.session_start)) AS login_days,
       SUM(COALESCE(se.download_bytes, 0)) / (1024.0 * 1024 * 1024) AS download,
-      SUM(COALESCE(se.upload_bytes, 0))   / (1024.0 * 1024 * 1024) AS upload
+      SUM(COALESCE(se.upload_bytes, 0))   / (1024.0 * 1024 * 1024) AS upload,
+      SUM(COALESCE(se.download_bytes, 0) + COALESCE(se.upload_bytes, 0)) 
+            / (1024.0 * 1024 * 1024) AS total_gb
     FROM
         public."session" AS se
     LEFT JOIN
@@ -266,13 +271,15 @@ export async function getLoggedInUsersByVlanAndDateRange(vlanId, from, to) {
     ORDER BY
         se.vlan;
     `;
-  return await runQuery(query);
+    return await runQuery(query);
 }
 
+
+
 async function runQuery(query) {
-  const client = await SessionPool.connect();
-  const result = await client.query(query);
-  const data = result.rows;
-  client.release();
-  return data;
+    const client = await SessionPool.connect();
+    const result = await client.query(query);
+    const data = result.rows;
+    client.release();
+    return data;
 }

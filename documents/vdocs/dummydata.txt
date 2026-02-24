@@ -1,0 +1,27 @@
+-- 10 rows for vlan_real in parent db
+INSERT INTO public."vlan" ("id", "vlan", "vlanName", "createdAt", "updatedAt", "userId", "description", "GPSCoordinates", "city", "cpid", "locationType", "ownerName", "siteId", "vlanGroupId")
+VALUES
+  ('cmlqcfmpq0000bf4btxqanjsd', 302, 'Production_302', '2026-02-17 08:30:44.415', '2026-02-17 08:30:44.415', NULL, '', '', '', NULL, '', '', 'cmlm4dk2j000x14jo8iir51sb', NULL),
+  ('cmlrqoqoi0001y79nji3m6iyg', 300, 'Production_300', '2026-02-18 07:57:30.259', '2026-02-18 07:57:30.259', NULL, '', '', '', NULL, '', '', 'cmlm4dk2j000x14jo8iir51sb', NULL),
+  ('cmlyauwpz8bjsfdjuuctti6q2', 301, 'Production_301', '2026-02-18 08:00:00.100', '2026-02-18 08:00:00.100', NULL, '', '', '', NULL, '', '', 'cmlm4dk2j000x14jo8iir51sb', NULL),
+  ('cmleqyn9nuzs3dleu710hmt61', 303, 'Production_303', '2026-02-18 08:05:00.101', '2026-02-18 08:05:00.101', NULL, '', '', '', NULL, '', '', 'cmlm4dk2j000x14jo8iir51sb', NULL),
+  ('cmlc4cwhctstlveu3ag4m2j6p', 304, 'Production_304', '2026-02-18 08:10:00.102', '2026-02-18 08:10:00.102', NULL, '', '', '', NULL, '', '', 'cmlm4dk2j000x14jo8iir51sb', NULL),
+  ('cmllxtgy7h3lyn1mj79ed7zdp', 305, 'Production_305', '2026-02-18 08:15:00.103', '2026-02-18 08:15:00.103', NULL, '', '', '', NULL, '', '', 'cmlm4dk2j000x14jo8iir51sb', NULL),
+  ('cmlz6yylcfhufkd1nj9yf50d1', 306, 'Production_306', '2026-02-18 08:20:00.104', '2026-02-18 08:20:00.104', NULL, '', '', '', NULL, '', '', 'cmlm4dk2j000x14jo8iir51sb', NULL),
+  ('cmluv3zna34v99z4otpews9nf', 307, 'Production_307', '2026-02-18 08:25:00.105', '2026-02-18 08:25:00.105', NULL, '', '', '', NULL, '', '', 'cmlm4dk2j000x14jo8iir51sb', NULL),
+  ('cmluacjyh5wxmlszvii1prqzf', 308, 'Production_308', '2026-02-18 08:30:00.106', '2026-02-18 08:30:00.106', NULL, '', '', '', NULL, '', '', 'cmlm4dk2j000x14jo8iir51sb', NULL),
+  ('cmlls2d5uvnzr39hddv3eizvy', 309, 'Production_309', '2026-02-18 08:35:00.107', '2026-02-18 08:35:00.107', NULL, '', '', '', NULL, '', '', 'cmlm4dk2j000x14jo8iir51sb', NULL)
+;
+
+
+
+
+-- 5 rows for vlan_backup in backup db 
+INSERT INTO public."Vlan" ("id", "vlan", "vlanName", "isActive", "description", "createdAt", "updatedAt")
+VALUES
+  (4a9769ba-5bb9-4bd2-9cc5-653e7e105f09, '302', 'Production_302', TRUE, '', '2026-02-17 08:30:44.469', '2026-02-17 08:30:44.469'),
+  (3f6276d4-59a3-471d-985d-3aa411a8aa27, '300', 'Production_300', TRUE, '', '2026-02-18 07:57:30.303', '2026-02-18 07:57:30.303'),
+  (e311ec82-78a9-4d54-9de8-a729a86c6ee2, '301', 'Production_301', TRUE, '', '2026-02-18 08:00:00.200', '2026-02-18 08:00:00.200'),
+  (fd24cef0-3a20-4ee2-ae27-77ea80e6d927, '303', 'Production_303', TRUE, '', '2026-02-18 08:07:00.201', '2026-02-18 08:07:00.201'),
+  (7bfeb85a-0845-4a69-9d59-2095185e77ad, '304', 'Production_304', TRUE, '', '2026-02-18 08:14:00.202', '2026-02-18 08:14:00.202')
+;

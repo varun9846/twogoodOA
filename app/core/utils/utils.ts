@@ -1,6 +1,7 @@
 import { HttpStatusCode } from "axios";
 import { array } from "zod";
 import prettyBytes from 'pretty-bytes';
+import moment from "moment-timezone";
 
 // Function to generate a random color in hexadecimal format
 export function getRandomColor() {
@@ -129,3 +130,18 @@ export function calculatePercentage(part, total) {
   const percentage = (part / total) * 100;
   return Math.round(percentage * 100) / 100;
 }
+
+
+export const formatDateTime = (
+  dateString: string | null | undefined
+): string => {
+  if (!dateString) return "-";
+
+  try {
+    return moment(dateString)
+      .tz("Asia/Muscat")
+      .format("DD MMMM YYYY, hh:mm:ss A");
+  } catch {
+    return "-";
+  }
+};
