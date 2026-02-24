@@ -11,7 +11,7 @@ const { Pool } = require('pg');
 // });
 
 const SessionPool = new Pool({
-    user: 'postgres',
+    user: 'cmsuser',
     host: '192.168.51.49',
     database: 'session_db',
     password: 'POS_gres@2026',
