@@ -22,9 +22,9 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
       // User table is empty, so initialize the database
       await prisma.user.create({
         data: {
-          id: "clx3626qe0000u0l4rb2thxk11",
-          name: "varun",
-          email: "sangeeta.chemist53@gmail.com",
+          id: "clx3626qe0000u0l4rb2thxk1",
+          name: "salman",
+          email: "salman@gmail.com",
           authenticationType: "credentials",
           password:"$2b$10$wrwbZbdQmoWrYABATfiJzeIWciCgzoajaKhMCNNT9ZYh5bw.7r8tm", //123123
           role: "admin",

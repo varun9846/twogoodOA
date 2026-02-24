@@ -53,7 +53,7 @@ export default function Page() {
         ...old,
         isLoading: false,
       }));
-      formatToCaptivePortal(resp?.data?.list[0]);
+      formatToCaptivePortal(resp.data.list[0]);
     } else {
       ShowToast("error", "Failed to Load Captive Portal");
       setPageState((old) => ({
@@ -68,7 +68,7 @@ export default function Page() {
     function filterMediaByType(type) {
       let media = null;
       try {
-        let temp = mediaList?.filter((item) => item?.type === type)?.[0]?.media;
+        let temp = mediaList.filter((item) => item?.type === type)?.[0]?.media;
         if (type == MediaType.slider) {
           temp = temp.map((m) => {
             return m.image;

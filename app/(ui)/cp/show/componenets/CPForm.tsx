@@ -579,7 +579,7 @@ export default function CPForm({ cp, config }: Props) {
                           render={({ field }) => (
                             <RadioGroup
                               row
-                              value={field?.value?.toString()} // must be "true"/"false" for MUI
+                              value={field.value.toString()} // must be "true"/"false" for MUI
                               onChange={(e) =>
                                 field.onChange(e.target.value === "true")
                               }
@@ -626,7 +626,7 @@ export default function CPForm({ cp, config }: Props) {
                           render={({ field }) => (
                             <RadioGroup
                               row
-                              value={field?.value?.toString()} // must be "true"/"false" for MUI
+                              value={field.value.toString()} // must be "true"/"false" for MUI
                               onChange={(e) =>
                                 field.onChange(e.target.value === "true")
                               }
@@ -690,7 +690,7 @@ export default function CPForm({ cp, config }: Props) {
                           render={({ field }) => (
                             <RadioGroup
                               row
-                              value={field?.value?.toString()} // must be "true"/"false" for MUI
+                              value={field.value.toString()} // must be "true"/"false" for MUI
                               onChange={(e) =>
                                 field.onChange(e.target.value === "true")
                               }
@@ -851,7 +851,7 @@ export default function CPForm({ cp, config }: Props) {
                           render={({ field }) => (
                             <RadioGroup
                               row
-                              value={field?.value?.toString()} // must be "true"/"false" for MUI
+                              value={field.value.toString()} // must be "true"/"false" for MUI
                               onChange={(e) =>
                                 field.onChange(e.target.value === "true")
                               }
@@ -898,7 +898,7 @@ export default function CPForm({ cp, config }: Props) {
                           render={({ field }) => (
                             <RadioGroup
                               row
-                              value={field?.value?.toString()} // must be "true"/"false" for MUI
+                              value={field.value.toString()} // must be "true"/"false" for MUI
                               onChange={(e) =>
                                 field.onChange(e.target.value === "true")
                               }
@@ -1018,7 +1018,7 @@ export default function CPForm({ cp, config }: Props) {
                             render={({ field }) => (
                               <RadioGroup
                                 row
-                                value={field?.value?.toString()} // must be "true"/"false" for MUI
+                                value={field.value.toString()} // must be "true"/"false" for MUI
                                 onChange={(e) =>
                                   field.onChange(e.target.value === "true")
                                 }
@@ -1076,7 +1076,7 @@ export default function CPForm({ cp, config }: Props) {
                       </tr>
                     </thead>
                     <tbody className="text-sm">
-                      {Object.entries(texts?.eng ?? {}).map(([key, engVal], index) => (
+                      {Object.entries(texts.eng).map(([key, engVal], index) => (
                         <tr
                           key={key}
                           className={
