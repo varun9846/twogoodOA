@@ -1,6 +1,8 @@
 "use client";
 import { loggedInUsers } from "@/app/(ui)/_api/reports";
 import React, { useEffect, useState } from "react";
+import { formatDateTime } from "@/app/core/utils/utils";
+
 
 export default function Page({
   vlan,
@@ -67,10 +69,19 @@ export default function Page({
                   Logged In Users
                 </th>
                 <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                  Last Logged-In
+                </th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                  Total Login Days
+                </th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
                   Download (GB)
                 </th>
                 <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
                   Upload (GB)
+                </th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                  Total (GB)
                 </th>
               </tr>
             </thead>
@@ -81,13 +92,22 @@ export default function Page({
                     <td className="px-4 py-3 text-sm">{row.vlan}</td>
                     <td className="px-4 py-3 text-sm">{row.vlanname}</td>
                     <td className="px-4 py-3 text-sm">
-                      {Number(row.loggedinusers)?.toLocaleString() || "-"}
+                      {Number(row?.loggedinusers)?.toLocaleString() || "-"}
                     </td>
                     <td className="px-4 py-3 text-sm">
-                      {Number(row.download || 0)?.toFixed(2) || "-"}
+                      {formatDateTime(row?.last_login) || "-"}
                     </td>
                     <td className="px-4 py-3 text-sm">
-                      {Number(row.upload || 0)?.toFixed(2) || "-"}
+                      {Number(row?.login_days)?.toLocaleString() || "-"}
+                    </td>
+                    <td className="px-4 py-3 text-sm">
+                      {Number(row?.download || 0)?.toFixed(2) || "-"}
+                    </td>
+                    <td className="px-4 py-3 text-sm">
+                      {Number(row?.upload || 0)?.toFixed(2) || "-"}
+                    </td>
+                    <td className="px-4 py-3 text-sm">
+                      {Number(row?.total_gb || 0)?.toFixed(2) || "-"}
                     </td>
                   </tr>
                 );
