@@ -4,6 +4,12 @@ import prisma from "@/prisma/client";
 import SessionPool from "./db/db";
 import { randomUUID } from "crypto";
 
+
+
+// IMPORTANT NOTE-- DB migration (run once on vlanSyncDb)
+// CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS vlan_vlan_db1_id_uq
+// ON public."Vlan" ("vlan_db1_id");
+
 export async function testTimeZones(from, to) {
     const query = `
             select ('${from}+4' AT TIME ZONE 'UTC')::text as from, ('${to}+4' AT TIME ZONE 'UTC')::text as to
@@ -247,7 +253,191 @@ export async function getDeviceDataByVlanAndDateRange(vlanId, from, to) {
     return await runQuery(query);
 }
 
-// LoggedIn Users==========================================================
+// Vlan Sync queries============================================================================================================
+
+
+export async function getVlanSyncDbQueryAll(
+  keyword: string | undefined,
+  page: number,
+  pageSize: number
+) {
+  const limit = pageSize;
+  const offset = page * pageSize;
+
+  const listQuery = `
+    SELECT
+      "id",
+      "vlan",
+      "vlanName",
+      "isActive",
+      "description",
+      "createdAt",
+      "updatedAt",
+      "vlan_db1_id"
+    FROM public."Vlan"
+    WHERE
+      ($1::text IS NULL OR
+        ("vlan" ILIKE '%' || $1 || '%' OR "vlanName" ILIKE '%' || $1 || '%')
+      )
+    ORDER BY "vlan_db1_id" DESC
+    LIMIT $2
+    OFFSET $3;
+  `;
+
+  const rows = await runQuery(listQuery, [
+    keyword?.trim() || null, // $1
+    limit,                  // $2
+    offset,                 // $3
+  ]);
+
+  const hasMoreQuery = `
+    SELECT 1
+    FROM public."Vlan"
+    WHERE
+      ($1::text IS NULL OR
+        ("vlan" ILIKE '%' || $1 || '%' OR "vlanName" ILIKE '%' || $1 || '%')
+      )
+    ORDER BY "vlan_db1_id" DESC
+    LIMIT 1
+    OFFSET $2;
+  `;
+
+  const nextRow = await runQuery(hasMoreQuery, [
+    keyword?.trim() || null,
+    offset + limit,
+  ]);
+
+  const hasMore = nextRow.length > 0;
+
+  return { list: rows, hasMore };
+}
+// UPSERT VLANS FROM CMS TO SYNC DB ============================================================================================
+
+type Vlan = {
+  id: string; // CUID
+  vlan: string;
+  vlanName?: string | null;
+  description?: string | null;
+  createdAt?: string | Date | null;
+  updatedAt?: string | Date | null;
+};
+
+export async function upsertVlansInSyncDb(vlans: Vlan[]) {
+  if (!vlans?.length) return { success: true, synced: 0 };
+
+  const client = await SessionPool.connect();
+
+  try {
+    await client.query("BEGIN");
+    await client.query("SET LOCAL synchronous_commit = OFF"); // optional speed boost
+
+    const vlanDb1Ids: string[] = [];
+    const vlanValues: string[] = [];
+    const vlanNames: string[] = [];
+    const descriptions: string[] = [];
+    const isActives: boolean[] = [];
+    const createdAts: string[] = [];
+    const updatedAts: string[] = [];
+
+    for (const v of vlans) {
+      if (!v?.id || !v?.vlan) continue;
+
+      vlanDb1Ids.push(v.id);
+      vlanValues.push(v.vlan);
+      vlanNames.push(v.vlanName ?? "");
+      descriptions.push(v.description ?? "");
+      isActives.push(true);
+      createdAts.push(v.createdAt ? new Date(v.createdAt).toISOString() : new Date().toISOString());
+      updatedAts.push(v.updatedAt ? new Date(v.updatedAt).toISOString() : new Date().toISOString());
+    }
+
+    if (!vlanDb1Ids.length) {
+      await client.query("ROLLBACK");
+      return { success: false, synced: 0, error: "No valid rows to sync" };
+    }
+
+    const sql = `
+      WITH incoming AS (
+        SELECT *
+        FROM unnest(
+          $1::text[],        -- vlan_db1_id (CUID)
+          $2::text[],        -- vlan
+          $3::text[],        -- vlanName
+          $4::text[],        -- description
+          $5::boolean[],     -- isActive
+          $6::timestamptz[], -- createdAt
+          $7::timestamptz[]  -- updatedAt
+        ) AS t(
+          vlan_db1_id,
+          vlan,
+          vlanName,
+          description,
+          isActive,
+          createdAt,
+          updatedAt
+        )
+      )
+      INSERT INTO public."Vlan" (
+        "id",
+        "vlan",
+        "vlanName",
+        "description",
+        "isActive",
+        "createdAt",
+        "updatedAt",
+        "vlan_db1_id"
+      )
+      SELECT
+        gen_random_uuid(),
+        i.vlan,
+        i.vlanName,
+        i.description,
+        i.isActive,
+        i.createdAt,
+        i.updatedAt,
+        i.vlan_db1_id
+      FROM incoming i
+      ON CONFLICT ("vlan_db1_id") DO UPDATE
+      SET
+        "vlan"        = EXCLUDED."vlan",
+        "vlanName"    = EXCLUDED."vlanName",
+        "description" = EXCLUDED."description",
+        "isActive"    = EXCLUDED."isActive",
+        "updatedAt"   = EXCLUDED."updatedAt"
+      -- big win: skip rewriting identical rows
+      WHERE
+        public."Vlan"."vlan" IS DISTINCT FROM EXCLUDED."vlan"
+        OR public."Vlan"."vlanName" IS DISTINCT FROM EXCLUDED."vlanName"
+        OR public."Vlan"."description" IS DISTINCT FROM EXCLUDED."description"
+        OR public."Vlan"."isActive" IS DISTINCT FROM EXCLUDED."isActive"
+        OR public."Vlan"."updatedAt" IS DISTINCT FROM EXCLUDED."updatedAt";
+    `;
+
+    await client.query(sql, [
+      vlanDb1Ids,
+      vlanValues,
+      vlanNames,
+      descriptions,
+      isActives,
+      createdAts,
+      updatedAts,
+    ]);
+
+    await client.query("COMMIT");
+    return { success: true, synced: vlanDb1Ids.length };
+  } catch (e: any) {
+    await client.query("ROLLBACK");
+    return { success: false, synced: 0, error: e?.message ?? String(e) };
+  } finally {
+    client.release();
+  }
+}
+
+
+
+
+
+// LoggedIn Users============================================================================================================
 
 export async function getLoggedInUsersByVlanAndDateRange(vlanId, from, to) {
     const query = `
@@ -279,10 +469,21 @@ export async function getLoggedInUsersByVlanAndDateRange(vlanId, from, to) {
 
 
 
-async function runQuery(query) {
-    const client = await SessionPool.connect();
-    const result = await client.query(query);
-    const data = result.rows;
-    client.release();
+// async function runQuery(query) {
+//     const client = await SessionPool.connect();
+//     const result = await client.query(query);
+//     const data = result.rows;
+//     client.release();
+//     return data;
+// }
+
+async function runQuery(query: string, params: any[] = []) {
+  const client = await SessionPool.connect();
+  try {
+    const result = await client.query(query, params);
+    const data=result.rows;
     return data;
+  } finally {
+    client.release();
+  }
 }
