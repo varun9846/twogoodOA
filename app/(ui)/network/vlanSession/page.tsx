@@ -7,7 +7,7 @@ import DataTable from "@/app/core/components/Tables/DataTable";
 import { GridColDef } from "@mui/x-data-grid/models/colDef/gridColDef";
 import { GridActionsCellItem, GridRenderCellParams } from "@mui/x-data-grid";
 import Readmore from "@/app/core/components/Readmore";
-import { vlanSessionQueryAll, syncVlanSession } from "../../_api/vlanSession";
+import { vlanSessionQueryAll, syncVlanSession } from "../../_api/vlanSyncDb";
 import { Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
 import { GridExpandMoreIcon } from "@mui/x-data-grid";
@@ -44,12 +44,7 @@ export default function Page() {
     }));
     let data = await vlanSessionQueryAll({
       ...req,
-      noUserVlan: false,
-      includeSites: true,
-      includePlans: true,
-      includeCP: true,
-      includeUser: true
-    });
+      noUserVlan: false,});
     if (data && data.list && data.total) {
       setPageState((old) => ({
         ...old,

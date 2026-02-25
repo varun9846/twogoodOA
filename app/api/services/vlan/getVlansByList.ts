@@ -24,3 +24,4 @@ export async function getVlansByList(vlanList: string[]) {
     await db.$disconnect();
   }
 }
+

@@ -84,9 +84,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
   return (
     <aside
       ref={sidebar}
-      className={`absolute left-0 top-0 z-999 flex h-screen w-60 flex-col overflow-y-hidden bg-black duration-300 ease-linear dark:bg-boxdark lg:static lg:translate-x-0 ${
-        sidebarOpen ? "translate-x-0" : "-translate-x-full"
-      }`}
+      className={`absolute left-0 top-0 z-999 flex h-screen w-60 flex-col overflow-y-hidden bg-black duration-300 ease-linear dark:bg-boxdark lg:static lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
     >
       {/* <!-- SIDEBAR HEADER --> */}
       <div className="flex items-center justify-between gap-2 px-6 py-5.5 lg:py-6.5">
@@ -135,9 +134,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                 <li>
                   <Link
                     href="/"
-                    className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                      pathname == "/" && "bg-graydark dark:bg-meta-4"
-                    }`}
+                    className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${pathname == "/" && "bg-graydark dark:bg-meta-4"
+                      }`}
                   >
                     <>
                       <Icon icon="carbon:dashboard" width={15} />
@@ -184,9 +182,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                   <li>
                     <Link
                       href="/users"
-                      className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                        pathname == "/users" && "bg-graydark dark:bg-meta-4"
-                      }`}
+                      className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${pathname == "/users" && "bg-graydark dark:bg-meta-4"
+                        }`}
                     >
                       <>
                         <Icon icon="wpf:usershield" width={18} />
@@ -326,11 +323,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                         <React.Fragment>
                           <Link
                             href="#"
-                            className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                              (pathname === "/cp" ||
-                                pathname.includes("/cp")) &&
+                            className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${(pathname === "/cp" ||
+                              pathname.includes("/cp")) &&
                               "bg-graydark dark:bg-meta-4"
-                            }`}
+                              }`}
                             onClick={(e) => {
                               e.preventDefault();
                               sidebarExpanded
@@ -342,9 +338,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                               <Icon icon="hugeicons:web-design-01" />
                               Captive Portal
                               <svg
-                                className={`absolute right-4 top-1/2 -translate-y-1/2 fill-current ${
-                                  open && "rotate-180"
-                                }`}
+                                className={`absolute right-4 top-1/2 -translate-y-1/2 fill-current ${open && "rotate-180"
+                                  }`}
                                 width="20"
                                 height="20"
                                 viewBox="0 0 20 20"
@@ -361,18 +356,16 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                             </>
                           </Link>
                           <div
-                            className={`translate transform overflow-hidden ${
-                              !open && "hidden"
-                            }`}
+                            className={`translate transform overflow-hidden ${!open && "hidden"
+                              }`}
                           >
                             <ul className="mb-2 mt-2 flex flex-col gap-1 pl-5">
                               <li>
                                 <Link
                                   href="/cp"
-                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    pathname == "/cp" &&
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${pathname == "/cp" &&
                                     "bg-graydark dark:bg-meta-4"
-                                  }`}
+                                    }`}
                                 >
                                   <>
                                     <Icon
@@ -386,10 +379,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                               <li>
                                 <Link
                                   href="/cp/media"
-                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    pathname == "/network/plan" &&
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${pathname == "/network/plan" &&
                                     "bg-graydark dark:bg-meta-4"
-                                  }`}
+                                    }`}
                                 >
                                   <>
                                     <Icon
@@ -421,11 +413,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                         <React.Fragment>
                           <Link
                             href="#"
-                            className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                              (pathname === "/network" ||
-                                pathname.includes("/network")) &&
+                            className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${(pathname === "/network" ||
+                              pathname.includes("/network")) &&
                               "bg-graydark dark:bg-meta-4"
-                            }`}
+                              }`}
                             onClick={(e) => {
                               e.preventDefault();
                               sidebarExpanded
@@ -437,9 +428,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                               <Icon icon="gis:earth-network-o" />
                               Network
                               <svg
-                                className={`absolute right-4 top-1/2 -translate-y-1/2 fill-current ${
-                                  open && "rotate-180"
-                                }`}
+                                className={`absolute right-4 top-1/2 -translate-y-1/2 fill-current ${open && "rotate-180"
+                                  }`}
                                 width="20"
                                 height="20"
                                 viewBox="0 0 20 20"
@@ -456,18 +446,16 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                             </>
                           </Link>
                           <div
-                            className={`translate transform overflow-hidden ${
-                              !open && "hidden"
-                            }`}
+                            className={`translate transform overflow-hidden ${!open && "hidden"
+                              }`}
                           >
                             <ul className="mb-2 mt-2 flex flex-col gap-1 pl-5">
                               <li>
                                 <Link
                                   href="/network/sites"
-                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    pathname == "/network/sites" &&
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${pathname == "/network/sites" &&
                                     "bg-graydark dark:bg-meta-4"
-                                  }`}
+                                    }`}
                                 >
                                   <>
                                     <Icon icon="vaadin:server" width={15} />
@@ -478,10 +466,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                               <li>
                                 <Link
                                   href="/network/vlans"
-                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    pathname == "/network/vlans" &&
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${pathname == "/network/vlans" &&
                                     "bg-graydark dark:bg-meta-4"
-                                  }`}
+                                    }`}
                                 >
                                   <>
                                     <Icon
@@ -494,28 +481,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                               </li>
                               <li>
                                 <Link
-                                  href="/network/vlanSession"
-                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    pathname == "/network/vlanSession" &&
-                                    "bg-graydark dark:bg-meta-4"
-                                  }`}
-                                >
-                                  <>
-                                    <Icon
-                                      icon="simple-icons:stagetimer"
-                                      width={15}
-                                    />
-                                    Vlan Session
-                                  </>
-                                </Link>
-                              </li>
-                              <li>
-                                <Link
                                   href="/network/vlanGroup"
-                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    pathname == "/network/vlanGroup" &&
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${pathname == "/network/vlanGroup" &&
                                     "bg-graydark dark:bg-meta-4"
-                                  }`}
+                                    }`}
                                 >
                                   <>
                                     <Icon
@@ -529,10 +498,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                               <li>
                                 <Link
                                   href="/network/plan"
-                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                    pathname == "/network/plan" &&
+                                  className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${pathname == "/network/plan" &&
                                     "bg-graydark dark:bg-meta-4"
-                                  }`}
+                                    }`}
                                 >
                                   <>
                                     <Icon
@@ -550,6 +518,116 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                     }}
                   </SidebarLinkGroup>
                 )}
+
+
+                {/* <!----------- Datahub section begins and is accessed by admins  --------------> */}
+                {isAdmin && (
+                  <SidebarLinkGroup
+                    activeCondition={
+                      pathname === "/data-source" || pathname.startsWith("/data-source")
+                    }
+                  >
+                    {(handleClickDataSources, openDataSources) => (
+                      <>
+                        {/* Top level: DataSources */}
+                        <Link
+                          href="#"
+                          className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${(pathname === "/data-source" || pathname.startsWith("/data-source")) &&
+                            "bg-graydark dark:bg-meta-4"
+                            }`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            sidebarExpanded ? handleClickDataSources() : setSidebarExpanded(true);
+                          }}
+                        >
+                          <Icon icon="mdi:database-outline" />
+                          DataSources
+                          <svg
+                            className={`absolute right-4 top-1/2 -translate-y-1/2 fill-current ${openDataSources && "rotate-180"
+                              }`}
+                            width="20"
+                            height="20"
+                            viewBox="0 0 20 20"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              clipRule="evenodd"
+                              d="M4.41107 6.9107C4.73651 6.58527 5.26414 6.58527 5.58958 6.9107L10.0003 11.3214L14.4111 6.91071C14.7365 6.58527 15.2641 6.58527 15.5896 6.91071C15.915 7.23614 15.915 7.76378 15.5896 8.08922L10.5896 13.0892C10.2641 13.4147 9.73651 13.4147 9.41107 13.0892L4.41107 8.08922C4.08563 7.76378 4.08563 7.23614 4.41107 6.9107Z"
+                              fill=""
+                            />
+                          </svg>
+                        </Link>
+
+                        {/* DataSources children */}
+                        <div className={`translate transform overflow-hidden ${!openDataSources && "hidden"}`}>
+                          <ul className="mb-2 mt-2 flex flex-col gap-1 pl-5">
+
+                            {/* Sub level: Datahub (collapsible) */}
+                            <SidebarLinkGroup
+                              activeCondition={pathname.startsWith("/data-source/datahub")}
+                            >
+                              {(handleClickDatahub, openDatahub) => (
+                                <>
+                                  <Link
+                                    href="#"
+                                    className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${pathname.startsWith("/data-source/datahub") &&
+                                      "bg-graydark dark:bg-meta-4"
+                                      }`}
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      handleClickDatahub();
+                                    }}
+                                  >
+                                    <Icon icon="mdi:hub-outline" width={15} />
+                                    Datahub
+                                    <svg
+                                      className={`absolute right-4 top-1/2 -translate-y-1/2 fill-current ${openDatahub && "rotate-180"
+                                        }`}
+                                      width="18"
+                                      height="18"
+                                      viewBox="0 0 20 20"
+                                      fill="none"
+                                      xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                      <path
+                                        fillRule="evenodd"
+                                        clipRule="evenodd"
+                                        d="M4.41107 6.9107C4.73651 6.58527 5.26414 6.58527 5.58958 6.9107L10.0003 11.3214L14.4111 6.91071C14.7365 6.58527 15.2641 6.58527 15.5896 6.91071C15.915 7.23614 15.915 7.76378 15.5896 8.08922L10.5896 13.0892C10.2641 13.4147 9.73651 13.4147 9.41107 13.0892L4.41107 8.08922C4.08563 7.76378 4.08563 7.23614 4.41107 6.9107Z"
+                                        fill=""
+                                      />
+                                    </svg>
+                                  </Link>
+
+                                  {/* Datahub children */}
+                                  <div className={`translate transform overflow-hidden ${!openDatahub && "hidden"}`}>
+                                    <ul className="mb-2 mt-2 flex flex-col gap-1 pl-5">
+                                      <li>
+                                        <Link
+                                          href="/data-source/datahub/sync-vlan"
+                                          className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${pathname === "/data-source/datahub/sync-vlan" &&
+                                            "bg-graydark dark:bg-meta-4"
+                                            }`}
+                                        >
+                                          <Icon icon="mdi:sync" width={15} />
+                                          Sync VLAN
+                                        </Link>
+                                      </li>
+                                    </ul>
+                                  </div>
+                                </>
+                              )}
+                            </SidebarLinkGroup>
+
+                          </ul>
+                        </div>
+                      </>
+                    )}
+                  </SidebarLinkGroup>
+                )}
+
+
                 {/* <!-- Menu Item Network --> */}
 
                 {/* <!-- Menu Item WiFi --> */}
@@ -563,11 +641,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                       <React.Fragment>
                         <Link
                           href="#"
-                          className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                            (pathname === "/wifi" ||
-                              pathname.includes("/wifi")) &&
+                          className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${(pathname === "/wifi" ||
+                            pathname.includes("/wifi")) &&
                             "bg-graydark dark:bg-meta-4"
-                          }`}
+                            }`}
                           onClick={(e) => {
                             e.preventDefault();
                             sidebarExpanded
@@ -579,9 +656,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                             <Icon icon="material-symbols:network-manage" />
                             WiFi
                             <svg
-                              className={`absolute right-4 top-1/2 -translate-y-1/2 fill-current ${
-                                open && "rotate-180"
-                              }`}
+                              className={`absolute right-4 top-1/2 -translate-y-1/2 fill-current ${open && "rotate-180"
+                                }`}
                               width="20"
                               height="20"
                               viewBox="0 0 20 20"
@@ -598,18 +674,16 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                           </>
                         </Link>
                         <div
-                          className={`translate transform overflow-hidden ${
-                            !open && "hidden"
-                          }`}
+                          className={`translate transform overflow-hidden ${!open && "hidden"
+                            }`}
                         >
                           <ul className="mb-3 mt-2 flex flex-col gap-1.5 pl-6">
                             <li>
                               <Link
                                 href="/wifi/accounts"
-                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                  pathname == "/wifi/accounts" &&
+                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${pathname == "/wifi/accounts" &&
                                   "bg-graydark dark:bg-meta-4"
-                                }`}
+                                  }`}
                               >
                                 <>
                                   <Icon icon="arcticons:wifiman" width={15} />
@@ -621,10 +695,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                             <li>
                               <Link
                                 href="/wifi/sessions"
-                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                  pathname == "/wifi/sessions" &&
+                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${pathname == "/wifi/sessions" &&
                                   "bg-graydark dark:bg-meta-4"
-                                }`}
+                                  }`}
                               >
                                 <>
                                   <Icon
@@ -638,10 +711,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                             <li>
                               <Link
                                 href="/wifi/exports"
-                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                  pathname == "/wifi/exports" &&
+                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${pathname == "/wifi/exports" &&
                                   "bg-graydark dark:bg-meta-4"
-                                }`}
+                                  }`}
                               >
                                 <>
                                   <Icon icon="game-icons:files" width={15} />
@@ -746,11 +818,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                       <React.Fragment>
                         <Link
                           href="#"
-                          className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                            (pathname === "/reports" ||
-                              pathname.includes("/reports")) &&
+                          className={`group relative flex items-center gap-1.5 rounded-sm px-2 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${(pathname === "/reports" ||
+                            pathname.includes("/reports")) &&
                             "bg-graydark dark:bg-meta-4"
-                          }`}
+                            }`}
                           onClick={(e) => {
                             e.preventDefault();
                             sidebarExpanded
@@ -762,9 +833,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                             <Icon icon="mdi:file-multiple" />
                             Reports
                             <svg
-                              className={`absolute right-4 top-1/2 -translate-y-1/2 fill-current ${
-                                open && "rotate-180"
-                              }`}
+                              className={`absolute right-4 top-1/2 -translate-y-1/2 fill-current ${open && "rotate-180"
+                                }`}
                               width="20"
                               height="20"
                               viewBox="0 0 20 20"
@@ -781,18 +851,16 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                           </>
                         </Link>
                         <div
-                          className={`translate transform overflow-hidden ${
-                            !open && "hidden"
-                          }`}
+                          className={`translate transform overflow-hidden ${!open && "hidden"
+                            }`}
                         >
                           <ul className="mb-2 mt-2 flex flex-col gap-1 pl-5">
                             <li>
                               <Link
                                 href="/reports/filter-section?next=/reports/usage-reports"
-                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                  isActive("/reports/usage-reports") &&
+                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${isActive("/reports/usage-reports") &&
                                   "bg-graydark dark:bg-meta-4"
-                                }`}
+                                  }`}
                               >
                                 <>
                                   <Icon
@@ -806,10 +874,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                             <li>
                               <Link
                                 href="/reports/filter-section?next=/reports/overview-section"
-                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                  isActive("/reports/overview-section") &&
+                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${isActive("/reports/overview-section") &&
                                   "bg-graydark dark:bg-meta-4"
-                                }`}
+                                  }`}
                               >
                                 <>
                                   <Icon
@@ -823,10 +890,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                             <li>
                               <Link
                                 href="/reports/filter-section?next=/reports/data-consumption-graph"
-                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                  isActive("/reports/data-consumption-graph") &&
+                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${isActive("/reports/data-consumption-graph") &&
                                   "bg-graydark dark:bg-meta-4"
-                                }`}
+                                  }`}
                               >
                                 <>
                                   <Icon
@@ -840,10 +906,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                             <li>
                               <Link
                                 href="/reports/filter-section?next=/reports/top-peak-hours-graph"
-                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                  isActive("/reports/top-peak-hours-graph") &&
+                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${isActive("/reports/top-peak-hours-graph") &&
                                   "bg-graydark dark:bg-meta-4"
-                                }`}
+                                  }`}
                               >
                                 <>
                                   <Icon icon="tabler:chart-bar" width={15} />
@@ -854,10 +919,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                             <li>
                               <Link
                                 href="/reports/filter-section?next=/reports/session-report-by-day"
-                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                  isActive("/reports/session-report-by-day") &&
+                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${isActive("/reports/session-report-by-day") &&
                                   "bg-graydark dark:bg-meta-4"
-                                }`}
+                                  }`}
                               >
                                 <>
                                   <Icon
@@ -871,10 +935,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                             <li>
                               <Link
                                 href="/reports/filter-section?next=/reports/new-return-users-graph"
-                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                  isActive("/reports/new-return-users-graph") &&
+                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${isActive("/reports/new-return-users-graph") &&
                                   "bg-graydark dark:bg-meta-4"
-                                }`}
+                                  }`}
                               >
                                 <>
                                   <Icon icon="tabler:users" width={15} />
@@ -885,10 +948,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                             <li>
                               <Link
                                 href="/reports/filter-section?next=/reports/peak-hours-analysis"
-                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                  isActive("/reports/peak-hours-analysis") &&
+                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${isActive("/reports/peak-hours-analysis") &&
                                   "bg-graydark dark:bg-meta-4"
-                                }`}
+                                  }`}
                               >
                                 <>
                                   <Icon icon="tabler:clock-hour-4" width={15} />
@@ -899,10 +961,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                             <li>
                               <Link
                                 href="/reports/filter-section?next=/reports/os-analysis"
-                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                  isActive("/reports/os-analysis") &&
+                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${isActive("/reports/os-analysis") &&
                                   "bg-graydark dark:bg-meta-4"
-                                }`}
+                                  }`}
                               >
                                 <>
                                   <Icon
@@ -916,10 +977,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                             <li>
                               <Link
                                 href="/reports/filter-section?next=/reports/browser-analysis"
-                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                  isActive("/reports/browser-analysis") &&
+                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${isActive("/reports/browser-analysis") &&
                                   "bg-graydark dark:bg-meta-4"
-                                }`}
+                                  }`}
                               >
                                 <>
                                   <Icon icon="mdi:web" width={15} />
@@ -930,10 +990,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                             <li>
                               <Link
                                 href="/reports/filter-section?next=/reports/device-analysis"
-                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                  isActive("/reports/device-analysis") &&
+                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${isActive("/reports/device-analysis") &&
                                   "bg-graydark dark:bg-meta-4"
-                                }`}
+                                  }`}
                               >
                                 <>
                                   <Icon
@@ -947,10 +1006,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                             <li>
                               <Link
                                 href="/reports/filter-section?next=/reports/loggedIn-users"
-                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
-                                  isActive("/reports/loggedIn-users") &&
+                                className={`group relative flex text-sm items-center gap-1.5 rounded-sm px-2 py-1 font-normal text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${isActive("/reports/loggedIn-users") &&
                                   "bg-graydark dark:bg-meta-4"
-                                }`}
+                                  }`}
                               >
                                 <>
                                   <Icon icon="mdi:account-check" width={15} />
