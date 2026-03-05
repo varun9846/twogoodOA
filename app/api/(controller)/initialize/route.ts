@@ -23,11 +23,10 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
       await prisma.user.create({
         data: {
           id: "clx3626qe0000u0l4rb2thxk1",
-          name: "Salman",
+          name: "salman",
           email: "salman@gmail.com",
           authenticationType: "credentials",
-          password:
-            "$2b$10$wrwbZbdQmoWrYABATfiJzeIWciCgzoajaKhMCNNT9ZYh5bw.7r8tm", //123123
+          password:"$2b$10$wrwbZbdQmoWrYABATfiJzeIWciCgzoajaKhMCNNT9ZYh5bw.7r8tm", //123123
           role: "admin",
           isActive: true,
           organization: "simpra"
