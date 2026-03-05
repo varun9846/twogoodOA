@@ -196,20 +196,29 @@ const SessionByDayReport = ({
         // calculate totals
         const totalCount = tableData
           ? {
-              sessions: tableData.reduce(
-                (sum, row) => sum + Number(row.sessions),
-                0
-              ),
-              download: tableData.reduce(
-                (sum, row) => sum + Number(row.download_gb),
-                0
-              ),
-              upload: tableData.reduce(
-                (sum, row) => sum + Number(row.upload_gb),
-                0
-              )
-            }
-          : { sessions: 0, download: 0, upload: 0 };
+            sessions: tableData.reduce(
+              (sum, row) => sum + Number(row.sessions),
+              0
+            ),
+            download: tableData.reduce(
+              (sum, row) => sum + Number(row.download_gb),
+              0
+            ),
+            upload: tableData.reduce(
+              (sum, row) => sum + Number(row.upload_gb),
+              0
+            ),
+            total_total: tableData.reduce(
+              (sum, row) => sum + Number(row.total_gb),
+              0
+            ),
+            cumulative_total: tableData.reduce(
+              (sum, row) => sum + Number(row.cumulative_total_gb),
+              0
+            ),
+            total_rows: tableData.length
+          }
+          : { sessions: 0, download: 0, upload: 0, total_total: 0, cumulative_total: 0, total_rows: 0 };
 
         return (
           <div key={idx} className="mb-10 border border-gray-200 rounded-lg">
@@ -217,13 +226,20 @@ const SessionByDayReport = ({
             <div className="flex flex-col md:flex-row items-center justify-between gap-2 md:gap-4 pb-3 p-3">
               <div className="flex items-center gap-3">
                 {/* VLAN Badge */}
-                <span className="px-3 py-1 rounded-full bg-pink-100 text-pink-700 font-semibold text-sm">
-                  VLAN {item.vlan?.vlan || "-"}
+
+              <span
+                  className="inline-flex items-center gap-2 rounded-full border border-pink-200 bg-gradient-to-r from-pink-50 to-rose-50
+                 px-3 py-1 text-xs font-semibold tracking-wide text-pink-700 shadow-sm
+                 ring-1 ring-inset ring-pink-100"
+                >
+                  <span className="h-2 w-2 rounded-full bg-pink-500" />
+
+                  VLAN  {item.vlan?.vlan || "-"}
                 </span>
 
                 {/* VLAN Name */}
-                <h3 className="text-title-md font-bold text-gray-800">
-                  {item.vlan?.vlanName || "Unknown Location"}
+                <h3 className="text-sm font-bold text-gray-800">
+                 {item.vlan?.vlanName || "Unknown Location"}
                 </h3>
               </div>
 
@@ -234,6 +250,7 @@ const SessionByDayReport = ({
                 </span>
               )}
             </div>
+            
 
             {/* Chart */}
             {!chartOnly && chartData && <SessionByDayChart data={chartData} />}
@@ -256,6 +273,12 @@ const SessionByDayReport = ({
                       <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
                         Upload (GB)
                       </th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                        Total (GB)
+                      </th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                        Cumulative Total(GB)
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -277,10 +300,16 @@ const SessionByDayReport = ({
                         <td className="px-4 py-3 text-sm">
                           {Number(row.upload_gb || 0)?.toFixed(2) || "-"}
                         </td>
+                        <td className="px-4 py-3 text-sm">
+                          {Number(row.total_gb || 0)?.toFixed(2) || "-"}
+                        </td>
+                        <td className="px-4 py-3 text-sm">
+                          {Number(row.cumulative_total_gb || 0)?.toFixed(2) || "-"}
+                        </td>
                       </tr>
                     ))}
                     <tr className="bg-gray-50">
-                      <td className="px-4 py-3 text-sm font-semibold">Total</td>
+                      <td className="px-4 py-3 text-sm font-semibold">Total : {totalCount.total_rows}</td>
                       <td className="px-4 py-3 text-sm font-semibold">
                         {totalCount.sessions.toLocaleString()}
                       </td>
@@ -290,11 +319,50 @@ const SessionByDayReport = ({
                       <td className="px-4 py-3 text-sm font-semibold">
                         {prettyBytes(totalCount.upload * 1e9)}
                       </td>
+                      <td className="px-4 py-3 text-sm font-semibold">
+                        {prettyBytes(totalCount.total_total * 1e9)}
+                      </td>
+                      <td className="px-4 py-3 text-sm font-semibold">
+                        {prettyBytes(totalCount.cumulative_total * 1e9)}
+                      </td>
                     </tr>
                   </tbody>
                 </table>
               </div>
             )}
+
+
+
+            <div className="flex flex-col gap-3 rounded-xl   p-4 shadow-sm backdrop-blur
+                md:flex-row md:items-center md:justify-between md:gap-6">
+              <div className="flex min-w-0 items-center gap-3">
+                {/* VLAN Badge */}
+                <span
+                  className="inline-flex items-center gap-2 rounded-full border border-pink-200 bg-gradient-to-r from-pink-50 to-rose-50
+                 px-3 py-1 text-xs font-semibold tracking-wide text-pink-700 shadow-sm
+                 ring-1 ring-inset ring-pink-100"
+                >
+                  <span className="h-2 w-2 rounded-full bg-pink-500" />
+                  VLAN {item.vlan?.vlan || "-"}
+                </span>
+
+                {/* VLAN Name */}
+                <div className="min-w-0">
+                  <h3 className="truncate text-sm font-semibold text-gray-900">
+                    {item.vlan?.vlanName || "Unknown Location"}
+                  </h3>
+
+                </div>
+              </div>
+
+              {/* Optional Title */}
+              {title && (
+                <span className="text-xs font-medium text-gray-600 md:text-sm">
+                  {title}
+                </span>
+              )}
+            </div>
+
           </div>
         );
       })}

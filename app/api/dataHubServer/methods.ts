@@ -65,7 +65,16 @@ export async function getDailySessionsByVlanAndDateRange(
         DATE(se.session_start AT TIME ZONE 'Asia/Muscat') AS day_label,
         COUNT(se."session_id") AS sessions,
         SUM(COALESCE(se.download_bytes, 0)) / (1024.0 * 1024 * 1024) AS download_gb,
-        SUM(COALESCE(se.upload_bytes, 0))   / (1024.0 * 1024 * 1024) AS upload_gb
+        SUM(COALESCE(se.upload_bytes, 0))   / (1024.0 * 1024 * 1024) AS upload_gb,
+        SUM(COALESCE(se.download_bytes, 0) + COALESCE(se.upload_bytes, 0)) / (1024.0 * 1024 * 1024) AS total_gb,
+        
+        SUM( SUM(COALESCE(se.download_bytes, 0) + COALESCE(se.upload_bytes, 0))) 
+        OVER(
+          ${groupByVlan ? "PARTITION BY se.vlan" : ""}
+          ORDER BY DATE(se.session_start AT TIME ZONE 'Asia/Muscat')
+          ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+          ) / (1024.0 * 1024 * 1024) AS cumulative_total_gb
+         
     FROM public."session" AS se
     WHERE
         se.session_start >= ('${from}'::timestamp AT TIME ZONE 'Asia/Muscat')
