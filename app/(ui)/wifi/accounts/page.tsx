@@ -9,15 +9,18 @@ import {
   GridActionsCellItem,
   GridRenderCellParams,
   GridExpandMoreIcon,
+  GridRowSelectionModel,
 } from "@mui/x-data-grid";
 import Readmore from "@/app/core/components/Readmore";
-import { queryAll } from "../../_api/accounts";
+import { queryAll, removeAccount } from "../../_api/accounts";
 import Link from "next/link";
 import momentTZ from "moment-timezone";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import FilterForm from "./filterForm/filterForm";
 import { LoadingButton } from "@mui/lab";
 import { AccountSearchSchemaType } from "@/app/core/models/schemas";
+import ShowToast from "@/app/core/components/ToastProvider/ShowToast";
+import { confirmAlert } from "react-confirm-alert";
 
 function parseDescription(input: string) {
   const result: Record<string, string | undefined> = {};
@@ -74,6 +77,9 @@ export default function Page() {
     planName: null,
     filter: null,
   });
+  const [selectedRowsIds, setSelectedRowsIds] = useState<GridRowSelectionModel>(
+    []
+  );
 
   useEffect(() => {
     if (pageState.filter) loadData();
@@ -98,7 +104,6 @@ export default function Page() {
         isLoading: false,
         data: processedList,
       }));
-
     } else {
       setPageState((old) => ({
         ...old,
@@ -106,6 +111,63 @@ export default function Page() {
         data: [],
       }));
     }
+  };
+
+  // Function to handle multi-delete
+  const handleMultiDelete = async () => {
+    if (selectedRowsIds.length === 0) {
+      ShowToast("warning", "Please select at least one account to delete");
+      return;
+    }
+
+    const selectedRows = pageState.data.filter((row) =>
+      selectedRowsIds.includes(row.userid)
+    );
+
+    const userIdentifiers = selectedRows
+      .map((row: any) => row.userid || row.code)
+      .filter(Boolean);
+
+    if (userIdentifiers.length === 0) {
+      ShowToast("error", "No valid accounts selected for deletion");
+      return;
+    }
+
+    confirmAlert({
+      title: "Confirm Delete",
+      message: `Are you sure you want to delete ${userIdentifiers.length} account(s)? This action cannot be undone.`,
+      buttons: [
+        {
+          label: "Delete",
+          onClick: async () => {
+            setPageState((old) => ({ ...old, isLoading: true }));
+
+            try {
+              const reqData = {
+                userid: userIdentifiers.join("|"),
+                vlanId: pageState.filter?.vlan?.id,
+              };
+              const data = await removeAccount(reqData);
+              setPageState((old) => ({ ...old, isLoading: false }));
+
+              if (data && data.result === "ok") {
+                loadData();
+                setSelectedRowsIds([]);
+              } else {
+                ShowToast("error", data?.error || "Failed to delete accounts");
+              }
+            } catch (error) {
+              setPageState((old) => ({ ...old, isLoading: false }));
+              ShowToast("error", "An error occurred while deleting accounts");
+            }
+          },
+        },
+        {
+          label: "Cancel",
+          onClick: () => {},
+        },
+      ],
+    });
   };
 
   const columns: GridColDef[] = [
@@ -193,7 +255,7 @@ export default function Page() {
     {
       field: "phone",
       headerName: "Phone",
-      width: 130
+      width: 130,
     },
     {
       field: "restrict_mac",
@@ -212,22 +274,22 @@ export default function Page() {
     {
       field: "passport_number",
       headerName: "Passport",
-      width: 130
+      width: 130,
     },
     {
       field: "email",
       headerName: "Email",
-      width: 200
+      width: 200,
     },
     {
       field: "otp",
       headerName: "OTP",
-      width: 100
+      width: 100,
     },
     {
       field: "password",
       headerName: "Password",
-      width: 150
+      width: 150,
     },
     {
       field: "sharing_max",
@@ -372,7 +434,11 @@ export default function Page() {
               Filters
             </AccordionSummary>
             <AccordionDetails>
-              <FilterForm onSubmit={submitFilter} />
+              <FilterForm
+                onSubmit={submitFilter}
+                onMultiDelete={handleMultiDelete}
+                selectedRowsCount={selectedRowsIds.length}
+              />
             </AccordionDetails>
           </Accordion>
         </div>
@@ -382,6 +448,11 @@ export default function Page() {
             getRowId={(r) => r.userid}
             {...pageState}
             isPagination={true}
+            checkboxSelection
+            disableRowSelectionOnClick
+            onRowSelectionModelChange={(newSelection) =>
+              setSelectedRowsIds(newSelection)
+            }
           />
         </div>
       </DefaultLayout>
