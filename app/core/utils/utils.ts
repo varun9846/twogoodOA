@@ -64,6 +64,20 @@ export function formatToOptions(array, config = { valueColumn: "id", nameColumn:
   return [];
 }
 
+// Extract nested property, filter falsy values, and format to options
+export function formatNestedToOptions(array, nestedProperty, config = { valueColumn: "id", nameColumn: "name" ,isIdWithNameLabel: false}) {
+  if (array && Array.isArray(array)) {
+    return array
+      .map((item: any) => item[nestedProperty])
+      .filter(Boolean)
+      .map((item: any) => ({
+        value: item[config.valueColumn],
+        label: item[config.nameColumn]
+      })) || [];
+  }
+  return [];
+}
+
 export function keyValueToUrlParams(params) {
   if (params && (typeof params) == "object") {
     return Object.keys(params)

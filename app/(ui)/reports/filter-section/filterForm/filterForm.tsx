@@ -8,12 +8,13 @@ import { Icon } from "@iconify/react/dist/iconify.js";
 import Select from "@/app/core/components/Select";
 import { confirmAlert } from "react-confirm-alert";
 import { vlansQueryAll } from "@/app/(ui)/_api/vlans";
-import { formatToOptions } from "@/app/core/utils/utils";
+import { formatToOptions,formatNestedToOptions } from "@/app/core/utils/utils";
 import Datepicker from "react-tailwindcss-datepicker";
 import moment from "moment";
 import { useSearchParams, useRouter } from "next/navigation";
 import { vlanGroupQueryAll } from "@/app/(ui)/_api/vlanGroup";
 import { useSession } from "next-auth/react";
+import { userFindOne } from "@/app/(ui)/_api/users";
 
 export default ({ isRoleUser = true }) => {
   const router = useRouter();
@@ -37,10 +38,11 @@ export default ({ isRoleUser = true }) => {
   });
 
   const { handleSubmit } = useForm();
+  const { data: session } = useSession();
 
   useEffect(() => {
     loadVlans();
-    if (!isRoleUser) loadVlanGroup();
+    loadVlanGroup();
   }, []);
 
   const loadVlans = async () => {
@@ -68,7 +70,53 @@ export default ({ isRoleUser = true }) => {
     }
   };
 
-  const loadVlanGroup = async () => {
+  // const loadVlanGroup = async () => {
+  //   const req = {
+  //     noPagination: true,
+  //     includeVlans: false
+  //   };
+  //  if (isRoleUser && session && session.user && session.user.id) {
+  //     const res = await userFindOne({ id: session.user.id }); 
+  //     if (res) {
+  //     const options = formatToOptions(res.list, {
+  //       valueColumn: "id",
+  //       nameColumn: "name",
+  //       isIdWithNameLabel: false
+  //     });
+  //     setVlanGroups({
+  //       options,
+  //       isLoading: false
+  //     });
+  //   } else {
+  //     setVlanGroups({
+  //       options: [],
+  //       isLoading: false
+  //     });
+  //   }
+  // }
+  // };
+
+ const loadVlanGroup = async () => {
+    // For normal users, load only their assigned VLAN groups
+    if (isRoleUser && session && session.user && session.user.id) {
+      const res = await userFindOne({ id: session.user.id });
+      const user = res?.list;
+      const userVlanGroups = user?.vlanGroups || [];
+
+      const options = formatNestedToOptions(userVlanGroups, "vlanGroup", {
+        valueColumn: "id",
+        nameColumn: "name",
+        isIdWithNameLabel: false
+      });
+
+      setVlanGroups({
+        options,
+        isLoading: false
+      });
+      return;
+    }
+
+    // For admins / non-user roles, load all VLAN groups
     const req = {
       noPagination: true,
       includeVlans: false
@@ -91,6 +139,8 @@ export default ({ isRoleUser = true }) => {
       });
     }
   };
+
+
 
   const proccess = async () => {
     if (dateRange.endDate != null && dateRange.startDate != null) {
@@ -152,11 +202,9 @@ export default ({ isRoleUser = true }) => {
           />
         </Paper>
         <div
-          className={`grid ${
-            !isRoleUser ? "grid-cols-2" : "grid-cols-1"
-          } gap-3`}
+          className={`grid ${"grid-cols-2"} gap-3`}
         >
-          {!isRoleUser && (
+          { (
             <Select
               value={selectedVlanGroup}
               placeholder={"Search by Vlan Group"}

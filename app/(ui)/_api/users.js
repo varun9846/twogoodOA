@@ -21,6 +21,24 @@ export const userQueryAll = async (reqData) => {
     
 }
 
+export const userFindOne = async (reqData) => {
+
+    let res = await request({
+        url: '/api/users/findOne',
+        method: "post",
+        data: { 
+            ...reqData,
+            data: null
+        }
+    });
+
+    if (res && res.data) {
+        return res.data;
+    }
+    return null;
+    
+}
+
 export const createUser = async (reqData) => {
 
     let res = await request({

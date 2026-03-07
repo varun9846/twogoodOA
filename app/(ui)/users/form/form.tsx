@@ -116,6 +116,7 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
 
   const proccess = async (data: UserCreateType) => {
     let vlans = [];
+    let vlanGroups = [];
     if (data.role == "user") {
       let isVlanCheckFailed = !selectedVlanList || selectedVlanList.length == 0;
 
