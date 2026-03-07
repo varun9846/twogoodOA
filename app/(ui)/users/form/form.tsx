@@ -32,12 +32,41 @@ import { confirmAlert } from "react-confirm-alert";
 import { vlansQueryAll } from "@/app/(ui)/_api/vlans";
 import { formatToOptions } from "@/app/core/utils/utils";
 import { sitesQueryAll } from "../../_api/sites";
+import { vlanGroupQueryAll } from "../../_api/vlanGroup";
+
 
 const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
   const [selectedVlanList, setSelectedVlanList] = useState(
     (editRow && editRow.id && editRow.vlans) || []
   );
+
+  const [selectedVlanGroupList, setSelectedVlanGroupList] = useState(() => {
+    // when editing an existing user the incoming vlanGroups array contains join-table
+    // objects with shape { vlanGroupId, assignedAt, assignedBy, vlanGroup: {...} }.
+    // those entries don't have an `id` field required by MUI DataGrid.  We normalize
+    // them to the same shape produced by our select component (which already has an
+    // `id` property) so the grid can render and remove items without complaints.
+    if (editRow && editRow.id && Array.isArray(editRow.vlanGroups)) {
+      return editRow.vlanGroups.map((j) => {
+        const vg = j.vlanGroup || {};
+        return {
+          // unique id used by the grid
+          id: j.vlanGroupId,
+          // keep a name property for our column definition
+          name: vg.name,
+          // spread the original vlanGroup details in case callers need them
+          ...vg
+        };
+      });
+    }
+    return [];
+  });
+
   const [selectSiteState, setSelectSiteState] = useState({
+    options: [],
+    isLoading: true
+  });
+  const [selectVlanGroupState, setSelectVlanGroupState] = useState({
     options: [],
     isLoading: true
   });
@@ -72,6 +101,7 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
   useEffect(() => {
     loadVlans();
     loadSites();
+    loadVlanGroup();
   }, []);
 
   useEffect(() => {
@@ -108,10 +138,12 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
       }
 
       vlans = selectedVlanList.map((v) => v.id);
+      vlanGroups = selectedVlanGroupList.map((v) => v.id);
     }
     submitData({
       ...data,
-      vlans
+      vlans,
+      vlanGroups
     });
   };
 
@@ -165,6 +197,35 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
       });
     }
   };
+  // VlanGroup
+  const loadVlanGroup = async () => {
+    const req = {
+      noPagination: true
+    };
+    let res = await vlanGroupQueryAll(req);
+    console.log("vlan group res", res);
+    if (res) {
+      const options = formatToOptions(res.list, {
+        valueColumn: "id",
+        nameColumn: "name",
+        isIdWithNameLabel: false
+      });
+      setSelectVlanGroupState((old) => ({
+        ...old,
+        options,
+        isLoading: false
+      }));
+    } else {
+      setSelectVlanGroupState((old) => ({
+        ...old,
+        options: [],
+        isLoading: false
+      }));
+    }
+  };
+
+
+
   const handleVlanSelectChange = (selectedOption) => {
     if (selectedVlanList && selectedOption) {
       let exist = selectedVlanList.filter(
@@ -186,6 +247,31 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
       }
     }
   };
+  // Vlan Group Handlers
+  const handleVlanGroupSelectChange = (selectedOption) => {
+    if (selectedVlanGroupList && selectedOption) {
+      let exist = selectedVlanGroupList.filter(
+        (r) => r.value == selectedOption.value
+      );
+      if (!(exist && exist[0])) {
+        const newList = [selectedOption, ...selectedVlanGroupList];
+        console.log("Selected Vlan Groups", newList);
+        setSelectedVlanGroupList(newList);
+      }
+    }
+  };
+
+    const handleVlanGroupRemoveClick = (id) => {
+    if (selectedVlanGroupList && selectedVlanGroupList.length > 0) {
+      let removedList = selectedVlanGroupList.filter((r) => r.id != id);
+      if (removedList) {
+        setSelectedVlanGroupList(removedList);
+      } else {
+        setSelectedVlanGroupList([]);
+      }
+    }
+  };
+
   const vlanColumns: GridColDef[] = [
     {
       field: "vlan",
@@ -209,6 +295,32 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
             icon={<GridDeleteIcon />}
             label="Delete"
             onClick={(e) => handleVlanRemoveClick(id)}
+            color="inherit"
+          />
+        ];
+      }
+    }
+  ];
+  
+  const vlanGroupColumns: GridColDef[] = [
+    
+    {
+      field: "name",
+      headerName: "Vlan Group Name",
+      flex: 0.65
+    },
+    {
+      field: "actions",
+      type: "actions",
+      headerName: "",
+      flex: 0.15,
+      cellClassName: "actions",
+      getActions: ({ id }) => {
+        return [
+          <GridActionsCellItem
+            icon={<GridDeleteIcon />}
+            label="Delete"
+            onClick={(e) => handleVlanGroupRemoveClick(id)}
             color="inherit"
           />
         ];
@@ -373,9 +485,53 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
                 />
               </div>
             </Paper>
+
+            {/* //Vlan Groups will be added in future, for now only Vlans */}
+
+            <Paper className="flex flex-col flex-1 p-2">
+              <div>
+                <Typography fontSize={12} variant="subtitle2">
+                  Select Vlan Group For User
+                </Typography>
+              </div>
+              <div>
+                <Select
+                  value={""}
+                  onChange={handleVlanGroupSelectChange}
+                  options={selectVlanGroupState.options.filter(
+                    (opt) =>
+                      !selectedVlanGroupList.some(
+                        (sel) => sel.id === opt.value
+                      )
+                  )}
+                  isLoading={selectVlanGroupState.isLoading}
+                  closeMenuOnSelect={false}
+                />
+              </div>
+              <div>
+                <DataTable
+                  columns={vlanGroupColumns}
+                  rows={selectedVlanGroupList}
+                  getRowId={(r) => r.id || r.vlanGroupId}
+                  autoPageSize={false}
+                  slots={{
+                    toolbar: null
+                  }}
+                  isPagination={false}
+                // disableColumnFilter
+                // disableColumnMenu
+                // disableColumnSorting
+                />
+              </div>
+            </Paper>
           </div>
         )}
       </div>
+      
+      
+
+
+
       <Paper elevation={10} className="flex flex-row justify-between p-2">
         <LoadingButton
           color="warning"

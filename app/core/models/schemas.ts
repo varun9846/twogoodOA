@@ -24,6 +24,7 @@ export const UserSchema = z.object({
   role: z.nativeEnum(Role).optional().default(Role.user),
   organization: z.string().min(1, "Organization name is must to identify"),
   vlans: z.array(z.string()).optional().default([]),
+  vlanGroups:z.array(z.string()).optional().default([]),
   site: z
     .object({
       value: z.string().optional(),

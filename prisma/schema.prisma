@@ -24,7 +24,7 @@ model User {
 
   role     Role    @default(user)
   isActive Boolean @default(true)
-
+  vlanGroups UserVlanGroup[]
   vlans Vlan[] @relation("userVlans")
 
   images  Images[]     @relation("userImages")
@@ -85,8 +85,22 @@ model VlanGroup {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   description   String   @default("")
-
+  users UserVlanGroup[] 
   vlans Vlan[] @relation("groupedVlans")
+}
+
+model UserVlanGroup {
+  userId      String
+  vlanGroupId String
+  assignedAt  DateTime @default(now())
+  assignedBy  String?  // admin user id (optional)
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vlanGroup VlanGroup @relation(fields: [vlanGroupId], references: [id], onDelete: Cascade)
+
+  @@id([userId, vlanGroupId])     // prevents duplicates
+  @@index([userId])
+  @@index([vlanGroupId])
 }
 
 model Plan {
