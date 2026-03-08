@@ -153,6 +153,34 @@ export default function page() {
       },
     },
     {
+       field: "vlanGroups",
+      headerName: "Vlan Groups",
+      width: 300,
+      renderCell: (params: GridRenderCellParams) => {
+        let vlanGs = "";
+        let noOfVlanGroups = 0;
+        if (
+          params &&
+          params.row &&
+          params.row.vlanGroups &&
+          params.row.vlanGroups.length > 0
+        ) {
+          vlanGs = params.row.vlanGroups
+            .map((v) => v?.vlanGroup?.name || v?.name)
+            .filter(Boolean)
+            .join(", ");
+        }
+        return (
+          <Readmore
+            id="vlanGroups"
+            text={((noOfVlanGroups && ` (#${noOfVlanGroups}) `) || "") + (vlanGs || "")}
+            amountOfWords={5}
+          />
+        );
+      },
+
+    },
+    {
       field: "valns",
       headerName: "Vlans",
       width: 300,

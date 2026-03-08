@@ -4,6 +4,7 @@ import { SearchSchema } from "@/app/core/models/schemas";
 // import logger from "@/app/core/logging/winston";
 import { connectMysql, db } from "@/app/db/prisma/mysql";
 import logIncomingRequests from "@/app/api/_dto/api/logIncomingRequests";
+import { auth } from "@/auth";
 
 export async function POST(request: NextRequest, nextResponse: NextResponse) {
   const response = new ResponseDTO();
@@ -11,7 +12,7 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
     await connectMysql();
 
     const requestBody = SearchSchema.parse(await request.json());
-    const { page, pageSize, keyword, noPagination, includeVlans } = requestBody;
+    const { page, pageSize, keyword, noPagination, includeVlans, noUserVlanGroups, onlyUserVlanGroups } = requestBody;
 
     let pagination = {};
     if (!noPagination) {
@@ -22,13 +23,39 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
         take: take
       };
     }
+    let userIdWhere: any = {};
+    if (onlyUserVlanGroups) {
+      const session = await auth();
+      if (session.user.role == "user") {
+        userIdWhere = {
+          users: {
+            some: {
+              userId: session.user.id
+            }
+          }
+        }
+      }
+    } else if (noUserVlanGroups) {
+      userIdWhere = {
+        users: {
+          none: {}
+        }
+      }
+    }
+
+
 
     const list = await db.vlanGroup.findMany({
       where: {
-        OR: [
-          { name: { contains: keyword, mode: "insensitive" } },
-          { clientDetails: { contains: keyword, mode: "insensitive" } },
-          { description: { contains: keyword, mode: "insensitive" } }
+        AND: [
+          {
+            OR: [
+              { name: { contains: keyword, mode: "insensitive" } },
+              { clientDetails: { contains: keyword, mode: "insensitive" } },
+              { description: { contains: keyword, mode: "insensitive" } }
+            ]
+          },
+          userIdWhere
         ]
       },
       ...pagination,
@@ -42,10 +69,15 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
 
     const total = await db.vlanGroup.count({
       where: {
-        OR: [
-          { name: { contains: keyword, mode: "insensitive" } },
-          { clientDetails: { contains: keyword, mode: "insensitive" } },
-          { description: { contains: keyword, mode: "insensitive" } }
+        AND: [
+          {
+            OR: [
+              { name: { contains: keyword, mode: "insensitive" } },
+              { clientDetails: { contains: keyword, mode: "insensitive" } },
+              { description: { contains: keyword, mode: "insensitive" } }
+            ]
+          },
+          userIdWhere
         ]
       }
     });

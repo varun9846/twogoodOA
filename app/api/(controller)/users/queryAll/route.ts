@@ -5,7 +5,6 @@ import { SearchSchema } from "@/app/core/models/schemas";
 import {connectMysql, db} from "@/app/db/prisma/mysql";
 import { excludeFields } from "@/app/core/utils/utils";
 
-
 export async function POST( request: NextRequest, nextResponse: NextResponse) {
     const response = new ResponseDTO();
     try {
@@ -14,7 +13,7 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
 
         const requestBody = SearchSchema.parse(await request.json());
         const { page, pageSize, keyword } = requestBody;
-
+        
         const skip = page * pageSize;
         const take = pageSize;
         const list = await db.user.findMany({
@@ -28,9 +27,13 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
             take: take,
             include: {
                 vlans: true,
-                dedicatedSite: true
-            }
-        });
+                dedicatedSite: true,
+                 vlanGroups: {
+                       include: {
+                           vlanGroup: true,
+            },
+            },
+        }});
 
         const sanitizedList = excludeFields(list, ["password"])
 

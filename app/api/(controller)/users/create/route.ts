@@ -15,7 +15,7 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
     await connectMysql();
 
     const requestBody = UserCreateSchema.parse(await request.json());
-    const { name, email, password, role, organization, vlans, site } = requestBody;
+    const { name, email, password, role, organization, vlans, site,vlanGroups } = requestBody;
 
     let siteConnect = {};
     if (site && site.id) {
@@ -66,17 +66,45 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
       };
     }
 
-    const dbUser = await db.user.create({
-      data: {
-        name,
-        email,
-        password: hashedPassword,
-        role: role,
-        organization: organization || "",
-        ...vlansConnect,
-        ...siteConnect
-      },
-    });
+  
+    // Create user + join-table rows in a single transaction
+    const dbUser = await db.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          name,
+          email,
+          password: hashedPassword,
+          role: role,
+          organization: organization || "",
+          ...vlansConnect,
+          ...siteConnect,
+        },
+      });
+
+       // Explicit join table insert for vlanGroups
+      if (Array.isArray(vlanGroups) && vlanGroups.length > 0) {
+        await tx.userVlanGroup.createMany({
+          data: vlanGroups.map((gid: string) => ({
+            userId: user.id,
+            vlanGroupId: gid,
+          })),
+          skipDuplicates: true,
+        });
+      }
+
+      // Return full user with relations (useful for UI)
+      return tx.user.findUnique({
+        where: { id: user.id },
+        include: {
+          vlans: true,
+          dedicatedSite: true,
+          vlanGroups: { include: { vlanGroup: true } },
+        },
+
+        });
+    });  
+
+    
 
     response.setData(dbUser);
   } catch (error) {

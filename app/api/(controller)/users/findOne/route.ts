@@ -22,7 +22,10 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
                 id: id
             },
             include: {
-                vlans: true
+                vlans: true,
+                  vlanGroups: {
+                       include: { vlanGroup: true },
+            },
             }
         });
 
