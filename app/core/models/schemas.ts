@@ -71,13 +71,17 @@ export const SearchSchema = PaginationSchema.extend({
   id: z.any().optional(),
   code: z.any().optional(),
   noUserVlan: z.boolean().optional().default(true),
+  noUserVlanGroups: z.boolean().optional().default(true),
   onlyUserVlans: z.boolean().optional().default(false),
+  onlyUserVlanGroups: z.boolean().optional().default(false),
   noPagination: z.boolean().optional().default(false),
 
   planName: z.string().optional(),
 
   noVlanPlan: z.boolean().optional().default(true),
+  noVlanGroupPlan: z.boolean().optional().default(true),
   onlyVlanPlans: z.boolean().optional().default(false),
+  onlyVlanGroupPlans: z.boolean().optional().default(false),
   vlanId: z.any().optional(),
   siteId: z.any().optional(),
   includePlans: z.boolean().optional().default(false),
@@ -85,6 +89,7 @@ export const SearchSchema = PaginationSchema.extend({
   includeCP: z.boolean().optional().default(false),
   includeUser: z.boolean().optional().default(false),
   includeVlans: z.boolean().optional().default(false),
+  includeVlanGroups: z.boolean().optional().default(false),
 
   range: z.string().optional().default("1w")
 });

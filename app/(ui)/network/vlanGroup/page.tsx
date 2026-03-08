@@ -55,7 +55,8 @@ export default function Page() {
     }));
     let data = await vlanGroupQueryAll({
       ...req,
-      includeVlans: true
+      includeVlans: true,
+      noUserVlanGroups: false
     });
     if (data && data.list && data.total) {
       setPageState((old) => ({

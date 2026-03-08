@@ -201,10 +201,10 @@ const Page = ({ onCancel, onSubmit, editRow = {} as UserCreateType }) => {
   // VlanGroup
   const loadVlanGroup = async () => {
     const req = {
-      noPagination: true
+      noPagination: true,
+      noUserVlanGroups: false
     };
     let res = await vlanGroupQueryAll(req);
-    console.log("vlan group res", res);
     if (res) {
       const options = formatToOptions(res.list, {
         valueColumn: "id",

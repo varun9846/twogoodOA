@@ -62,7 +62,7 @@ export function formatToOptions(array, config = { valueColumn: "id", nameColumn:
     }));
   }
   return [];
-}
+} 
 
 // Extract nested property, filter falsy values, and format to options
 export function formatNestedToOptions(array, nestedProperty, config = { valueColumn: "id", nameColumn: "name" ,isIdWithNameLabel: false}) {

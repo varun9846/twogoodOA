@@ -15,6 +15,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { vlanGroupQueryAll } from "@/app/(ui)/_api/vlanGroup";
 import { useSession } from "next-auth/react";
 import { userFindOne } from "@/app/(ui)/_api/users";
+import { only } from "node:test";
 
 export default ({ isRoleUser = true }) => {
   const router = useRouter();
@@ -70,56 +71,13 @@ export default ({ isRoleUser = true }) => {
     }
   };
 
-  // const loadVlanGroup = async () => {
-  //   const req = {
-  //     noPagination: true,
-  //     includeVlans: false
-  //   };
-  //  if (isRoleUser && session && session.user && session.user.id) {
-  //     const res = await userFindOne({ id: session.user.id }); 
-  //     if (res) {
-  //     const options = formatToOptions(res.list, {
-  //       valueColumn: "id",
-  //       nameColumn: "name",
-  //       isIdWithNameLabel: false
-  //     });
-  //     setVlanGroups({
-  //       options,
-  //       isLoading: false
-  //     });
-  //   } else {
-  //     setVlanGroups({
-  //       options: [],
-  //       isLoading: false
-  //     });
-  //   }
-  // }
-  // };
 
  const loadVlanGroup = async () => {
-    // For normal users, load only their assigned VLAN groups
-    if (isRoleUser && session && session.user && session.user.id) {
-      const res = await userFindOne({ id: session.user.id });
-      const user = res?.list;
-      const userVlanGroups = user?.vlanGroups || [];
-
-      const options = formatNestedToOptions(userVlanGroups, "vlanGroup", {
-        valueColumn: "id",
-        nameColumn: "name",
-        isIdWithNameLabel: false
-      });
-
-      setVlanGroups({
-        options,
-        isLoading: false
-      });
-      return;
-    }
-
     // For admins / non-user roles, load all VLAN groups
     const req = {
       noPagination: true,
-      includeVlans: false
+      noUserVlanGroups:false,
+      onlyUserVlanGroups: true // If it's a user, only load their VLAN groups
     };
     let res = await vlanGroupQueryAll(req);
     if (res) {
