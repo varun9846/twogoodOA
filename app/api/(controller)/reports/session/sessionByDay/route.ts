@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const reportByEachVlan =
-      request.nextUrl.searchParams.get("reportByEachVlan") === "true";
+      request.nextUrl.searchParams.get("reportByEachVlan") === "true";  //if it is api url is true it sets to true otherwise false
 
     const body = ReportsUISearchParamsSchema.parse(await request.json());
     const { vlanList, vlanGroup, from, to } = body;
@@ -34,7 +34,6 @@ export async function POST(request: NextRequest) {
       // vlanList provided, fetch full details
       vlans = await getVlansByList(vlanList);
     }
-
     const vlanCsv = vlans.map((v) => `'${v.vlan}'`).join(",");
 
     const data = await getDailySessionsByVlanAndDateRange(
@@ -66,6 +65,8 @@ export async function POST(request: NextRequest) {
             ),
             download_gb: rows.map((r) => r.download_gb),
             upload_gb: rows.map((r) => r.upload_gb),
+            total_gb: rows.map((r) => r.total_gb),
+            cumulative_total_gb: rows.map((r) => r.cumulative_total_gb),
             sessions: rows.map((r) => r.sessions)
           },
           tableData: rows
@@ -80,6 +81,8 @@ export async function POST(request: NextRequest) {
           day_label: data.map((d) => moment(d.day_label).format("DD-MM-YYYY")),
           download_gb: data.map((d) => d.download_gb),
           upload_gb: data.map((d) => d.upload_gb),
+          total_gb: data.map((d) => d.total_gb),
+          cumulative_total_gb: data.map((d) => d.cumulative_total_gb),
           sessions: data.map((d) => d.sessions)
         },
         tableData: data

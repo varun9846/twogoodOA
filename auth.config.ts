@@ -14,10 +14,10 @@ export default {
                     
                     const {email, password} = fields.data;
                     const user = await db.user.findUnique({
-                        where: { email },
-                        include: {
-                            vlans: true
-                        }
+                        where: { email }
+                        // include: {
+                        //     vlans: true
+                        // }
                     });
                     if (!user || !user.password) return null;
                     const isPasswordMatched = await bcrypt.compareSync(

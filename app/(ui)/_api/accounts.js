@@ -128,7 +128,7 @@ export const removeAccount = async (reqData) => {
     });
 
     if (res && res.data) {
-        ShowToast("success", "Deleted the Account");
+        ShowToast("success", "Deleted the Account(s)");
         return res.data;
     }
     return null;

@@ -21,7 +21,7 @@ import { formatToOptions } from "@/app/core/utils/utils";
 import Datepicker, { DateRangeType } from "react-tailwindcss-datepicker";
 import moment from "moment";
 
-export default ({ onSubmit }) => {
+export default ({ onSubmit, onMultiDelete, selectedRowsCount }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [vlanOptions, setVlanOptions] = useState([]);
   const [isVlanLoading, setIsVlanLoading] = useState(true);
@@ -201,7 +201,7 @@ export default ({ onSubmit }) => {
           </Paper>
         </div>
       </div>
-      <div className="flex flex-row justify-between p-2">
+      <div className="flex flex-row justify-start gap-2 p-2">
         <LoadingButton
           type="submit"
           loading={isSubmitting}
@@ -211,6 +211,15 @@ export default ({ onSubmit }) => {
           startIcon={<Icon icon="line-md:upload-loop" />}
         >
           Search
+        </LoadingButton>
+        <LoadingButton
+          variant="contained"
+          size="small"
+          startIcon={<Icon icon="line-md:account-delete" />}
+          onClick={onMultiDelete}
+          disabled={selectedRowsCount === 0}
+        >
+          Delete Account(s)
         </LoadingButton>
       </div>
     </form>
