@@ -4,6 +4,7 @@ import { ReportsUISearchParamsSchema } from "@/app/core/models/schemas";
 import { StopError } from "@/app/core/utils/utils";
 import moment from "moment";
 import { NextRequest, NextResponse } from "next/server";
+import { getComaSeperatedVlanListString } from "@/app/api/(controller)/reports/session/session-reports-utils";
 
 export async function POST(request: NextRequest, nextResponse: NextResponse) {
   const response = new ResponseDTO();
@@ -14,7 +15,7 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
     if (!vlanList || vlanList.length == 0)
       new StopError("vlanList is empty, one vlan is must.");
 
-    const comaSeperatedVlanListString = vlanList.map((v) => `'${v}'`).join(",");
+    const comaSeperatedVlanListString = getComaSeperatedVlanListString(vlanList);
 
     let from = moment(requestBody.from);
     let to = moment(requestBody.to);

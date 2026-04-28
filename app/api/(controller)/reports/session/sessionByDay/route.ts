@@ -7,6 +7,7 @@ import moment from "moment";
 import { NextRequest, NextResponse } from "next/server";
 import findOneVlanGroup from "../../../vlanGroup/findOne/findOneService";
 import { getVlansByList } from "@/app/api/services/vlan/getVlansByList";
+import { getComaSeperatedVlanListString } from "@/app/api/(controller)/reports/session/session-reports-utils";
 
 export async function POST(request: NextRequest) {
   const response = new ResponseDTO();
@@ -22,7 +23,9 @@ export async function POST(request: NextRequest) {
       throw new StopError("Either vlanList or vlanGroup must be provided.");
     }
 
-    let vlans: { vlan: string; [key: string]: any }[] = [];
+    let vlans: { vlan: string;[key: string]: any }[] = [];
+
+    let comaSeperatedVlanListString = "";
 
     if (vlanGroup && (!vlanList || vlanList.length === 0)) {
       const group = await findOneVlanGroup(vlanGroup, {
@@ -30,18 +33,21 @@ export async function POST(request: NextRequest) {
         includePlans: true
       });
       vlans = group.vlans; // already full details
+      comaSeperatedVlanListString = vlans.map((v) => `'${v.vlan}'`).join(",");
+
     } else {
       // vlanList provided, fetch full details
-      vlans = await getVlansByList(vlanList);
+      comaSeperatedVlanListString = getComaSeperatedVlanListString(vlanList);
     }
-    const vlanCsv = vlans.map((v) => `'${v.vlan}'`).join(",");
 
     const data = await getDailySessionsByVlanAndDateRange(
-      vlanCsv,
+      comaSeperatedVlanListString,
       moment(from).startOf("day").format("YYYY-MM-DD HH:mm:ss"),
       moment(to).endOf("day").format("YYYY-MM-DD HH:mm:ss"),
       reportByEachVlan
     );
+
+
 
     if (reportByEachVlan) {
       // group rows by vlan

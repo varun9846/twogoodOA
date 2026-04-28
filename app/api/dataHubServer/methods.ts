@@ -473,6 +473,7 @@ export async function getLoggedInUsersByVlanAndDateRange(vlanId, from, to) {
     ORDER BY
         se.vlan;
     `;
+
     return await runQuery(query);
 }
 
