@@ -288,4 +288,9 @@ model Sites {
 // npx prisma db push
 
 // npx prisma db pull
-//npx prisma generate
+// npx prisma generate
+
+//Backup
+//pg_dump -U postgres -h localhost -Fc -d mydb > mydb.dump
+//Restore
+//pg_restore -U postgres -h localhost -d cms-db -v D:\Omantel\Omantel-Core-Projects\db-backups\wmpdb_dev_09_03March_2026.dump
