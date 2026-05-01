@@ -167,6 +167,7 @@ export default function CPForm({ cp, config }: Props) {
     }));
     let formData = getValues(); // Get validated form values
     formData = { ...formData };
+    formData.template= cp.template || "template1";
     formData.logo = formData.logo?.imageURL;
     formData.favicon = formData.favicon?.imageURL;
     if (formData.bgImage) {

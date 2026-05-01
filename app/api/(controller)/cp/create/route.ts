@@ -3,6 +3,7 @@ import ResponseDTO from "@/app/api/_dto/api/response";
 import { CPCreateSchema } from "@/app/core/models/schemas";
 // import logger from "@/app/core/logging/winston";
 import {connectMysql, db} from "@/app/db/prisma/mysql";
+import { defaultCPConfig } from "@/app/core/lib/defaultCPConfig";
 
 
 export async function POST( request: NextRequest, nextResponse: NextResponse) {
@@ -15,7 +16,8 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
         const { 
             name,
             customer,
-            description
+            description,
+            template
         } = requestBody;
 
         const defaultPortal = await db.captivePortal.findFirst({
@@ -25,6 +27,8 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
         let config = {};
         if (defaultPortal && defaultPortal.config) {
             config = defaultPortal.config;
+        }else{
+            config = defaultCPConfig;
         }
 
         const savedCP = await db.captivePortal.create({
@@ -33,7 +37,7 @@ export async function POST( request: NextRequest, nextResponse: NextResponse) {
                 name,
                 customer,
                 description,
-                template: "template1",
+                template: template,
                 config,
 
                 isDefault: false,
