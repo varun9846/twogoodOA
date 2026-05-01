@@ -9,7 +9,8 @@ export const publicRoutes = [
   "/api/reports/sms/byVlan",
   "/api/reports/sms/CountsByVlan",
   "/api/reports/htmlToPdf",
-  "/wifi/exports"
+  "/wifi/exports",
+  "/api/cp/findByVlan"
 ];
 
 /**

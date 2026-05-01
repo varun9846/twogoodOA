@@ -8,7 +8,7 @@ import { LoadingButton } from '@mui/lab';
 import { Icon } from "@iconify/react/dist/iconify.js";
 
 export enum TemplateType {
-    STANDARD = "standard",
+    STANDARD = "template1",
     MODERN = "modern",
     MINIMAL = "minimal"
 }
@@ -100,6 +100,7 @@ const Form = ({ onCancel, onSubmit }) => {
                                         selected={value} 
                                         setAsSelected={onChange}
                                     >
+                                    <img src="/cp/templates/minimum.png" className="w-full h-auto" />
                                         
                                     </TemplateCard>
                                     <TemplateCard 
@@ -114,7 +115,7 @@ const Form = ({ onCancel, onSubmit }) => {
                                         selected={value} 
                                         setAsSelected={onChange}
                                     >
-
+                                    <img src="/cp/templates/maximum.png" className="w-full h-auto" />
                                     </TemplateCard>
                                 </>   
                             }
