@@ -5,6 +5,7 @@ import { connectMysql, db } from "@/app/db/prisma/mysql";
 import { HttpStatusCode } from "axios";
 import { StopError } from "@/app/core/utils/utils";
 import { Images, MediaType } from "@prisma/client";
+import  axios  from "axios";
 
 export async function POST(request: NextRequest, nextResponse: NextResponse) {
   const response = new ResponseDTO();
@@ -156,6 +157,31 @@ export async function POST(request: NextRequest, nextResponse: NextResponse) {
     });
 
     response.setData(result);
+    
+   // ==================== CACHE INVALIDATION (Using Axios) ====================
+    const CP_SERVER_URL = process.env.NEXT_PUBLIC_CP_SERVER_URL;
+    if (CP_SERVER_URL) {
+      try {
+        const affectedVlans = await db.vlan.findMany({
+          where: { cpid: cpId },
+          select: { vlan: true },
+        });
+
+        if (affectedVlans.length > 0) {
+          const vlanIds = affectedVlans.map((v: any) => String(v.vlan));
+
+          await axios.post(`${CP_SERVER_URL}portal/invalidate`, { vlanIds }, {
+            headers: { 'Content-Type': 'application/json' },
+          });
+
+          console.log(`🚀 Cache invalidated for VLANs:`, vlanIds);
+        }
+      } catch (invalidateErr: any) {
+        console.warn('⚠️ Non-blocking cache invalidate failed:', invalidateErr.message);
+      }
+    }
+    // ==================== END CACHE INVALIDATION ====================
+
   } catch (error) {
     response.handleError(error, request);
   } finally {
