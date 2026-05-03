@@ -1,9 +1,10 @@
 import request from './request';
 
 export const getPreviewPage = async (reqData, previewPage) => {
-
+    const  CP_SERVER_URL  = process.env.NEXT_PUBLIC_CP_SERVER_URL;
     let res = await request({
-        url: 'http://localhost:3001/'+previewPage,
+        // url: 'http://localhost:3001/'+previewPage,
+        url: `${CP_SERVER_URL}`+previewPage,
         method: "post",
         data: {
             ...reqData
